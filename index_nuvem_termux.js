@@ -1,6 +1,6 @@
 let contagens = {};
 function tipoNomeContagem(t){ if(t==='N') return 'Netflix'; if(t==='P') return 'Prime Video'; return t; }
-const { Client, LocalAuth } = require('./wwebjs-baileys.js');
+// Modulo antigo wwebjs-baileys.js removido para execucao limpa na nuvem
 const saldoPendente = {}; // soma pagamentos do mesmo cliente
 const qrcode = require('qrcode-terminal');
 const express = require('express');
@@ -142,13 +142,13 @@ if (!MODO_NUVEM && fs.existsSync('/data/data/com.termux/files/usr/bin/chromium-b
   puppeteerConfig.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
 }
 
-const client = new Client({
+const client = (typeof Client !== 'undefined') ? new Client({
   authStrategy: new LocalAuth({ dataPath: caminhoDados('.wwebjs_auth') }),
   restartOnAuthFail: true,
   takeoverOnConflict: true,
   takeoverTimeoutMs: 10000,
   puppeteer: puppeteerConfig
-});
+}) : null;
 
 const TABELA = {
     23: { mb: 1024, categoria: 'Diario' }, 46: { mb: 2048, categoria: 'Diario' }, 69: { mb: 3072, categoria: 'Diario' }, 92: { mb: 4096, categoria: 'Diario' }, 115: { mb: 5120, categoria: 'Diario' }, 138: { mb: 6144, categoria: 'Diario' }, 230: { mb: 10240, categoria: 'Diario' },
@@ -733,7 +733,7 @@ app.listen(PORT, () => {
   console.log(`🌐 Painel e API Termux ativos em http://localhost:${PORT}`);
 });
 
-client.initialize();
+if (client && typeof client.initialize === 'function') { client.initialize(); }
 
 async function verificarExpirados(){
   try{

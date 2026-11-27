@@ -1,3 +1,37 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const { exec } = require('child_process');
+const qrcode = require('qrcode');
+const { Client, LocalAuth } = require('./wwebjs-baileys.js');
+
+// ===== CAPTURA DE LOGS E QR PARA O PAINEL =====
+const MAX_LOGS = 300;
+const logsBuffer = [];
+let ultimoQR = null;
+let estadoBot = 'A iniciar...';
+
+function registarLog(nivel, args) {
+  const linha = args
+    .map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a)))
+    .join(' ');
+  const stamp = new Date().toISOString().slice(11, 19);
+  logsBuffer.push(`[${stamp}] [${nivel}] ${linha}`);
+  if (logsBuffer.length > MAX_LOGS) logsBuffer.shift();
+}
+
+const _logOrig = console.log.bind(console);
+const _errOrig = console.error.bind(console);
+console.log = (...args) => {
+  _logOrig(...args);
+  registarLog('INFO', args);
+};
+console.error = (...args) => {
+  _errOrig(...args);
+  registarLog('ERR', args);
+};
+
+// ===== DADOS E TABELAS DO BOT =====
 let contagens = {};
 function tipoNomeContagem(t) {
   if (t === 'N') return 'Netflix';
@@ -5,12 +39,8 @@ function tipoNomeContagem(t) {
   return t;
 }
 
-const { Client, LocalAuth } = require('./wwebjs-baileys.js');
 const saldoPendente = {}; // soma pagamentos do mesmo cliente
-const qrcode = require('qrcode-terminal');
 const TABELA_STREAMING = { 150: 'Netflix 2 semanas', 270: 'Netflix mensal', 250: 'Prime Video' };
-const fs = require('fs');
-const { exec } = require('child_process');
 
 // ===== PATCH IA - GROQ - INICIO =====
 const GROQ_API_KEY = process.env.GROQ_API_KEY || (() => {
@@ -187,7 +217,6 @@ function isNotificador(chatId) {
   return false;
 }
 
-// ===== REMAKE ANDROID DIRETO - SEM PC / SEM ADB / SEM CABO USB =====
 let ADB_DEVICE = 'ANDROID-DIRETO';
 function getAdbCmd() { return ''; }
 function rodarCMD(comando) {
@@ -213,20 +242,7 @@ const client = new Client({
   authStrategy: new LocalAuth(),
   restartOnAuthFail: true,
   takeoverOnConflict: true,
-  takeoverTimeoutMs: 10000,
-  puppeteer: {
-    headless: 'new',
-    executablePath: '/data/data/com.termux/files/usr/bin/chromium-browser',
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      '--no-first-run',
-      '--disable-extensions',
-      '--disable-blink-features=AutomationControlled'
-    ]
-  }
+  takeoverTimeoutMs: 10000
 });
 
 const TABELA = {
@@ -815,7 +831,6 @@ function agendarRelatorio23h() {
     }
   }, 60000);
 }
-function obterChatId(numero) { return numero + '@c.us'; }
 function extrairValor(texto) {
   const isolado = texto.trim().match(/^(\d{1,4})(?:[.,]00)?\s*(?:MT|M)?$/i);
   if (isolado) {
@@ -1045,7 +1060,6 @@ async function encaminharParaDono(message, texto) {
   }
 }
 
-// ===== DISCAGEM DIRETA ANDROID - SUBSTITUI O ADB DO PC =====
 async function enviarViaADB_REAL(numero, megas, valorPacote) {
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
@@ -1795,11 +1809,17 @@ function respostaConversa(texto) {
 }
 
 client.on('qr', qr => {
+  ultimoQR = qr;
+  estadoBot = 'A aguardar leitura do QR Code';
   console.log('Leia o QR Code com o WhatsApp 850264962:');
-  qrcode.generate(qr, { small: true });
+  qrcode.toString(qr, { type: 'terminal', small: true }, (err, s) => {
+    if (!err && s) _logOrig(s);
+  });
 });
 
 client.on('ready', async () => {
+  ultimoQR = null;
+  estadoBot = 'Online';
   console.log('===================================');
   console.log('PLAYNET MZ - BOT ONLINE - ANDROID DIRETO');
   console.log('BOT = 850264962 - quem RECEBE');
@@ -1813,10 +1833,12 @@ client.on('ready', async () => {
 });
 
 client.on('auth_failure', mensagem => {
+  estadoBot = 'Falha na autenticação';
   console.error('Falha na autenticacao:', mensagem);
 });
 
 client.on('disconnected', motivo => {
+  estadoBot = 'Desligado (' + motivo + ')';
   console.log('WhatsApp desligado:', motivo);
 });
 
@@ -2929,3 +2951,52 @@ setInterval(verificarExpirados, 60 * 60 * 1000);
 async function enviarViaADB(numero, megas, valorPacote, chatId) {
   return enfileirarUSSD(numero, megas, valorPacote, chatId || 'sem-chat');
 }
+
+// ===== SERVIDOR HTTP + ROTAS DO PAINEL =====
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get('/', (req, res) => {
+  const painelPath = path.join(__dirname, 'painel.html');
+  if (fs.existsSync(painelPath)) {
+    return res.sendFile(painelPath);
+  }
+  return res.status(200).send('PlayNet MZ Bot a correr.');
+});
+
+app.get('/status', (req, res) => {
+  res.json({
+    estado: estadoBot,
+    megasMB: stockMegas.megasMB || 0,
+    saldoMT: stockSaldo.saldoMT || 0,
+    lucroTotal: lucroData.lucroTotal || 0,
+    transacoesCartao: cartaoData.total || 0,
+    sim1Usadas: contarSIM1(),
+    sim1Limite: LIMITE_SIM1
+  });
+});
+
+app.get('/qr', async (req, res) => {
+  if (!ultimoQR) {
+    return res.json({
+      qr: null,
+      mensagem: estadoBot === 'Online'
+        ? 'WhatsApp já está ligado e autenticado.'
+        : 'Ainda sem QR Code gerado.'
+    });
+  }
+  try {
+    const qrDataUrl = await qrcode.toDataURL(ultimoQR);
+    return res.json({ qrDataUrl, qr: ultimoQR });
+  } catch (e) {
+    return res.json({ qr: ultimoQR });
+  }
+});
+
+app.get('/logs', (req, res) => {
+  res.json({ logs: logsBuffer });
+});
+
+app.listen(PORT, () => {
+  console.log(`🌐 Painel e rotas HTTP ativos na porta ${PORT}`);
+});

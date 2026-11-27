@@ -2,7 +2,8 @@ let contagens = {};
 function tipoNomeContagem(t){ if(t==='N') return 'Netflix'; if(t==='P') return 'Prime Video'; return t; }
 // Modulo antigo wwebjs-baileys.js removido para execucao limpa na nuvem
 const saldoPendente = {}; // soma pagamentos do mesmo cliente
-const qrcode = require('qrcode-terminal');
+let qrcode = null;
+try { qrcode = require('qrcode-terminal'); } catch (e) { console.log('[AVISO] qrcode-terminal não instalado; a continuar sem QR no terminal.'); }
 const express = require('express');
 const TABELA_STREAMING={150:'Netflix 2 semanas',270:'Netflix mensal',250:'Prime Video'};
 const fs = require('fs');
@@ -563,7 +564,7 @@ function menuPacotes() { return `---\n*📱 Playnet MZ*\n📞 874423005 / 850264
 function recomendarPorValor(valorCliente) { const valores = Object.keys(TABELA).map(Number).sort((a, b) => a - b); let melhor = null; for (const v of valores) { if (v <= valorCliente) melhor = v; } if (!melhor && valorCliente >= 23) melhor = Math.floor(valorCliente / 23) * 23; if (!melhor) return `Com ${valorCliente}MT ainda não dá para nenhum pacote. O mais barato é 23MT - 1024MB Diário.`; const troco = valorCliente - melhor; return `Com ${valorCliente}MT, o melhor para ti é:\n\n📦 ${descreverPacote(melhor)} - ${obterPacote(melhor).categoria}${troco > 0 ? `\n💳 Ficas com saldo de ${troco}MT guardado para próxima compra.` : ''}`; }
 function respostaConversa(texto) { const msg = texto.toLowerCase().trim(); if (pareceComprovativo(texto)) return null; if (/^(oi|olá|ola|bom dia|boa tarde|boa noite|hey|hello|eae|e ai)[!. ]*$/i.test(msg)) return 'Ola! 👋 Seja bem-vindo a PlayNet MZ.\nDigite MEGAS para consultar os nossos pacotes.'; if (msg === 'megas' || msg === 'menu' || msg === 'preços' || msg === 'precos' || msg === 'pacotes') return menuPacotes(); if (msg.includes('pagamento') || msg.includes('mpesa') || msg.includes('m-pesa') || msg.includes('e-mola')) return '💳 Meios de pagamento:\n\nM-Pesa: 850264962\ne-Mola: 874423005\nNome: Marques Sergio Cumaio'; return null; }
 
-client.on('qr', qr => { console.log('Leia o QR Code com o WhatsApp 850264962:'); qrcode.generate(qr, { small: true }); });
+client.on('qr', qr => { console.log('Leia o QR Code com o WhatsApp 850264962:'); if (qrcode && typeof qrcode.generate === 'function') qrcode.generate(qr, { small: true }); else console.log('QR:', qr); });
 client.on('ready', async () => { console.log('==================================='); console.log('PLAYNET MZ - BOT ONLINE'); console.log('Modo:', MODO_NUVEM ? 'NUVEM + FILA TERMUX' : 'ANDROID DIRETO'); console.log('==================================='); await garantirConexaoADB(); agendarRelatorio23h(); });
 client.on('auth_failure', mensagem => { console.error('Falha na autenticacao:', mensagem); });
 client.on('disconnected', motivo => { console.log('WhatsApp desligado:', motivo); });

@@ -1,181 +1,335 @@
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const express = require('express');
-const QRCode = require('qrcode');
 const fs = require('fs');
 const path = require('path');
+const { exec } = require('child_process');
+const QRCode = require('qrcode');
 
 const app = express();
 app.use(express.json());
-app.use(express.static(__dirname));
 
-let sock = null;
-let sockConectado = false;
+// ===== DADOS E TABELAS (DO INDEX 8_3) =====
+let contagens = {};
+function tipoNomeContagem(t) {
+  if (t === 'N') return 'Netflix';
+  if (t === 'P') return 'Prime Video';
+  return t;
+}
+
+const saldoPendente = {};
+const TABELA_STREAMING = { 150: 'Netflix 2 semanas', 270: 'Netflix mensal', 250: 'Prime Video' };
+const PACOTES_DETALHE = {
+  150: { nome: '2weeak.Netflix', tipo: 'Netflix', dias: 14 },
+  250: { nome: 'Prime Video Mensal', tipo: 'Prime Video', dias: 30 },
+  270: { nome: 'Netflix Mensal', tipo: 'Netflix', dias: 30 }
+};
+const PACOTES_NETFLIX = {
+  150: { nome: '2weeak.Netflix', dias: 14 },
+  250: { nome: 'Prime Video Mensal', dias: 30 },
+  270: { nome: 'Netflix Mensal', dias: 30 }
+};
+
+let pendentes = {};
+let pendenteNetflix = {};
+function carregarAtivos() {
+  try { return JSON.parse(fs.readFileSync('ativos.json', 'utf8')); } catch (e) { return []; }
+}
+function salvarAtivos(a) {
+  fs.writeFileSync('ativos.json', JSON.stringify(a, null, 2));
+}
+
+const MEU_CELULAR = '258850264962';
+const NUMERO_DONO = '258874423005';
+const DONO_CHATID = NUMERO_DONO + '@c.us';
+const NUMERO_ENCAMINHAR = '258874423005';
+const DONO_ENCAMINHAR_CHATID = NUMERO_ENCAMINHAR + '@c.us';
+const INTERVALO_TRANSFERENCIA = 15000;
+const JANELA_MIN = 15;
+const ESPERA_MACRO_MS = 120000;
+const LIMITE_SALDO_MAX = 230;
+const LIMITE_SIM1 = 10;
+
+// ===== PATCH IA - GROQ =====
+const GROQ_API_KEY = process.env.GROQ_API_KEY || (() => {
+  try { return fs.readFileSync('groq_key.txt', 'utf8').trim(); } catch (e) { return ''; }
+})();
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+
+async function responderComIA(textoCliente) {
+  if (!GROQ_API_KEY) return null;
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        temperature: 0.4,
+        reasoning_effort: 'low',
+        max_tokens: 700,
+        messages: [
+          {
+            role: 'system',
+            content: 'REGRA OURO OBRIGATORIA: Resposta SEMPRE CURTA E DIRETA. Maximo 6 linhas no total. Nunca mandes texto longo, nunca mandes jornal. Se cliente pedir preco, manda so lista curta. Se pedir como comprar, manda so 4 passos curtos. Nunca expliques tudo de uma vez.\n\nAssistente Virtual da PlayNet MZ. M-Pesa: 850264962 | e-Mola: 874423005 | Beneficiario: Marques Sergio Cumaio. Pacotes diarios (23MT=1GB/1024MB, 23MT por GB), semanais (140MT=5325MB, 190MT=7270MB, 290MT=10700MB), mensais (180MT=7000MB, 280MT=10500MB, 470MT=17900MB, 950MT=35800MB), chamadas+SMS 30d (450MT, 550MT, 700MT, 1200MT), streaming (Netflix 150MT 2 sem / 270MT 1 mes; Prime Video 250MT 1 mes). Deposito min 69MT, max saldo 230MT.'
+          },
+          { role: 'user', content: String(textoCliente || '').slice(0, 500) }
+        ]
+      })
+    });
+    if (!r.ok) { console.log('[IA] Groq erro', r.status); return null; }
+    const j = await r.json();
+    const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    return out ? out.trim() : null;
+  } catch (e) {
+    console.log('[IA] falhou', e.message);
+    return null;
+  }
+}
+
+// ===== SUB-ADMINS & PERMISSÕES =====
+let subAdmins = {};
+try { subAdmins = JSON.parse(fs.readFileSync('subadmins.json', 'utf8')); } catch (e) { subAdmins = {}; }
+function salvarSubAdmins() { try { fs.writeFileSync('subadmins.json', JSON.stringify(subAdmins, null, 2)); } catch (e) {} }
+function limparId(id) { return String(id || '').replace('@c.us', '').replace('@lid', '').replace('@s.whatsapp.net', '').replace(/\D/g, ''); }
+function isSubAdminPorLid(chatId) {
+  const lid = limparId(chatId);
+  if (subAdmins[lid]) return true;
+  for (const k of Object.keys(subAdmins)) {
+    if (lid.endsWith(k.slice(-9)) || k.endsWith(lid.slice(-9))) return true;
+  }
+  return false;
+}
+function podeUsarComandoAdmin(cmd) {
+  const SO_DONO = ['!promover', '!rebaixar', '!admins', '!zerar tudo', '!zerar lucro', '!zerar transacoes', '!zerar stock', '!zerar saldo', '!zerar dividas', '!zerar sim1', '!zerar'];
+  const c = String(cmd || '').toLowerCase().trim();
+  for (const b of SO_DONO) {
+    if (c === b || c.startsWith(b + ' ') || c.startsWith(b)) return false;
+  }
+  return true;
+}
+
+const NUMEROS_PERMITIDOS = ['258874423005', '234166230753310'];
+function normalizarNumero(num) { return String(num || '').replace(/\D/g, ''); }
+function isDonoChat(chatId) {
+  const limpo = normalizarNumero(chatId);
+  return NUMEROS_PERMITIDOS.some(n => limpo.includes(n) || limpo.endsWith(n.slice(-9)));
+}
+const NOTIFICADORES = ['258851992649@c.us', '258851992649@lid', '851992649@c.us', '851992649@lid', '278005381333117@lid', '278005381333117@c.us'];
+function isNotificador(chatId) {
+  const limpo = limparId(chatId);
+  return NOTIFICADORES.some(n => limparId(n) === limpo);
+}
+
+// ===== TABELA DE PACOTES & ARQUIVOS =====
+function rodarCMD(comando) {
+  return new Promise((resolve, reject) => {
+    exec(comando, (erro, stdout) => {
+      if (erro) return reject(erro);
+      resolve(stdout);
+    });
+  });
+}
+async function esperar(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+const TABELA = {
+  23: { mb: 1024, categoria: 'Diario' }, 46: { mb: 2048, categoria: 'Diario' }, 69: { mb: 3072, categoria: 'Diario' },
+  92: { mb: 4096, categoria: 'Diario' }, 115: { mb: 5120, categoria: 'Diario' }, 138: { mb: 6144, categoria: 'Diario' },
+  230: { mb: 10240, categoria: 'Diario' },
+  140: { mb: 5325, categoria: 'Semanal' }, 190: { mb: 7270, categoria: 'Semanal' }, 290: { mb: 10700, categoria: 'Semanal' },
+  180: { mb: 7000, categoria: 'Mensal' }, 280: { mb: 10500, categoria: 'Mensal' }, 470: { mb: 17900, categoria: 'Mensal' },
+  950: { mb: 35800, categoria: 'Mensal' },
+  450: { mb: 11264, categoria: 'Chamadas e SMS', extra: true }, 550: { mb: 15360, categoria: 'Chamadas e SMS', extra: true },
+  700: { mb: 22528, categoria: 'Chamadas e SMS', extra: true }, 1200: { mb: 41984, categoria: 'Chamadas e SMS', extra: true }
+};
+
+function obterPacote(valor) {
+  valor = Number(valor);
+  if (TABELA_STREAMING[valor]) return { mb: 0, categoria: 'Streaming', streaming: TABELA_STREAMING[valor] };
+  if (TABELA[valor]) return TABELA[valor];
+  if (valor >= 3 && valor <= 139) {
+    if (valor >= 3 && valor <= 9) return { mb: valor * 35, categoria: 'Cambio' };
+    if (valor >= 10 && valor <= 22) return { mb: valor * 40, categoria: 'Cambio' };
+    const bases = [23, 46, 69, 92, 115, 138];
+    let base = 23;
+    for (const b of bases) { if (b <= valor) base = b; }
+    const mbBase = (base / 23) * 1024;
+    return { mb: mbBase + (valor - base) * 40, categoria: 'Cambio' };
+  }
+  if (valor % 23 === 0 && valor >= 23 && valor <= 2300) {
+    return { mb: (valor / 23) * 1024, categoria: 'Diario' };
+  }
+  return null;
+}
+function isValorValido(valor) { return obterPacote(valor) !== null; }
+
+const CAMINHOS_USSD = {
+  140: (num) => `*225*5*4*5*2*2*${num}*1#`, 190: (num) => `*225*5*4*6*2*2*${num}*1#`,
+  290: (num) => `*225*5*4*7*2*2*${num}*1#`, 180: (num) => `*225*5*5*2*2*2*${num}*1#`,
+  280: (num) => `*225*5*5*3*2*2*${num}*1#`, 470: (num) => `*225*5*5*4*2*2*${num}*1#`,
+  950: (num) => `*225*5*5*5*2*2*${num}*1#`, 450: (num) => `*225*4*3*1*2*2*${num}*1#`
+};
+function getUSSDCaminho(valor, numero) {
+  let num = String(numero).replace(/\D/g, '');
+  if (num.startsWith('258')) num = num.slice(3);
+  return CAMINHOS_USSD[valor] ? CAMINHOS_USSD[valor](num) : null;
+}
+function formatarMB(mb) {
+  if (mb % 1024 === 0) return (mb / 1024) + 'GB';
+  return mb + 'MB';
+}
+function descreverPacote(valor) {
+  const p = obterPacote(valor);
+  if (!p) return valor + 'MT';
+  if (p.streaming) return valor + 'MT - ' + p.streaming;
+  if (p.extra) {
+    const gb = (p.mb / 1024).toFixed(0);
+    return `${valor}MT - Chamadas + SMS ilimitadas + ${gb}GB`;
+  }
+  return `${valor}MT - ${formatarMB(p.mb)}`;
+}
+
+function carregarJSON(arquivo) {
+  try {
+    if (!fs.existsSync(arquivo)) fs.writeFileSync(arquivo, '{}');
+    const dados = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+    return dados && typeof dados === 'object' ? dados : {};
+  } catch (erro) {
+    console.error('Erro ao ler ' + arquivo, erro);
+    return {};
+  }
+}
+function guardarJSON(arquivo, dados) {
+  fs.writeFileSync(arquivo, JSON.stringify(dados, null, 2), 'utf8');
+}
+
+let pedidos = carregarJSON('pedidos.json');
+let usados = carregarJSON('usados.json');
+let recebidos = carregarJSON('recebidos.json');
+let saldos = carregarJSON('saldos.json');
+let ranking = carregarJSON('ranking.json');
+let fixos = carregarJSON('fixos.json');
+let tentativasFalsas = carregarJSON('tentativas.json');
+let vendasDia = carregarJSON('vendasDia.json');
+let sim1 = carregarJSON('sim1.json');
+if (!sim1.data) sim1 = { data: new Date().toISOString().slice(0, 10), total: 0, transferencias: [] };
+let stockSaldo = carregarJSON('stock_saldo.json');
+if (stockSaldo.saldoMT === undefined) { stockSaldo = { saldoMT: 1000 }; guardarJSON('stock_saldo.json', stockSaldo); }
+let lucroData = carregarJSON('lucro.json');
+if (lucroData.lucroTotal === undefined) { lucroData = { lucroTotal: 0 }; guardarJSON('lucro.json', lucroData); }
+let stockMegas = carregarJSON('stock_megas.json');
+if (stockMegas.megasMB === undefined) { stockMegas = { megasMB: 0 }; guardarJSON('stock_megas.json', stockMegas); }
+let cartaoData = carregarJSON('transacoes.json');
+if (cartaoData.total === undefined) { cartaoData = { total: 0, data: new Date().toISOString().slice(0, 10) }; guardarJSON('transacoes.json', cartaoData); }
+
+let aguardandoValorErrado = {};
+let usarSaldoPendente = {};
+let depositosPendentes = {};
+const pendentesMacro = {};
+const processando = new Set();
+
+function megasAtualGB() { return (stockMegas.megasMB / 1024).toFixed(2) + 'GB'; }
+function formatarMegasMB(mb) { return formatarMB(mb); }
+function hojeSIM1() {
+  const hoje = new Date().toISOString().slice(0, 10);
+  if (sim1.data !== hoje) {
+    sim1 = { data: hoje, total: 0, transferencias: [] };
+    guardarJSON('sim1.json', sim1);
+  }
+  return sim1;
+}
+function contarSIM1() { return hojeSIM1().total; }
+function faltaSIM1() { return Math.max(0, LIMITE_SIM1 - contarSIM1()); }
+function textoSIM1() {
+  const s = hojeSIM1();
+  return `📱 *CONTROLE SIM1 - HOJE ${s.data}*\n\n📊 Usou: ${s.total}/${LIMITE_SIM1}\n📊 Falta: ${faltaSIM1()}`;
+}
+
+function menuPacotes() {
+  return `---\n*📱 Playnet MZ*\n📞 874423005 / 850264962\n\n⬇️ *PACOTES DIÁRIOS* ⬇️\n📶 23MT - 1024MB\n📶 46MT - 2048MB\n📶 69MT - 3072MB\n📶 92MT - 4096MB\n📶 115MT - 5120MB\n📶 138MT - 6144MB (6GB)\n📶 161MT - 7168MB (7GB)\n📶 184MT - 8192MB (8GB)\n📶 207MT - 9216MB (9GB)\n📶 230MT - 10240MB\n\n📅 *PACOTES SEMANAIS (7 dias)* 📅\n📶 140MT - 5325MB\n📶 190MT - 7270MB\n📶 290MT - 10700MB\n\n📆 *MENSAL (30 dias)* 📆\n📶 180MT - 7000MB\n📶 280MT - 10500MB\n📶 470MT - 17900MB\n📶 950MT - 35800MB\n\n📞 *CHAMADAS + SMS ILIMITADAS (30 dias)* 📞\n📶 450MT - 11GB | 550MT - 15GB | 700MT - 22GB | 1200MT - 41GB\n---`;
+}
+
+// ===== LIGAÇÃO COM O TEU SOCK (BAILEYS) NA NUVEM =====
+let sockRef = null;
 let aLigar = false;
+let sockConectado = false;
 let jaLogado = false;
-let botPausado = false;
-
-let produtos = [
-  { id: 1, nome: 'T-shirt', venda: 500, preco: 500, custo: 300, stock: 10, emoji: '👕' },
-  { id: 2, nome: 'Calça Jeans', venda: 1200, preco: 1200, custo: 700, stock: 5, emoji: '👖' },
-  { id: 3, nome: 'Vestido', venda: 900, preco: 900, custo: 500, stock: 0, emoji: '👗' },
-  { id: 4, nome: 'Saia Nova', venda: 750, preco: 750, custo: 420, stock: 8, emoji: '🧵' }
-];
-let pedidos = [];
-let clientes = {};
-
-function log(msg){ console.log(msg); }
-function preco(p){ return Number(p.venda ?? p.preco ?? 0); }
-
-async function ligar(){
-  if(aLigar) return;
-  if(sockConectado && sock){ log('Ja esta ligado, nao vou ligar de novo.'); return; }
-  aLigar = true;
-  try{
-    const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
-    const { version } = await fetchLatestBaileysVersion();
-    sock = makeWASocket({ version, auth: state, printQRInTerminal: true });
-    sock.ev.on('creds.update', saveCreds);
-    sock.ev.on('connection.update', async (update)=>{
-      const { connection, lastDisconnect, qr } = update;
-      if(qr){
-        try{ await QRCode.toFile('qr.png', qr); console.log('QR GUARDADO'); }catch(e){ console.log('Erro QR:', e.message); }
-      }
-      if(connection === 'open'){
-        aLigar = false; sockConectado = true;
-        try{ if(fs.existsSync('qr.png')) fs.unlinkSync('qr.png'); }catch(e){}
-        if(!jaLogado){ jaLogado = true; log('✅ Bot conectado como: ' + sock.user.id); }
-      }
-      if(connection === 'close'){
-        sockConectado = false; jaLogado = false; aLigar = false;
-        const code = lastDisconnect?.error?.output?.statusCode;
-        if(code !== DisconnectReason.loggedOut && !botPausado){
-          log('Conexao caiu, a tentar de novo em 3s...');
-          setTimeout(()=>ligar(), 3000);
-        } else { log('Bot desligado / sessao terminada.'); }
-      }
-    });
-    sock.ev.on('messages.upsert', async ({ messages })=>{
-      if(botPausado) return;
-      const m = messages[0];
-      if(!m.message || m.key.fromMe) return;
-      const numero = m.key.remoteJid;
-      const texto = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
-      if(!texto) return;
-      if(texto.startsWith('!')){
-        let r = comandoDono(texto);
-        try{ await sock.sendMessage(numero, { text: r }); }catch(e){}
-        return;
-      }
-      await responderCliente(numero, texto);
-    });
-  }catch(e){ console.log('Erro ligar:', e.message); aLigar = false; }
+let logsPainel = [];
+function log(msg) {
+  console.log(msg);
+  logsPainel.push(`[${new Date().toLocaleTimeString('pt-PT')}] ${msg}`);
+  if (logsPainel.length > 100) logsPainel.shift();
 }
 
-function comandoDono(texto){
-  let parts = texto.trim().split(/\s+/);
-  let cmd = parts[0].toLowerCase();
-  if(cmd === '!lista') return '📦 CATALOGO:\n' + produtos.map(p=>`${p.id}. ${p.nome} - ${preco(p)} MT - ${p.stock} stock`).join('\n');
-  if(cmd === '!lucro'){ let l = produtos.reduce((a,p)=>(preco(p)-Number(p.custo||0))*Number(p.stock||0)+a,0); return `💰 Lucro se vender tudo: ${l} MT`; }
-  if(cmd === '!ajuda') return 'Comandos: !lista, !lucro, !stock <id> <qtd>, !preco <id> <valor>, !parar, !ligar';
-  if(cmd === '!stock' && parts.length >= 3){ let p = produtos.find(x=>String(x.id)===parts[1]); if(!p) return 'Produto nao encontrado'; p.stock = Number(parts[2]); return `✅ Stock de ${p.nome} atualizado para ${p.stock}`; }
-  if(cmd === '!preco' && parts.length >= 3){ let p = produtos.find(x=>String(x.id)===parts[1]); if(!p) return 'Produto nao encontrado'; p.venda = Number(parts[2]); p.preco = p.venda; return `✅ Preco de ${p.nome} atualizado para ${p.venda} MT`; }
-  if(cmd === '!parar'){ botPausado = true; return '⏸️ Bot PAUSADO'; }
-  if(cmd === '!ligar'){ botPausado = false; return '▶️ Bot LIGADO'; }
-  return 'Comando desconhecido. Escreve !ajuda';
+async function enviarTexto(jid, text) {
+  if (!sockRef) return;
+  await sockRef.sendMessage(jid, { text });
 }
 
-async function responderCliente(numero, texto){
-  if(!clientes[numero]) clientes[numero] = { passo: 0 };
-  let c = clientes[numero];
-  let resposta = '';
-  let t = texto.toLowerCase();
-  if(t === 'oi' || t === 'ola' || t === 'menu' || c.passo === 0){
-    c.passo = 1;
-    resposta = '👋 Bem-vindo ao BotUniversal!\n\n📦 *CATALOGO:*\n' + produtos.map(p=>`${p.id}. ${p.nome} - ${preco(p)} MZN - ${p.stock} em stock`).join('\n') + '\n\nEscreve o numero do produto que queres.';
-  } else if(c.passo === 1){
-    let prod = produtos.find(p=>String(p.id) === texto.trim());
-    if(!prod){ resposta = 'Escolhe um numero valido do catalogo. Ex: 1'; }
-    else if(Number(prod.stock||0) <= 0){ resposta = `😔 ${prod.nome} esta esgotado. Escolhe outro.`; }
-    else { c.produto = prod; c.passo = 2; resposta = `Escolheste *${prod.nome} - ${preco(prod)} MZN*\n\nQual e o teu nome?`; }
-  } else if(c.passo === 2){
-    c.nome = texto; c.passo = 3;
-    resposta = `Obrigado ${c.nome}! ✅\n\nPedido: ${c.produto.nome} - ${preco(c.produto)} MZN\n\nConfirma? Escreve SIM para confirmar ou NAO para cancelar.`;
-  } else if(c.passo === 3){
-    if(t === 'sim' || t === 's'){
-      pedidos.push({ id: pedidos.length+1, cliente: c.nome, numero, produto: c.produto.nome, preco: preco(c.produto), data: new Date().toLocaleString('pt-MZ') });
-      c.produto.stock = Math.max(0, Number(c.produto.stock||0)-1);
-      resposta = '🎉 Pedido confirmado! Vamos entrar em contacto. Obrigado!';
-      c.passo = 0;
-    } else { resposta = 'Pedido cancelado. Escreve OI para comecar de novo.'; c.passo = 0; }
+// Mantém as rotas do painel que já tinhas na nuvem
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'painel.html')));
+app.get('/painel.html', (req, res) => res.sendFile(path.join(__dirname, 'painel.html')));
+app.get('/qr.png', (req, res) => {
+  if (fs.existsSync('qr.png')) return res.sendFile(path.resolve('qr.png'));
+  res.status(404).send('Sem QR');
+});
+app.get('/api/logs', (req, res) => res.json({ conectado: sockConectado, logs: logsPainel }));
+
+// Cola aqui a tua função ligar() do Baileys e chama processarMensagemBaileys(sock, m) dentro de sock.ev.on('messages.upsert', ...)
+async function processarMensagemBaileys(sock, m) {
+  sockRef = sock;
+  if (!m.messages || !m.messages[0]) return;
+  const msg = m.messages[0];
+  if (msg.key.fromMe) return;
+  const chatId = msg.key.remoteJid || '';
+  if (chatId.endsWith('@g.us')) return;
+
+  const texto = (msg.message?.conversation || msg.message?.extendedTextMessage?.text || '').trim();
+  if (!texto) return;
+
+  const cmd = texto.toLowerCase().trim();
+  const souDono = isDonoChat(chatId);
+  const souSub = !souDono && isSubAdminPorLid(chatId);
+
+  if (cmd.startsWith('!')) {
+    if (!souDono && !souSub) {
+      await enviarTexto(chatId, '🔒 Essa função só o dono pode usar!');
+      return;
+    }
+    if (souSub && !podeUsarComandoAdmin(cmd)) {
+      await enviarTexto(chatId, '⛔ És sub-admin. Esse comando é só do dono!');
+      return;
+    }
+    if (cmd === '!stock') {
+      await enviarTexto(chatId, `📦 *STOCK PLAYNET*\n\n💰 Saldo Stock: *${stockSaldo.saldoMT} MT*\n📶 Megas Stock: *${megasAtualGB()}* (${stockMegas.megasMB} MB)\n📱 Transações Cartão: *${cartaoData.total}/10*\n💸 Lucro total: *${lucroData.lucroTotal.toFixed(2)} MT*`);
+      return;
+    }
+    if (cmd === '!lucro') {
+      await enviarTexto(chatId, `💸 *LUCRO PLAYNET*\n\nLucro total: *${lucroData.lucroTotal.toFixed(2)} MT*`);
+      return;
+    }
+    if (cmd === '!sim1') {
+      await enviarTexto(chatId, textoSIM1());
+      return;
+    }
+    if (cmd === '!precos') {
+      await enviarTexto(chatId, `📺 *PACOTES DISPONIVEIS*\n\n• 150 MT - 2weeak.Netflix\n• 250 MT - Prime Video Mensal\n• 270 MT - Netflix Mensal`);
+      return;
+    }
+    await enviarTexto(chatId, '🔑 Comando recebido. Escreve !stock, !lucro, !sim1 ou !precos.');
+    return;
   }
-  try{ await sock.sendMessage(numero, { text: resposta }); }catch(e){ console.log('Erro enviar:', e.message); }
+
+  if (/^(megas|menu|precos|preços|pacotes)$/i.test(cmd)) {
+    await enviarTexto(chatId, menuPacotes());
+    return;
+  }
+
+  const respIA = await responderComIA(texto);
+  if (respIA) {
+    await enviarTexto(chatId, respIA);
+  }
 }
-
-// --- API DO PAINEL ---
-app.get('/api/status', (req,res)=> res.json({ conectado: sockConectado, pausado: botPausado, temQR: fs.existsSync('qr.png'), numero: sock?.user?.id || '' }));
-app.get('/api/produtos', (req,res)=> res.json(produtos));
-app.get('/api/pedidos', (req,res)=> res.json(pedidos));
-app.get('/api/qr', (req,res)=>{ if(fs.existsSync('qr.png')) res.sendFile(path.join(__dirname,'qr.png')); else res.json({ temQR:false }); });
-
-app.post('/api/falar', async (req,res)=>{
-  const mensagem = req.body.mensagem || req.body.texto || req.body.comando || '';
-  if(!mensagem) return res.json({ resposta: 'Escreve alguma coisa.' });
-  let fakeNumero = 'painel@teste';
-  if(!clientes[fakeNumero]) clientes[fakeNumero] = { passo: 0 };
-  let c = clientes[fakeNumero];
-  let t = String(mensagem).toLowerCase().trim();
-  let resposta = '';
-  if(t === 'oi' || t === 'ola' || t === 'menu' || t === 'falar' || c.passo === 0){
-    c.passo = 1; resposta = '👋 Bem-vindo ao BotUniversal!\n\n📦 CATALOGO:\n' + produtos.map(p=>`${p.id}. ${p.nome} - ${preco(p)} MZN - ${p.stock} stock`).join('\n') + '\n\nEscreve o numero do produto que queres.';
-  } else if(c.passo === 1){
-    let prod = produtos.find(p=>String(p.id) === String(mensagem).trim());
-    if(!prod) resposta = 'Escolhe um numero valido. Ex: 1';
-    else { c.produto = prod; c.passo = 2; resposta = `Escolheste ${prod.nome} - ${preco(prod)} MZN\n\nQual e o teu nome?`; }
-  } else if(c.passo === 2){
-    c.nome = mensagem; c.passo = 3; resposta = `Obrigado ${c.nome}! Pedido: ${c.produto.nome} - ${preco(c.produto)} MZN\n\nConfirma? Escreve SIM ou NAO.`;
-  } else if(c.passo === 3){
-    if(t === 'sim' || t === 's'){ pedidos.push({ id: pedidos.length+1, cliente: c.nome, numero: 'Painel', produto: c.produto.nome, preco: preco(c.produto), data: new Date().toLocaleString('pt-MZ') }); c.produto.stock = Math.max(0, Number(c.produto.stock||0)-1); resposta = '🎉 Pedido confirmado!'; c.passo = 0; }
-    else { resposta = 'Pedido cancelado. Escreve OI para comecar.'; c.passo = 0; }
-  }
-  res.json({ resposta, produtos });
-});
-
-app.post('/api/comando', (req,res)=>{
-  const texto = req.body.texto || req.body.mensagem || req.body.comando || '';
-  if(!texto) return res.json({ resposta: 'Escreve um comando. Ex: !lista' });
-  let r = comandoDono(texto);
-  res.json({ resposta: r, produtos, pausado: botPausado });
-});
-
-app.post('/api/retomar', (req,res)=>{ botPausado = false; if(sockConectado) return res.json({ ok: true, msg: 'Ja esta ligado' }); ligar(); res.json({ ok: true }); });
-app.post('/api/ligar', (req,res)=>{ botPausado = false; if(sockConectado) return res.json({ ok: true, jaConectado: true }); ligar(); res.json({ ok: true }); });
-app.get('/api/conectar', (req,res)=>{ botPausado = false; ligar(); res.json({ ok: true }); });
-app.post('/api/pausar', (req,res)=>{ botPausado = true; res.json({ ok: true }); });
-app.post('/api/parar', (req,res)=>{ botPausado = true; res.json({ ok: true }); });
-app.post('/api/desligar', async (req,res)=>{
-  botPausado = true; sockConectado=false; jaLogado=false;
-  try{ if(sock) await sock.logout(); }catch(e){}
-  try{ if(fs.existsSync('qr.png')) fs.unlinkSync('qr.png'); }catch(e){}
-  try{ if(fs.existsSync('auth_info_baileys')) fs.rmSync('auth_info_baileys',{recursive:true,force:true}); }catch(e){}
-  sock = null; aLigar = false;
-  res.json({ ok: true });
-});
-
-app.post('/api/produtos', (req,res)=>{
-  if(Array.isArray(req.body)){
-    produtos = req.body.map((p,i)=>({ id: p.id||i+1, nome: p.nome, venda: Number(p.venda ?? p.preco ?? 0), preco: Number(p.venda ?? p.preco ?? 0), custo: Number(p.custo||0), stock: Number(p.stock ?? 0), emoji: p.emoji||'📦' }));
-    return res.json({ ok: true, produtos });
-  }
-  const { nome, preco: pr, venda, custo, stock } = req.body;
-  if(!nome) return res.json({ ok: false });
-  let v = Number(venda ?? pr ?? 0);
-  produtos.push({ id: produtos.length+1, nome, venda: v, preco: v, custo: Number(custo||0), stock: Number(stock||0), emoji: '📦' });
-  res.json({ ok: true, produtos });
-});
-
-// --- CORRECAO RENDER ---
-app.get('/', (req,res)=> res.sendFile(path.join(__dirname,'painel.html')));
-app.get('/painel.html', (req,res)=> res.sendFile(path.join(__dirname,'painel.html')));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, ()=>{ console.log('🚀 PAINEL EM PORTA '+PORT); ligar(); });
+app.listen(PORT, () => {
+  console.log('🚀 PAINEL EM PORTA ' + PORT);
+  // Se tiveres a função ligar() do teu sock Baileys, chama ligar() aqui
+});

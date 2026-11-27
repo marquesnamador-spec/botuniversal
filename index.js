@@ -38,12 +38,12 @@ async function ligar(){
     sock.ev.on('connection.update', async (update)=>{
       const { connection, lastDisconnect, qr } = update;
       if(qr){
-        try{ await QRCode.toFile('qr.png', qr); console.log('📸 QR GUARDADO: qr.png - Abre http://localhost:3000/painel.html'); }catch(e){ console.log('Erro QR:', e.message); }
+        try{ await QRCode.toFile('qr.png', qr); console.log('QR GUARDADO'); }catch(e){ console.log('Erro QR:', e.message); }
       }
       if(connection === 'open'){
         aLigar = false; sockConectado = true;
         try{ if(fs.existsSync('qr.png')) fs.unlinkSync('qr.png'); }catch(e){}
-        if(!jaLogado){ jaLogado = true; log('✅ CARRO LIGADO! Bot conectado como: ' + sock.user.id); }
+        if(!jaLogado){ jaLogado = true; log('✅ Bot conectado como: ' + sock.user.id); }
       }
       if(connection === 'close'){
         sockConectado = false; jaLogado = false; aLigar = false;
@@ -61,7 +61,6 @@ async function ligar(){
       const numero = m.key.remoteJid;
       const texto = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
       if(!texto) return;
-      // Comandos do dono no WhatsApp
       if(texto.startsWith('!')){
         let r = comandoDono(texto);
         try{ await sock.sendMessage(numero, { text: r }); }catch(e){}
@@ -174,4 +173,9 @@ app.post('/api/produtos', (req,res)=>{
   res.json({ ok: true, produtos });
 });
 
-app.listen(3000, ()=>{ console.log('🚀 PAINEL EM: http://localhost:3000/painel.html'); ligar(); });
+// --- CORRECAO RENDER ---
+app.get('/', (req,res)=> res.sendFile(path.join(__dirname,'painel.html')));
+app.get('/painel.html', (req,res)=> res.sendFile(path.join(__dirname,'painel.html')));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, ()=>{ console.log('🚀 PAINEL EM PORTA '+PORT); ligar(); });

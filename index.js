@@ -185,15 +185,6 @@ function obterDestinoAuxiliarScanner() {
   if (detectado) return detectado + '@c.us';
   return null;
 }
-function formatarPacoteParaOrdem(megas, valorPacote) {
-  const mbNum = Number(megas || 0);
-  if (mbNum > 0) {
-    if (mbNum % 1024 === 0) return (mbNum / 1024) + 'GB';
-    return mbNum + 'MB';
-  }
-  if (valorPacote) return Number(valorPacote) + 'MT';
-  return '1GB';
-}
 
 async function isDono874423005(message) {
   let chatId = String(message.from);
@@ -257,7 +248,7 @@ function rodarCMD(comando) {
 function rodarADB(comando) { return rodarCMD(comando); }
 async function garantirConexaoADB() {
   const destino = obterDestinoAuxiliarScanner();
-  console.log('☁️ Modo NUVEM -> SCANNER ativo. Destino das ordens:', destino || 'a aguardar sessão');
+  console.log('☁️ Modo NUVEM -> SCANNER ativo. Destino dos caminhos/ref:', destino || 'a aguardar sessão');
   ADB_DEVICE = 'NUVEM-SCANNER';
   return true;
 }
@@ -323,11 +314,22 @@ const CAMINHOS_USSD = {
   950: (num) => `*225*5*5*5*2*2*${num}*1#`,
   450: (num) => `*225*4*3*1*2*2*${num}*1#`
 };
-function getUSSDCaminho(valor, numero) {
-  let num = String(numero).replace(/\D/g, '');
+function getUSSDCaminho(valor, numero, megas = null) {
+  let num = String(numero || '').replace(/\D/g, '');
   if (num.startsWith('258')) num = num.slice(3);
-  if (CAMINHOS_USSD[valor]) return CAMINHOS_USSD[valor](num);
-  return null;
+  const vNum = Number(valor);
+  if (CAMINHOS_USSD[vNum]) return CAMINHOS_USSD[vNum](num);
+  const mbNum = Number(megas || 0);
+  if (mbNum > 0) {
+    if (mbNum === 1024) return `*225*5*3*1*2*2*${num}*1#`;
+    if (mbNum === 2048) return `*225*5*3*2*2*2*${num}*1#`;
+    if (mbNum === 3072) return `*225*5*3*3*2*2*${num}*1#`;
+    if (mbNum === 4096) return `*225*5*3*4*2*2*${num}*1#`;
+    if (mbNum === 5120) return `*225*5*3*5*2*2*${num}*1#`;
+    if (mbNum % 1024 === 0) return `*225*5*3*${mbNum / 1024}*2*2*${num}*1#`;
+    return `*225*5*3*${mbNum}MB*2*2*${num}*1#`;
+  }
+  return `*225*5*3*${vNum || 23}*2*2*${num}*1#`;
 }
 function mbParaMT(mb) {
   for (const v of Object.keys(TABELA)) {
@@ -463,16 +465,16 @@ async function processarFilaUSSD() {
   const item = filaUSSD.shift();
   if (!item) return;
   ussdOcupado = true;
-  console.log(`[FILA] A ENVIAR ORDEM #${item.ordem}: ${item.chatId} -> ${item.numero}`);
+  console.log(`[FILA] A ENVIAR CAMINHO/REF #${item.ordem}: ${item.chatId} -> ${item.numero}`);
   try {
     const r = await enviarViaADB_REAL(item.numero, item.megas, item.valorPacote, item.refOrdem);
     notificarDonoCongestionamento(
-      `✅ ORDEM ENVIADA AO SCANNER\n\nOrdem #${item.ordem} concluída\nDestino Scanner: ${r.destinoScanner}\nOrdem: ${r.ordem}\nRestam na fila: ${filaUSSD.length}`
+      `✅ CAMINHO E REF ENVIADOS AO SCANNER\n\nOrdem #${item.ordem} concluída\nDestino Scanner: ${r.destinoScanner}\nRef: ${r.ref}\nCaminho: ${r.caminho}\nRestam na fila: ${filaUSSD.length}`
     );
     item.resolve(r);
   } catch (e) {
     notificarDonoCongestionamento(
-      `❌ FALHA AO ENVIAR ORDEM\n\nOrdem #${item.ordem} falhou\nCliente: ${item.chatId}\nNúmero: ${item.numero}\nErro: ${e.message}\nNÃO confirmei ao cliente.`
+      `❌ FALHA AO ENVIAR CAMINHO/REF\n\nOrdem #${item.ordem} falhou\nCliente: ${item.chatId}\nNúmero: ${item.numero}\nErro: ${e.message}\nNÃO confirmei ao cliente.`
     );
     item.reject(e);
   }
@@ -723,8 +725,8 @@ async function textoPendencias() {
     const num = await numeroReal(chatId);
     let linhaUSSD = '';
     if (p.numeroDestino) {
-      const ussd = getUSSDCaminho(p.valor, p.numeroDestino);
-      if (ussd) linhaUSSD = `\n📞 USSD: ${ussd}`;
+      const ussd = getUSSDCaminho(p.valor, p.numeroDestino, p.mb);
+      if (ussd) linhaUSSD = `\n📞 Caminho: ${ussd}`;
     }
     txt += `${i + 1}. 👤 Para: ${num}\n💰 ${p.valor}MT - ${descreverPacote(p.valor)}\n🔐 Ref: ${p.referencia || 'sem ref'}\n📌 Estado: ${p.estado}${p.faltaMB ? `\n⏳ Falta ativar: ${formatarMegasMB(p.faltaMB)}` : ''}${linhaUSSD}\n\n`;
   }
@@ -1092,24 +1094,25 @@ async function enviarViaADB_REAL(numero, megas, valorPacote, refOrdem = null) {
     throw new Error('Número do scanner ainda não disponível na sessão do bot');
   }
 
-  const pacoteFormatado = formatarPacoteParaOrdem(megas, valorPacote);
-  const refLimpa = String(refOrdem || `ORD${Date.now()}`)
+  const caminhoUSSD = getUSSDCaminho(valorPacote, numero, megas);
+  const refLimpa = String(refOrdem || `REF${Date.now()}`)
     .toUpperCase()
-    .replace(/[^A-Z0-9_-]/g, '')
-    .slice(-24) || `ORD${Date.now()}`;
+    .replace(/[^A-Z0-9._-]/g, '')
+    .slice(-32) || `REF${Date.now()}`;
   const numDestino = normalizarNumero(numero);
-  const mensagemOrdem = `ORDEM ${refLimpa} ${numDestino} ${pacoteFormatado}`;
+  const mensagemEnvio = `CAMINHO: ${caminhoUSSD}\nREF: ${refLimpa}\nDESTINO: ${numDestino}`;
 
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
-      console.log(`[NUVEM -> SCANNER] Tentativa ${tentativa + 1} | Destino: ${destinoScanner} | Ordem: ${mensagemOrdem}`);
-      await client.sendMessage(destinoScanner, mensagemOrdem);
-      console.log(`[NUVEM -> SCANNER] Enviado com sucesso para ${destinoScanner}: ${mensagemOrdem}`);
+      console.log(`[NUVEM -> SCANNER] Tentativa ${tentativa + 1} | Destino: ${destinoScanner} | Caminho: ${caminhoUSSD} | Ref: ${refLimpa}`);
+      await client.sendMessage(destinoScanner, mensagemEnvio);
+      console.log(`[NUVEM -> SCANNER] Caminho e ref enviados para ${destinoScanner}: ${caminhoUSSD} | ${refLimpa}`);
       return {
         ok: true,
         destinoScanner,
-        ordem: mensagemOrdem,
-        ref: refLimpa
+        caminho: caminhoUSSD,
+        ref: refLimpa,
+        mensagem: mensagemEnvio
       };
     } catch (e) {
       console.log(`[NUVEM -> SCANNER] Falhou tentativa ${tentativa + 1}: ${e.message}`);
@@ -1360,7 +1363,7 @@ async function finalizarPedido(chatId, numeros) {
         '\n\nEstou com uma falha pequena na rede agora, já estou a resolver. NÃO pagues de novo, o teu dinheiro já entrou.\n\nVou ativar para ti em alguns minutos e aviso-te aqui. 🙏'
     );
     try {
-      let ussdManual = getUSSDCaminho(pedido.valor, numeros[0]);
+      let ussdManual = getUSSDCaminho(pedido.valor, numeros[0], pedido.mb);
       let txtManual =
         '🚨 FALHOU TRANSFERÊNCIA - ATIVAR MANUALMENTE\n\nValor: ' +
         pedido.valor +
@@ -1416,16 +1419,16 @@ async function enviarForcadoDono(message, textoOriginal) {
     guardarJSON('stock_saldo.json', stockSaldo);
     cartaoData.total += 1;
     guardarJSON('transacoes.json', cartaoData);
-    const ussdManual2 = getUSSDCaminho(valor, numero);
-    await message.reply(`📤 A enviar ordem para o scanner! (SALDO)\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💰 Tirou: ${custoSaldo}MT saldo\n💰 Saldo agora: ${stockSaldo.saldoMT}MT${ussdManual2 ? `\n\n📞 CAMINHO CERTO:\n${ussdManual2}` : ''}`);
+    const ussdManual2 = getUSSDCaminho(valor, numero, mbPedido);
+    await message.reply(`📤 A enviar caminho e ref para o scanner! (SALDO)\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💰 Tirou: ${custoSaldo}MT saldo\n💰 Saldo agora: ${stockSaldo.saldoMT}MT${ussdManual2 ? `\n\n📞 CAMINHO:\n${ussdManual2}` : ''}`);
     try {
       await enviarViaADB(numero, mbPedido, valor, message.from, refManual);
       registarTransferenciaSIM1(numero, mbPedido, valor);
       registarVendaDia(valor, mbPedido);
       const lucroVenda = somarLucro(valor, mbPedido);
-      await message.reply(`✅ *ORDEM ENVIADA!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n💰 Saldo agora: ${stockSaldo.saldoMT}MT${ussdManual2 ? `\n📞 USSD usado: ${ussdManual2}` : ''}`);
+      await message.reply(`✅ *CAMINHO E REF ENVIADOS!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n💰 Saldo agora: ${stockSaldo.saldoMT}MT${ussdManual2 ? `\n📞 Caminho: ${ussdManual2}\n🔐 Ref: ${refManual}` : ''}`);
     } catch (e) {
-      await message.reply(`❌ Falhou ao enviar ordem para ${numero}: ${e.message}${ussdManual2 ? `\n\n📞 Tenta manual:\n${ussdManual2}` : ''}`);
+      await message.reply(`❌ Falhou ao enviar caminho e ref para ${numero}: ${e.message}${ussdManual2 ? `\n\n📞 Caminho:\n${ussdManual2}` : ''}`);
     }
     return;
   }
@@ -1436,16 +1439,16 @@ async function enviarForcadoDono(message, textoOriginal) {
     cartaoData.total += 1;
     guardarJSON('transacoes.json', cartaoData);
     const passouLimite = atingiuLimiteSIM1();
-    const ussdManual = getUSSDCaminho(valor, numero);
-    await message.reply(`📤 A enviar ordem para o scanner!\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1}${passouLimite ? ` - ⚠️ JÁ ESTAVA NO LIMITE, MAS COMO ÉS O DONO VOU ENVIAR NA MESMA!` : ''}${ussdManual ? `\n\n📞 CAMINHO CERTO:\n${ussdManual}` : ''}`);
+    const ussdManual = getUSSDCaminho(valor, numero, mbPedido);
+    await message.reply(`📤 A enviar caminho e ref para o scanner!\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1}${passouLimite ? ` - ⚠️ JÁ ESTAVA NO LIMITE, MAS COMO ÉS O DONO VOU ENVIAR NA MESMA!` : ''}${ussdManual ? `\n\n📞 CAMINHO:\n${ussdManual}` : ''}`);
     try {
       await enviarViaADB(numero, mbPedido, valor, message.from, refManual);
       registarTransferenciaSIM1(numero, mbPedido, valor);
       registarVendaDia(valor, mbPedido);
       let lucroVenda = somarLucro(valor, mbPedido);
-      await message.reply(`✅ *ORDEM ENVIADA!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT (5,4 x ${(mbPedido / 1024)}GB)\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📱 SIM1 agora: ${contarSIM1()}/${LIMITE_SIM1} - Falta ${faltaSIM1()}${ussdManual ? `\n📞 USSD usado: ${ussdManual}` : ''}`);
+      await message.reply(`✅ *CAMINHO E REF ENVIADOS!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT (5,4 x ${(mbPedido / 1024)}GB)\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📱 SIM1 agora: ${contarSIM1()}/${LIMITE_SIM1} - Falta ${faltaSIM1()}${ussdManual ? `\n📞 Caminho: ${ussdManual}\n🔐 Ref: ${refManual}` : ''}`);
     } catch (e) {
-      await message.reply(`❌ Falhou ao enviar ordem para ${numero}: ${e.message}${ussdManual ? `\n\n📞 Tenta manual:\n${ussdManual}` : ''}`);
+      await message.reply(`❌ Falhou ao enviar caminho e ref para ${numero}: ${e.message}${ussdManual ? `\n\n📞 Caminho:\n${ussdManual}` : ''}`);
     }
     return;
   }
@@ -1462,7 +1465,7 @@ async function enviarForcadoDono(message, textoOriginal) {
     registarTransferenciaSIM1(numero, ativadoMB, valor);
     registarVendaDia(valor, ativadoMB);
     let lucroVenda = somarLucro(valor, ativadoMB);
-    await message.reply(`✅ *ORDEM PARCIAL ENVIADA!*\n\n📲 Para: ${numero}\n📦 Pedido: ${descreverPacote(valor)}\n✅ Enviado: *${ativadoGB}GB*\n⏳ Falta: *${faltaGB}GB* - mete stock para ativar o resto\n💸 Lucro desta parte: ${lucroVenda}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📶 Stock agora: 0GB\n\n👉 Faz: *!mete megas ${faltaGB}*`);
+    await message.reply(`✅ *CAMINHO E REF PARCIAIS ENVIADOS!*\n\n📲 Para: ${numero}\n📦 Pedido: ${descreverPacote(valor)}\n✅ Enviado: *${ativadoGB}GB*\n⏳ Falta: *${faltaGB}GB* - mete stock para ativar o resto\n💸 Lucro desta parte: ${lucroVenda}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📶 Stock agora: 0GB\n\n👉 Faz: *!mete megas ${faltaGB}*`);
     try {
       await client.sendMessage(numero + '@c.us', `✅ *JÁ ESTÁ PARCIAL!* 🎉\n\n📦 Ativei: *${ativadoGB}GB* para ti agora\n⏳ Falta: *${faltaGB}GB* - assim que eu meter stock, ativo o resto sem precisares pagar de novo ❤️`);
     } catch (e) {}
@@ -1852,14 +1855,14 @@ client.on('ready', async () => {
   const destinoScanner = obterDestinoAuxiliarScanner();
   console.log('===================================');
   console.log('PLAYNET MZ - BOT ONLINE - NUVEM -> SCANNER');
-  console.log('SCANNER / DESTINO ORDEM =', destinoScanner || 'não detetado');
+  console.log('SCANNER / DESTINO CAMINHO+REF =', destinoScanner || 'não detetado');
   console.log('DONO = 874423005');
   console.log('APROVADOR = 851992649 - quem MANDA DATA+HORA+MEGAS PARA o bot');
   console.log('Pacotes: ' + Object.keys(TABELA).length + ' + múltiplos de 23 diários');
   console.log('===================================');
   await garantirConexaoADB();
   agendarRelatorio23h();
-  console.log('Pronto - ordens enviadas para o número do scanner');
+  console.log('Pronto - caminhos e refs enviados para o número do scanner');
 });
 
 client.on('auth_failure', mensagem => {
@@ -3150,4 +3153,3 @@ app.post('/api/retomar', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🌐 Painel e rotas HTTP ativos na porta ${PORT}`);
-});

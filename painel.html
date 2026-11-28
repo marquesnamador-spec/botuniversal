@@ -343,9 +343,9 @@ nav{
     </div>
 
     <div class="card">
-      <div class="topbar"><div><b>💰 Gestão de preços dos produtos</b><div class="mut">Altera o preço e o Bot V8 passa a reconhecer o novo valor.</div></div><button onclick="carregarPrecos()" class="pill branco">🔄 Atualizar</button></div>
+      <div class="topbar"><div><b>💰 Gestão de preços e custos</b><div class="mut">Define o preço de venda e o custo real de cada produto para calcular o lucro.</div></div><button onclick="carregarPrecos()" class="pill branco">🔄 Atualizar</button></div>
       <div id="priceEditor" style="margin-top:12px"><div class="status-box">Entra como administrador para gerir os preços.</div></div>
-      <div class="mut" style="margin-top:10px">Os preços são guardados no ficheiro precos.json da nuvem. Evita atribuir o mesmo preço a dois produtos.</div>
+      <div class="mut" style="margin-top:10px">O lucro é calculado automaticamente: preço de venda − custo. Se ainda não souberes o custo de um produto, deixa o campo vazio; o Bot V8 mantém o cálculo antigo até definires o custo.</div>
     </div>
   </div>
 
@@ -625,7 +625,7 @@ function atualizarQR() {
 function renderizarPrecos(produtos) {
   var alvo = document.getElementById('priceEditor');
   if (!alvo) return;
-  if (!adminToken) { alvo.innerHTML = '<div class="status-box">Entra como administrador para gerir os preços.</div>'; return; }
+  if (!adminToken) { alvo.innerHTML = '<div class="status-box">Entra como administrador para gerir os preços e custos.</div>'; return; }
   if (!produtos.length) { alvo.innerHTML = '<div class="status-box">Não foi possível carregar os produtos.</div>'; return; }
   var grupos = {};
   produtos.forEach(function(p) { (grupos[p.categoria] = grupos[p.categoria] || []).push(p); });
@@ -634,14 +634,23 @@ function renderizarPrecos(produtos) {
     var titulo = document.createElement('h3'); titulo.textContent = grupo; titulo.style.margin = '18px 0 8px'; alvo.appendChild(titulo);
     grupos[grupo].forEach(function(p) {
       var linha = document.createElement('div');
-      linha.style.cssText = 'display:grid;grid-template-columns:minmax(120px,1fr) 110px 90px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)';
-      var nome = document.createElement('div'); nome.innerHTML = '<b></b><div class="mut"></div>'; nome.children[0].textContent = p.nome; nome.children[1].textContent = p.detalhe || (p.dias ? p.dias + ' dias' : '');
-      var input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.step = '1'; input.value = p.preco; input.id = 'preco-' + p.id; input.setAttribute('aria-label', 'Novo preço de ' + p.nome);
+      linha.style.cssText = 'display:grid;grid-template-columns:minmax(78px,1fr) 64px 64px 66px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)';
+      var nome = document.createElement('div'); nome.innerHTML = '<b></b><div class="mut"></div><div class="mut lucro-prev"></div>'; nome.children[0].textContent = p.nome; nome.children[1].textContent = p.detalhe || (p.dias ? p.dias + ' dias' : '');
+      var inputPreco = document.createElement('input'); inputPreco.type = 'number'; inputPreco.min = '1'; inputPreco.step = '1'; inputPreco.value = p.preco; inputPreco.id = 'preco-' + p.id; inputPreco.setAttribute('aria-label', 'Preço de venda de ' + p.nome);
+      var inputCusto = document.createElement('input'); inputCusto.type = 'number'; inputCusto.min = '0'; inputCusto.step = '0.01'; inputCusto.placeholder = 'Custo MT'; inputCusto.value = p.custo === null ? '' : p.custo; inputCusto.id = 'custo-' + p.id; inputCusto.setAttribute('aria-label', 'Custo de ' + p.nome);
       var btn = document.createElement('button'); btn.className = 'pill verde'; btn.textContent = 'Guardar'; btn.style.justifyContent = 'center'; btn.onclick = function() { guardarPreco(p.id); };
-      linha.appendChild(nome); linha.appendChild(input); linha.appendChild(btn); alvo.appendChild(linha);
+      var lucroEl = nome.children[2];
+      function atualizarLucroPreview() {
+        var pv = Number(inputPreco.value), cv = inputCusto.value === '' ? null : Number(inputCusto.value);
+        lucroEl.textContent = cv === null ? 'Lucro: define o custo' : (Number.isFinite(cv) && Number.isFinite(pv) ? 'Lucro: ' + (pv - cv).toFixed(2) + ' MT' : 'Verifica os valores');
+      }
+      inputPreco.addEventListener('input', atualizarLucroPreview); inputCusto.addEventListener('input', atualizarLucroPreview); atualizarLucroPreview();
+      linha.appendChild(nome); linha.appendChild(inputPreco); linha.appendChild(inputCusto); linha.appendChild(btn); alvo.appendChild(linha);
     });
   });
+  var legenda = document.createElement('div'); legenda.className = 'mut'; legenda.style.marginTop = '8px'; legenda.textContent = 'Colunas: preço de venda (MT) • custo (MT) • lucro calculado. O custo pode incluir o valor pago ao fornecedor.'; alvo.appendChild(legenda);
 }
+
 function carregarPrecos() {
   if (!adminToken) { renderizarPrecos([]); pedirAcessoAdmin(); return; }
   fetch('/api/precos', { headers: adminHeaders() }).then(function(r) { if (!r.ok) throw new Error('Acesso expirado ou recusado.'); return r.json(); })
@@ -649,10 +658,13 @@ function carregarPrecos() {
     .catch(function(e) { toast('❌ ' + e.message); adminToken = ''; document.getElementById('btnAdmin').innerText = '🔐 Entrar como Admin'; document.getElementById('btnAdmin').className = 'pill cinza'; renderizarPrecos([]); });
 }
 function guardarPreco(id) {
-  var campo = document.getElementById('preco-' + id);
-  var preco = Number(campo && campo.value);
-  if (!Number.isInteger(preco) || preco < 1) { toast('Insere um preço inteiro válido.'); return; }
-  fetch('/api/precos', { method: 'PUT', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: id, preco: preco }) })
+  var campoPreco = document.getElementById('preco-' + id);
+  var campoCusto = document.getElementById('custo-' + id);
+  var preco = Number(campoPreco && campoPreco.value);
+  var custo = campoCusto ? campoCusto.value.trim() : '';
+  if (!Number.isInteger(preco) || preco < 1) { toast('Insere um preço de venda inteiro válido.'); return; }
+  if (custo !== '' && (!Number.isFinite(Number(custo)) || Number(custo) < 0)) { toast('Insere um custo válido ou deixa o campo vazio.'); return; }
+  fetch('/api/precos', { method: 'PUT', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: id, preco: preco, custo: custo }) })
     .then(function(r) { return r.json().then(function(d) { if (!r.ok) throw new Error(d.resposta || 'Falha ao guardar.'); return d; }); })
     .then(function(d) { toast('✅ ' + d.resposta); renderizarPrecos(d.produtos || []); })
     .catch(function(e) { toast('❌ ' + e.message); });

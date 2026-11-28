@@ -1,6 +1,4 @@
-import shutil
-
-code_content = """const express = require('express');
+const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
@@ -3156,9 +3154,3 @@ app.post('/api/retomar', (req, res) => {
 app.listen(PORT, () => {
   console.log(`🌐 Painel e rotas HTTP ativos na porta ${PORT}`);
 });
-"""
-
-with open("index.js", "w", encoding="utf-8") as f:
-    f.write(code_content)
-
-print("Wrote index.js successfully.")

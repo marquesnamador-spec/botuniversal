@@ -286,6 +286,9 @@ function obterPacote(valor) {
   valor = Number(valor);
   if (TABELA_STREAMING[valor]) return { mb: 0, categoria: 'Streaming', streaming: TABELA_STREAMING[valor] };
   if (TABELA[valor]) return TABELA[valor];
+  if (valor >= 23 && valor % 23 === 0 && valor <= 2300) {
+    return { mb: (valor / 23) * 1024, categoria: 'Diario' };
+  }
   if (valor >= 3 && valor <= 139) {
     if (valor >= 3 && valor <= 9) return { mb: valor * 35, categoria: 'Cambio' };
     if (valor >= 10 && valor <= 22) return { mb: valor * 40, categoria: 'Cambio' };
@@ -296,9 +299,6 @@ function obterPacote(valor) {
     }
     const mbBase = (base / 23) * 1024;
     return { mb: mbBase + (valor - base) * 40, categoria: 'Cambio' };
-  }
-  if (valor % 23 === 0 && valor >= 23 && valor <= 2300) {
-    return { mb: (valor / 23) * 1024, categoria: 'Diario' };
   }
   return null;
 }
@@ -324,15 +324,14 @@ function getUSSDCaminho(valor, numero, megas = null) {
 
   if (pac && pac.categoria === 'Diario') {
     const megasFinal = mbNum > 0 ? Math.round(mbNum) : Math.round((vNum / 23) * 1024);
-    const ussdLimpo = `*225*5*8*2*${megasFinal}*${num}#`;
-    return ussdLimpo;
+    return `*225*5*8*2*${megasFinal}*${num}#`;
   }
 
   if (CAMINHOS_USSD[vNum]) return CAMINHOS_USSD[vNum](num);
 
   if (mbNum > 0) {
     if (mbNum % 1024 === 0) return `*225*5*3*${mbNum / 1024}*2*2*${num}*1#`;
-    return `*225*5*3*${mbNum}MB*2*2*${num}*1#`;
+    return `*225*5*3*${mbNum}*2*2*${num}*1#`;
   }
 
   return `*225*5*3*${vNum || 23}*2*2*${num}*1#`;

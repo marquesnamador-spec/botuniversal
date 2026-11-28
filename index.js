@@ -123,7 +123,7 @@ const NUMERO_ENCAMINHAR = '258874423005';
 const DONO_ENCAMINHAR_CHATID = NUMERO_ENCAMINHAR + '@c.us';
 const INTERVALO_TRANSFERENCIA = 15000;
 const JANELA_MIN = 15;
-const ESPERA_MACRO_MS = 120000;
+const ESPERA_CONFIRMACAO_MS = 300000; // 5 minutos para confirmação do Termux
 const LIMITE_SALDO_MAX = 230;
 
 // ===== SISTEMA SUB-ADMIN POR LID - COMPLETO =====
@@ -220,19 +220,8 @@ async function isDono874423005(message) {
   return false;
 }
 
-const NOTIFICADORES = [
-  '258851992649@c.us', '258851992649@lid',
-  '851992649@c.us', '851992649@lid',
-  '278005381333117@lid', '278005381333117@c.us'
-];
-function isNotificador(chatId) {
-  const limpo = String(chatId).replace('@c.us', '').replace('@lid', '');
-  for (const n of NOTIFICADORES) {
-    const nLimpo = n.replace('@c.us', '').replace('@lid', '');
-    if (limpo === nLimpo) return true;
-  }
-  return false;
-}
+// As confirmações de pagamento passam a chegar pelo serviço Termux autenticado.
+// Nenhum número WhatsApp (incluindo o antigo 851992649) é aprovador especial.
 
 let ADB_DEVICE = 'NUVEM-SCANNER';
 function getAdbCmd() { return ''; }
@@ -317,7 +306,7 @@ let CAMINHOS_USSD = {
 
 // ===== PREÇOS DINÂMICOS PLAYNET MZ =====
 // Os identificadores dos produtos são fixos; o painel altera apenas o preço.
-const PRODUTOS_PRECO = [
+let PRODUTOS_PRECO = [
   { id: 'daily_1gb', nome: 'Diário 1 GB', categoria: 'Diário', mb: 1024, preco: 23, tipo: 'internet' },
   { id: 'daily_2gb', nome: 'Diário 2 GB', categoria: 'Diário', mb: 2048, preco: 46, tipo: 'internet' },
   { id: 'daily_3gb', nome: 'Diário 3 GB', categoria: 'Diário', mb: 3072, preco: 69, tipo: 'internet' },
@@ -343,6 +332,26 @@ const PRODUTOS_PRECO = [
   { id: 'netflix_30d', nome: 'Netflix mensal', categoria: 'Streaming', preco: 270, tipo: 'streaming', dias: 30, streaming: 'Netflix mensal' },
   { id: 'prime_30d', nome: 'Prime Video mensal', categoria: 'Streaming', preco: 250, tipo: 'streaming', dias: 30, streaming: 'Prime Video' }
 ];
+
+
+const PRODUTOS_FILE = path.join(process.env.DATA_DIR || __dirname, 'produtos.json');
+function carregarCatalogoProdutos() {
+  try {
+    const dados = JSON.parse(fs.readFileSync(PRODUTOS_FILE, 'utf8'));
+    if (Array.isArray(dados) && dados.length) PRODUTOS_PRECO = dados;
+    else fs.writeFileSync(PRODUTOS_FILE, JSON.stringify(PRODUTOS_PRECO, null, 2));
+  } catch (_) {
+    fs.mkdirSync(path.dirname(PRODUTOS_FILE), { recursive: true });
+    fs.writeFileSync(PRODUTOS_FILE, JSON.stringify(PRODUTOS_PRECO, null, 2));
+  }
+}
+function guardarCatalogoProdutos() {
+  fs.mkdirSync(path.dirname(PRODUTOS_FILE), { recursive: true });
+  const tmp = PRODUTOS_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(PRODUTOS_PRECO, null, 2), 'utf8');
+  fs.renameSync(tmp, PRODUTOS_FILE);
+}
+carregarCatalogoProdutos();
 
 const PRECOS_FILE = path.join(process.env.DATA_DIR || __dirname, 'precos.json');
 let precosGuardados = {};
@@ -372,7 +381,8 @@ function listarProdutosComPrecos() {
     return {
       id: p.id, nome: p.nome, categoria: p.categoria, preco, custo,
       lucroEstimado: custo === null ? null : Math.round((preco - custo) * 100) / 100,
-      mb: p.mb || 0, dias: p.dias || 0,
+      mb: p.mb || 0, dias: p.dias || 0, tipo: p.tipo || 'internet',
+      ussdTemplate: p.ussdTemplate || '', extra: !!p.extra, streaming: p.streaming || '',
       detalhe: p.streaming || (p.mb ? (p.extra ? `Chamadas + SMS ilimitadas + ${(p.mb / 1024).toFixed(0)} GB` : `${p.mb} MB`) : '')
     };
   });
@@ -401,7 +411,8 @@ function reconstruirTabelasPrecos() {
       novosNetflix[preco] = { nome: p.nome, dias: p.dias };
     } else {
       novaTabela[preco] = { mb: p.mb, categoria: p.categoria === 'Diário' ? 'Diario' : p.categoria, ...(p.extra ? { extra: true } : {}) };
-      if (p.ussd && caminhosPorTipo[p.ussd]) novosCaminhos[preco] = caminhosPorTipo[p.ussd];
+      if (p.ussdTemplate) novosCaminhos[preco] = n => String(p.ussdTemplate).replace(/\{numero\}/gi, n).replace(/\{mb\}/gi, String(p.mb || 0));
+      else if (p.ussd && caminhosPorTipo[p.ussd]) novosCaminhos[preco] = caminhosPorTipo[p.ussd];
     }
   }
   TABELA = novaTabela;
@@ -425,6 +436,10 @@ function getUSSDCaminho(valor, numero, megas = null) {
   if (num.startsWith('258')) num = num.slice(3);
 
   const vNum = Number(valor);
+  const produtoDinamico = PRODUTOS_PRECO.find(p => precoProduto(p) === vNum && p.tipo !== 'streaming');
+  if (produtoDinamico && produtoDinamico.ussdTemplate) {
+    return String(produtoDinamico.ussdTemplate).replace(/\{numero\}/gi, num).replace(/\{mb\}/gi, String(Math.round(Number(megas || produtoDinamico.mb || 0))));
+  }
   const pac = obterPacote(vNum);
   const mbNum = Number(megas || (pac && pac.mb) || 0);
 
@@ -535,7 +550,7 @@ let usarSaldoPendente = {};
 let usarSaldoAlvo = {};
 let depositosPendentes = {};
 const processando = new Set();
-const pendentesMacro = {};
+const pendentesConfirmacao = {};
 let filaUSSD = [];
 let contadorOrdem = 0;
 let ussdOcupado = false;
@@ -661,8 +676,8 @@ let SEM_CAMINHO_VALORES = [550, 700, 1200];
 let CUSTO_SALDO = { 140: 150, 190: 200, 290: 300, 180: 200, 280: 300, 470: 500, 950: 1000, 450: 500 };
 function reconstruirIndicesFinanceiros() {
   PACOTES_MEGAS_VALORES = PRODUTOS_PRECO.filter(p => p.categoria === 'Diário').map(precoProduto);
-  PACOTES_SALDO_VALORES = PRODUTOS_PRECO.filter(p => ['Semanal', 'Mensal'].includes(p.categoria) || p.id === 'voice_11gb').map(precoProduto);
-  SEM_CAMINHO_VALORES = PRODUTOS_PRECO.filter(p => ['voice_15gb', 'voice_22gb', 'voice_41gb'].includes(p.id)).map(precoProduto);
+  PACOTES_SALDO_VALORES = PRODUTOS_PRECO.filter(p => ['Semanal', 'Mensal'].includes(p.categoria) || (p.categoria === 'Chamadas e SMS' && (p.ussd === 'voice_11' || !!p.ussdTemplate))).map(precoProduto);
+  SEM_CAMINHO_VALORES = PRODUTOS_PRECO.filter(p => p.categoria === 'Chamadas e SMS' && !p.ussd && !p.ussdTemplate).map(precoProduto);
   CUSTO_SALDO = {};
   for (const p of PRODUTOS_PRECO) if (p.custo) CUSTO_SALDO[precoProduto(p)] = p.custo;
 }
@@ -844,11 +859,11 @@ async function textoPendencias() {
   const lista = Object.entries(pedidos).filter(([, p]) =>
     p && (p.estado === 'aguardando_numeros' || p.estado === 'verificacao_necessaria' || p.estado === 'processando')
   );
-  const listaMacro = Object.entries(pendentesMacro);
-  if (lista.length === 0 && listaMacro.length === 0) {
+  const listaConfirmacao = Object.entries(pendentesConfirmacao);
+  if (lista.length === 0 && listaConfirmacao.length === 0) {
     return `✅ *PENDÊNCIAS*\n\nSem nenhuma pendência! Tudo entregue! 🎉`;
   }
-  let txt = `⏳ *TEMOS PENDÊNCIAS - SIM!*\n\nTotal: ${lista.length + listaMacro.length} pendente(s) para enviar:\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1} usadas - Falta ${faltaSIM1()}\n\n`;
+  let txt = `⏳ *TEMOS PENDÊNCIAS - SIM!*\n\nTotal: ${lista.length + listaConfirmacao.length} pendente(s) para enviar:\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1} usadas - Falta ${faltaSIM1()}\n\n`;
   for (let i = 0; i < lista.length; i++) {
     const [chatId, p] = lista[i];
     const num = await numeroReal(chatId);
@@ -859,10 +874,10 @@ async function textoPendencias() {
     }
     txt += `${i + 1}. 👤 Para: ${num}\n💰 ${p.valor}MT - ${descreverPacote(p.valor)}\n🔐 Ref: ${p.referencia || 'sem ref'}\n📌 Estado: ${p.estado}${p.faltaMB ? `\n⏳ Falta ativar: ${formatarMegasMB(p.faltaMB)}` : ''}${linhaUSSD}\n\n`;
   }
-  for (let i = 0; i < listaMacro.length; i++) {
-    const [chatId, p] = listaMacro[i];
+  for (let i = 0; i < listaConfirmacao.length; i++) {
+    const [chatId, p] = listaConfirmacao[i];
     const num = await numeroReal(chatId);
-    txt += `${lista.length + i + 1}. 👤 Para: ${num} (à espera Macro)\n💰 ${p.valor}MT\n🔐 Ref: ${p.referencia}\n\n`;
+    txt += `${lista.length + i + 1}. 👤 Para: ${num} (à espera de confirmação Termux)\n💰 ${p.valor}MT\n🔐 Ref: ${p.referencia}\n\n`;
   }
   txt += `_São esses que ainda faltam ativar._`;
   return txt;
@@ -968,8 +983,8 @@ async function enviarRelatorioDia() {
   const hoje = new Date().toISOString().slice(0, 10);
   const d = vendasDia[hoje] || { vendas: 0, totalMT: 0, totalMB: 0, pendentes: 0 };
   const pendentesCount = Object.values(pedidos).filter(p => p.estado === 'aguardando_numeros' || p.estado === 'verificacao_necessaria').length;
-  const pendentesMacroCount = Object.keys(pendentesMacro).length;
-  const texto = `📊 *RELATÓRIO DO DIA - PLAYNET MZ*\n📅 Data: ${hoje}\n\n🛒 Vendas hoje: ${d.vendas}\n📦 Total GB vendidos: ${formatarMB(d.totalMB)}\n💰 Total dinheiro: ${d.totalMT}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n💰 Saldo Stock: ${stockSaldo.saldoMT}MT\n📶 Megas Stock: ${megasAtualGB()}\n📱 Transações Cartão: ${cartaoData.total}/10\n⏳ Pendentes: ${pendentesCount + pendentesMacroCount}\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1} usadas - Falta ${faltaSIM1()}\n\n✅ Bot a funcionar!`;
+  const pendentesConfirmacaoCount = Object.keys(pendentesConfirmacao).length;
+  const texto = `📊 *RELATÓRIO DO DIA - PLAYNET MZ*\n📅 Data: ${hoje}\n\n🛒 Vendas hoje: ${d.vendas}\n📦 Total GB vendidos: ${formatarMB(d.totalMB)}\n💰 Total dinheiro: ${d.totalMT}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n💰 Saldo Stock: ${stockSaldo.saldoMT}MT\n📶 Megas Stock: ${megasAtualGB()}\n📱 Transações Cartão: ${cartaoData.total}/10\n⏳ Pendentes: ${pendentesCount + pendentesConfirmacaoCount}\n📱 SIM1: ${contarSIM1()}/${LIMITE_SIM1} usadas - Falta ${faltaSIM1()}\n\n✅ Bot a funcionar!`;
   try {
     await client.sendMessage(DONO_CHATID, texto);
   } catch (e) {
@@ -1114,93 +1129,25 @@ function pareceComprovativo(texto) {
   if (extrairQualquerValorMT(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov)/i.test(texto)) return true;
   return false;
 }
-function guardarNotificacao(texto, deQuem) {
-  let valor = extrairValor(texto);
-  let megas = valor ? obterPacote(valor).mb : null;
-  if (valor === null) {
-    const mbMatch = texto.match(/\b(1024|2048|3072|4096|5120|10240|5325|7270|10700|7000|10500|17900|35800|11264|15360|22528|41984|6144|7168|8192|9216)\b/);
-    if (mbMatch) {
-      megas = Number(mbMatch[1]);
-      valor = mbParaMT(megas);
-    }
-  }
-  if (valor === null) {
-    const qualquer = extrairQualquerValorMT(texto);
-    if (qualquer !== null) {
-      valor = qualquer;
-      megas = obterPacote(valor) ? obterPacote(valor).mb : null;
-      console.log(`[851992649] Valor fora da tabela mas guardado na mesma: ${valor}MT`);
-    }
-  }
-  if (valor === null) {
-    const soNum = texto.trim().match(/^(\d{1,4})$/);
-    if (soNum) {
-      valor = Number(soNum[1]);
-      megas = obterPacote(valor) ? obterPacote(valor).mb : null;
-    } else {
-      console.log('[851992649] Sem valor/megas, ignorado:', texto);
-      return false;
-    }
-  }
-  let referencia = normalizarReferencia(encontrarReferencia(texto));
-  if (!referencia) {
-    console.log('[851992649] SEM REF, NAO guardo no arquivo');
-    return false;
-  }
-  const agora = new Date();
-  const dataMatch = texto.match(/(\d{4}-\d{2}-\d{2})/);
-  const horaMatch = texto.match(/(\d{2}):(\d{2})(?::(\d{2}))?/);
-  const dataMsg = dataMatch ? dataMatch[1] : agora.toISOString().slice(0, 10);
-  const horaAprovacao = horaMatch ? Number(horaMatch[1]) : agora.getHours();
-  const minutoAprovacao = horaMatch ? Number(horaMatch[2]) : agora.getMinutes();
-  const horaMinuto = `${String(horaAprovacao).padStart(2, '0')}:${String(minutoAprovacao).padStart(2, '0')}`;
-  const chave = `NOTIF_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-  recebidos[chave] = {
-    valor,
-    megas,
-    referencia: referencia || null,
-    fonte: '851992649',
-    usado: false,
-    data: agora.toISOString(),
-    dataMsg,
-    horaAprovacao,
-    minutoAprovacao,
-    horaMinuto,
-    texto: texto.slice(0, 300)
-  };
-  guardarJSON('recebidos.json', recebidos);
-  console.log(`[851992649] ✅ APROVAÇÃO guardada de ${deQuem}: ${megas ? megas + 'MB' : 'SEM MB'} = ${valor}MT | Data: ${dataMsg} | Hora: ${horaMinuto} | Ref: ${referencia || 'SEM REF'}`);
-  verificarPendentesMacro();
-  return true;
-}
+
 function verificarEConsumirNotificacao(referenciaCliente, valorEsperado) {
-  const refNorm = referenciaCliente ? normalizarReferencia(referenciaCliente) : null;
-  if (refNorm) {
-    for (const chave of Object.keys(recebidos)) {
-      const r = recebidos[chave];
-      if (!r || r.usado) continue;
-      if (r.fonte !== '851992649') continue;
-      if (r.referencia === refNorm) {
-        r.usado = true;
-        guardarJSON('recebidos.json', recebidos);
-        console.log(`[VERIFICADO] 851992649 aprovou por REF: ${refNorm} = ${r.valor}MT`);
-        return r;
-      }
-    }
-  }
+  const refNorm = normalizarReferencia(referenciaCliente);
+  const valorNorm = Number(valorEsperado);
+  if (!refNorm || !Number.isFinite(valorNorm)) return null;
   for (const chave of Object.keys(recebidos)) {
     const r = recebidos[chave];
-    if (!r || r.usado) continue;
-    if (r.fonte !== '851992649') continue;
-    if (r.valor !== valorEsperado) continue;
-    if (r.referencia && refNorm && r.referencia !== refNorm) continue;
+    if (!r || r.usado || r.fonte !== 'TERMUX_SMS') continue;
+    if (normalizarReferencia(r.referencia) !== refNorm) continue;
+    if (Number(r.valor) !== valorNorm) continue;
     r.usado = true;
+    r.consumidoEm = new Date().toISOString();
     guardarJSON('recebidos.json', recebidos);
-    console.log(`[VERIFICADO] 851992649 aprovou por VALOR+MEGAS: ${r.megas}MB = ${valorEsperado}MT`);
+    console.log(`[PAGAMENTO CONFIRMADO] Referência + valor coincidem: ${refNorm} = ${valorNorm}MT`);
     return r;
   }
   return null;
 }
+
 async function encaminharParaDono(message, texto) {
   try {
     const nome = message._data?.notifyName || message.from.replace('@c.us', '').replace('@lid', '');
@@ -1218,41 +1165,11 @@ async function encaminharParaDono(message, texto) {
 }
 
 async function enviarViaADB_REAL(numero, megas, valorPacote, refOrdem = null) {
-  const destinoScanner = obterDestinoAuxiliarScanner();
-  if (!destinoScanner) {
-    throw new Error('Número do scanner ainda não disponível na sessão do bot');
-  }
-
   const caminhoUSSD = getUSSDCaminho(valorPacote, numero, megas);
-  const refLimpa = String(refOrdem || `REF${Date.now()}`)
-    .toUpperCase()
-    .replace(/[^A-Z0-9._-]/g, '')
-    .slice(-32) || `REF${Date.now()}`;
-  const numDestino = normalizarNumero(numero);
-  const mensagemEnvio = `CAMINHO: ${caminhoUSSD}\nREF: ${refLimpa}\nDESTINO: ${numDestino}`;
-
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
-    try {
-      console.log(`[NUVEM -> SCANNER] Tentativa ${tentativa + 1} | Destino: ${destinoScanner} | Caminho: ${caminhoUSSD} | Ref: ${refLimpa}`);
-      await client.sendMessage(destinoScanner, mensagemEnvio);
-      console.log(`[NUVEM -> SCANNER] Caminho e ref enviados para ${destinoScanner}: ${caminhoUSSD} | ${refLimpa}`);
-      return {
-        ok: true,
-        destinoScanner,
-        caminho: caminhoUSSD,
-        ref: refLimpa,
-        mensagem: mensagemEnvio
-      };
-    } catch (e) {
-      console.log(`[NUVEM -> SCANNER] Falhou tentativa ${tentativa + 1}: ${e.message}`);
-      if (tentativa === 0) {
-        console.log('[NUVEM -> SCANNER] A tentar de novo em 2s...');
-        await esperar(2000);
-        continue;
-      }
-      throw e;
-    }
-  }
+  if (!caminhoUSSD || !String(caminhoUSSD).includes('#')) throw new Error('Não foi possível gerar um caminho USSD válido.');
+  const refLimpa = String(refOrdem || `REF${Date.now()}`).toUpperCase().replace(/[^A-Z0-9._-]/g, '').slice(-32) || `REF${Date.now()}`;
+  console.log(`[NUVEM -> TERMUX] A enviar job USSD: ${refLimpa} | ${numero} | ${caminhoUSSD}`);
+  return criarJobAux(numero, megas, valorPacote, '', refLimpa, caminhoUSSD);
 }
 
 async function enviarTransferencias(numeros, distribuicaoMB, valores, pedido) {
@@ -1629,15 +1546,15 @@ async function tentarAtivarPendentesPorStock() {
   return ativados;
 }
 
-async function verificarPendentesMacro() {
-  for (const chatId of Object.keys(pendentesMacro)) {
-    const p = pendentesMacro[chatId];
+async function verificarPendentesConfirmacao() {
+  for (const chatId of Object.keys(pendentesConfirmacao)) {
+    const p = pendentesConfirmacao[chatId];
     if (!p) continue;
     const prova = verificarEConsumirNotificacao(p.referencia, p.valor);
     if (prova) {
       clearTimeout(p.timer);
-      delete pendentesMacro[chatId];
-      console.log(`[PENDENTE APROVADO] Macro chegou depois, a aprovar ${p.valor}MT para ${chatId}`);
+      delete pendentesConfirmacao[chatId];
+      console.log(`[PENDENTE APROVADO] Termux confirmou depois, a aprovar ${p.valor}MT para ${chatId}`);
       if (p.comDeposito) {
         delete depositosPendentes[chatId];
         const saldoAntes = obterSaldo(chatId);
@@ -1776,41 +1693,18 @@ async function registarPedidoComTroco(message, valorEnviado, pacoteSugerido, ref
     }
     return true;
   }
-  if (pendentesMacro[chatId]) {
-    clearTimeout(pendentesMacro[chatId].timer);
-    delete pendentesMacro[chatId];
+  if (pendentesConfirmacao[chatId]) {
+    clearTimeout(pendentesConfirmacao[chatId].timer);
+    delete pendentesConfirmacao[chatId];
   }
-  console.log(`[PENDENTE TROCO] À espera Macro: pagou ${valorEnviado}MT + saldo ${saldoUsado}MT para pacote ${pacoteSugerido}MT Ref: ${referencia}`);
+  console.log(`[PENDENTE TROCO] À espera Termux: pagou ${valorEnviado}MT + saldo ${saldoUsado}MT para pacote ${pacoteSugerido}MT Ref: ${referencia}`);
   const timer = setTimeout(async () => {
-    const p = pendentesMacro[chatId];
+    const p = pendentesConfirmacao[chatId];
     if (!p) return;
-    delete pendentesMacro[chatId];
-    const bloqueou = await registarTentativaFalsa(chatId, p.valor, p.referencia);
-    try {
-      if (bloqueou) {
-        await client.sendMessage(chatId, '⛔ Enviastes 2 comprovativos não reconhecidos.\nFicaste bloqueado por 10 minutos.');
-      } else {
-        await client.sendMessage(
-          chatId,
-          '⚠️ Não recebi a confirmação do teu pagamento.\n\n💰 Valor: ' +
-            p.valor +
-            'MT\n🔐 Ref: ' +
-            p.referencia +
-            '\n\nJá encaminhei o teu caso para o Admin. Ele vai verificar e ativar para ti. Não pagues de novo.'
-        );
-      }
-      await client.sendMessage(
-        DONO_CHATID,
-        '🚨 *PAGAMENTO SEM CONFIRMAÇÃO DO MACRO*\n\n👤 Cliente: ' +
-          chatId.replace('@c.us', '').replace('@lid', '') +
-          '\n💰 Valor: ' +
-          p.valor +
-          'MT\n🔐 Ref: ' +
-          p.referencia
-      );
-    } catch (e) {}
-  }, ESPERA_MACRO_MS);
-  pendentesMacro[chatId] = {
+    delete pendentesConfirmacao[chatId];
+    try { await client.sendMessage(chatId, '⚠️ Não recebemos a confirmação do pagamento dentro de 5 minutos. O pedido não foi aprovado. Se o valor já saiu da tua carteira, contacta o suporte com os dados da transação.'); } catch (e) {}
+  }, ESPERA_CONFIRMACAO_MS);
+  pendentesConfirmacao[chatId] = {
     message,
     valor: valorEnviado,
     pacoteSugerido,
@@ -1819,6 +1713,7 @@ async function registarPedidoComTroco(message, valorEnviado, pacoteSugerido, ref
     comTroco: true,
     saldoUsado
   };
+  await message.reply('⏳ Recebi o comprovativo. Estou a confirmar o pagamento; aguarda até 5 minutos.');
   return false;
 }
 
@@ -1837,59 +1732,28 @@ async function registarPedido(message, valor, referencia = null) {
   if (referencia) {
     let prova = verificarEConsumirNotificacao(referencia, valor);
     if (prova) {
-      console.log(`[VERIFICADO] Macro já tinha aprovado ${valor}MT | Ref: ${referencia}`);
+      console.log(`[VERIFICADO] Termux já tinha confirmado ${valor}MT | Ref: ${referencia}`);
       limparTentativasFalsas(chatId);
       delete usarSaldoPendente[chatId];
       delete usarSaldoAlvo[chatId];
       return await criarPedidoAprovado(message, valor, referencia, prova);
     }
-    if (pendentesMacro[chatId]) {
-      clearTimeout(pendentesMacro[chatId].timer);
-      delete pendentesMacro[chatId];
+    if (pendentesConfirmacao[chatId]) {
+      clearTimeout(pendentesConfirmacao[chatId].timer);
+      delete pendentesConfirmacao[chatId];
     }
-    console.log(`[PENDENTE] Cliente mais rápido que Macro. À espera 2 min: ${valor}MT Ref: ${referencia} Chat: ${chatId}`);
+    console.log(`[PENDENTE] Cliente mais rápido que a confirmação SMS. À espera até 5 min: ${valor}MT Ref: ${referencia} Chat: ${chatId}`);
     const timer = setTimeout(async () => {
-      const p = pendentesMacro[chatId];
+      const p = pendentesConfirmacao[chatId];
       if (!p) return;
-      delete pendentesMacro[chatId];
-      console.log(`[TIMEOUT 2 MIN] Macro não chegou para ${valor}MT Ref: ${referencia}`);
-      const bloqueou = await registarTentativaFalsa(chatId, valor, referencia);
+      delete pendentesConfirmacao[chatId];
+      console.log(`[TIMEOUT 5 MIN] Termux não confirmou para ${valor}MT Ref: ${referencia}`);
       try {
-        if (bloqueou) {
-          await client.sendMessage(
-            chatId,
-            '⛔ Enviastes 2 comprovativos não reconhecidos.\nFicaste bloqueado por 10 minutos.\n\n💰 Valor: ' +
-              valor +
-              'MT\n🔐 Ref: ' +
-              referencia
-          );
-        } else {
-          await client.sendMessage(
-            chatId,
-            '⚠️ Não recebi a confirmação do teu pagamento.\n\n💰 Valor: ' +
-              valor +
-              'MT\n🔐 Ref: ' +
-              referencia +
-              '\n\nJá encaminhei o teu caso para o Admin. Ele vai verificar e ativar para ti. Não pagues de novo.'
-          );
-        }
-        await client.sendMessage(
-          DONO_CHATID,
-          '🚨 *PAGAMENTO SEM CONFIRMAÇÃO DO MACRO - VERIFICAR MANUAL*\n\n👤 Cliente: ' +
-            chatId.replace('@c.us', '').replace('@lid', '') +
-            '\n💰 Valor: ' +
-            valor +
-            'MT\n🔐 Ref: ' +
-            referencia +
-            '\n🕐 Hora: ' +
-            new Date().toLocaleString('pt-MZ') +
-            '\n\nMacro não mandou Data+Hora+Megas em 2 min. Verifica no M-Pesa e ativa manual se o dinheiro entrou.'
-        );
-      } catch (e) {
-        console.log('Falha timeout:', e.message);
-      }
-    }, ESPERA_MACRO_MS);
-    pendentesMacro[chatId] = { message, valor, referencia, timer };
+        await client.sendMessage(chatId, '⚠️ Não recebemos a confirmação do pagamento dentro de 5 minutos. O pedido não foi aprovado. Se o valor já saiu da tua carteira, contacta o suporte e envia os detalhes da transação.');
+      } catch (e) { console.log('Falha ao avisar timeout:', e.message); }
+    }, ESPERA_CONFIRMACAO_MS);
+    pendentesConfirmacao[chatId] = { message, valor, referencia, timer };
+    await message.reply('⏳ Recebi o comprovativo. Estou a confirmar o pagamento automaticamente; aguarda até 5 minutos e não faças outro pagamento.');
     return false;
   } else {
     await message.reply('⚠️ Não consegui identificar a referência. Envia o comprovativo completo.');
@@ -1989,7 +1853,7 @@ client.on('ready', async () => {
   console.log('PLAYNET MZ - BOT ONLINE - NUVEM -> SCANNER');
   console.log('SCANNER / DESTINO CAMINHO+REF =', destinoScanner || 'não detetado');
   console.log('DONO = 874423005');
-  console.log('APROVADOR = 851992649 - quem MANDA DATA+HORA+MEGAS PARA o bot');
+  console.log('CONFIRMAÇÃO = serviço Termux autenticado (SMS permitido + referência e valor)');
   console.log('Pacotes: ' + Object.keys(TABELA).length + ' + múltiplos de 23 diários');
   console.log('===================================');
   await garantirConexaoADB();
@@ -2018,15 +1882,6 @@ async function processarMensagem(message) {
       return;
     }
     if (!texto) return;
-    if (isNotificador(chatId)) {
-      const temMT = extrairValor(texto) !== null || extrairQualquerValorMT(texto) !== null;
-      const temMB = /\b(1024|2048|3072|4096|5120|10240|5325|7270|10700|7000|10500|17900|35800|11264|15360|22528|41984|6144|7168|8192|9216)\b/.test(texto);
-      if (temMT || temMB) {
-        guardarNotificacao(texto, chatId);
-        return;
-      }
-      return;
-    }
     if (message.fromMe) return;
 
     const isDonoMsg = await isDono874423005(message);
@@ -2078,7 +1933,7 @@ async function processarMensagem(message) {
         let lid = partes[1] ? limparId(partes[1]) : '';
         let numero = partes[2] ? partes[2].replace(/\D/g, '') : '';
         if (!lid || lid.length < 10) {
-          await message.reply('Uso: !promover 234166230753310 851992649');
+          await message.reply('Uso: !promover ID_DO_SUBADMIN NUMERO_DO_SUBADMIN');
           return;
         }
         if (numero && /^(82|83|84|85|86|87)\d{7}$/.test(numero)) numero = '258' + numero;
@@ -2189,7 +2044,7 @@ async function processarMensagem(message) {
         );
         const _semNumero = _listaPed.filter(([, p]) => p.estado === 'aguardando_numeros' && !p.numeroDestino);
         const _comNumero = _listaPed.filter(([, p]) => p.numeroDestino);
-        const _macro = Object.entries(typeof pendentesMacro !== 'undefined' ? pendentesMacro : {});
+        const _confirmacoes = Object.entries(typeof pendentesConfirmacao !== 'undefined' ? pendentesConfirmacao : {});
         const _dividas = Object.entries(typeof saldos !== 'undefined' ? saldos : {}).filter(([, s]) => s && (s.saldoMT || 0) > 0);
         const _totalDividas = _dividas.reduce((s, [, x]) => s + (x.saldoMT || 0), 0);
         const _depLista = Object.entries(typeof depositosPendentes !== 'undefined' ? depositosPendentes : {});
@@ -2198,8 +2053,8 @@ async function processarMensagem(message) {
         _txt += `📦 *STOCK*\n💰 Saldo: *${stockSaldo.saldoMT}MT*\n📶 Megas: *${megasAtualGB()}* (${stockMegas.megasMB}MB)\n\n`;
         _txt += `📱 *TRANSACAO / SIM1*\n🧾 Transacoes cartao: *${cartaoData.total}/10* - Falta ${Math.max(0, 10 - cartaoData.total)}\n📱 SIM1 hoje: *${_sim1}/${LIMITE_SIM1}* - Falta ${_faltaSim1}\n\n`;
         _txt += `🛒 *HOJE*\nVendas: ${_vd.vendas} | Total: ${_vd.totalMT}MT | ${formatarMB(_vd.totalMB || 0)}\n💸 Lucro: *${lucroData.lucroTotal.toFixed(2)}MT*\n\n`;
-        _txt += `⏳ *PENDENCIAS: ${_listaPed.length + _macro.length}*\n• A espera de numero: ${_semNumero.length}\n• Com numero p/ ativar: ${_comNumero.length}\n• A espera Macro: ${_macro.length}\n• A espera valor certo: ${_veLista.length}\n• Depositos pendentes: ${_depLista.length}\n\n💸 *DIVIDAS: ${_dividas.length} pessoas - ${Math.round(_totalDividas * 100) / 100}MT*\n`;
-        if (_listaPed.length === 0 && _macro.length === 0 && _dividas.length === 0) _txt += `\n✅ Tudo limpo! Nada pendente.\n`;
+        _txt += `⏳ *PENDENCIAS: ${_listaPed.length + _confirmacoes.length}*\n• A espera de numero: ${_semNumero.length}\n• Com numero p/ ativar: ${_comNumero.length}\n• A espera Termux: ${_confirmacoes.length}\n• A espera valor certo: ${_veLista.length}\n• Depositos pendentes: ${_depLista.length}\n\n💸 *DIVIDAS: ${_dividas.length} pessoas - ${Math.round(_totalDividas * 100) / 100}MT*\n`;
+        if (_listaPed.length === 0 && _confirmacoes.length === 0 && _dividas.length === 0) _txt += `\n✅ Tudo limpo! Nada pendente.\n`;
         _txt += `\n_Para zerar tudo: !repor_`;
         await message.reply(_txt);
         return;
@@ -2211,11 +2066,11 @@ async function processarMensagem(message) {
         const _nDiv = Object.entries(typeof saldos !== 'undefined' ? saldos : {}).filter(([, s]) => s && (s.saldoMT || 0) > 0).length;
         for (const k of Object.keys(pedidos)) delete pedidos[k];
         guardarJSON('pedidos.json', pedidos);
-        for (const k of Object.keys(pendentesMacro)) {
+        for (const k of Object.keys(pendentesConfirmacao)) {
           try {
-            clearTimeout(pendentesMacro[k].timer);
+            clearTimeout(pendentesConfirmacao[k].timer);
           } catch (e) {}
-          delete pendentesMacro[k];
+          delete pendentesConfirmacao[k];
         }
         for (const k of Object.keys(aguardandoValorErrado)) delete aguardandoValorErrado[k];
         for (const k of Object.keys(depositosPendentes)) delete depositosPendentes[k];
@@ -2398,7 +2253,7 @@ async function processarMensagem(message) {
         stockSaldo.saldoMT = Math.round((stockSaldo.saldoMT + valor) * 100) / 100;
         guardarJSON('stock_saldo.json', stockSaldo);
         await message.reply(`✅ *SALDO STOCK ATUALIZADO*\n\nAdicionaste: +${valor} MT\nAgora temos: *${stockSaldo.saldoMT} MT* de saldo\n\nA ativar pendentes agora...`);
-        await verificarPendentesMacro();
+        await verificarPendentesConfirmacao();
         let qtd = await tentarAtivarPendentesPorStock();
         if (qtd > 0) await message.reply(`✅ *${qtd} pendente(s) ATIVADO(S)!*\n\nJá avisei o cliente que *JÁ ESTÁ*.`);
         return;
@@ -2413,7 +2268,7 @@ async function processarMensagem(message) {
         stockMegas.megasMB += Math.round(valor * 1024);
         guardarJSON('stock_megas.json', stockMegas);
         await message.reply(`✅ *MEGAS ATUALIZADOS*\n\nAdicionaste: +${valor}GB\nAgora temos: *${megasAtualGB()}* megas\n\nA ativar pendentes agora...`);
-        await verificarPendentesMacro();
+        await verificarPendentesConfirmacao();
         let qtd = await tentarAtivarPendentesPorStock();
         if (qtd > 0) await message.reply(`✅ *${qtd} pendente(s) ATIVADO(S)!*\n\nJá avisei o cliente que *JÁ ESTÁ*.`);
         else await message.reply(`Sem pendentes com número para ativar.`);
@@ -2518,16 +2373,16 @@ async function processarMensagem(message) {
         const antes =
           Object.entries(pedidos).filter(([, p]) =>
             p && (p.estado === 'aguardando_numeros' || p.estado === 'verificacao_necessaria' || p.estado === 'processando')
-          ).length + Object.keys(pendentesMacro).length;
+          ).length + Object.keys(pendentesConfirmacao).length;
         for (const chatIdP of Object.keys(pedidos)) {
           const p = pedidos[chatIdP];
           if (p && (p.estado === 'aguardando_numeros' || p.estado === 'verificacao_necessaria' || p.estado === 'processando')) {
             delete pedidos[chatIdP];
           }
         }
-        for (const chatIdP of Object.keys(pendentesMacro)) {
-          clearTimeout(pendentesMacro[chatIdP].timer);
-          delete pendentesMacro[chatIdP];
+        for (const chatIdP of Object.keys(pendentesConfirmacao)) {
+          clearTimeout(pendentesConfirmacao[chatIdP].timer);
+          delete pendentesConfirmacao[chatIdP];
         }
         for (const chatIdP of Object.keys(aguardandoValorErrado)) delete aguardandoValorErrado[chatIdP];
         guardarJSON('pedidos.json', pedidos);
@@ -2950,21 +2805,20 @@ async function processarMensagem(message) {
           await message.reply(`✅ *DEPÓSITO CONFIRMADO!*\n\n💰 Depositaste: ${dep.valor}MT\n💳 Teu saldo agora: ${novoSaldo}MT / 230MT\n\nPodes usar quando quiseres. Escreve: *usar saldo 23*\nOu consulta: *consultar saldo*`);
           return;
         }
-        if (pendentesMacro[chatId]) {
-          clearTimeout(pendentesMacro[chatId].timer);
-          delete pendentesMacro[chatId];
+        if (pendentesConfirmacao[chatId]) {
+          clearTimeout(pendentesConfirmacao[chatId].timer);
+          delete pendentesConfirmacao[chatId];
         }
-        console.log(`[DEPÓSITO PENDENTE] À espera Macro: ${dep.valor}MT Ref: ${referencia}`);
+        console.log(`[DEPÓSITO PENDENTE] À espera Termux: ${dep.valor}MT Ref: ${referencia}`);
         const timer = setTimeout(async () => {
-          const p = pendentesMacro[chatId];
+          const p = pendentesConfirmacao[chatId];
           if (!p) return;
-          delete pendentesMacro[chatId];
+          delete pendentesConfirmacao[chatId];
           try {
-            await client.sendMessage(chatId, '⚠️ Não recebi a confirmação do teu depósito.\n\n💰 Valor: ' + p.valor + 'MT\n🔐 Ref: ' + p.referencia + '\n\nJá encaminhei para o Admin. Ele vai verificar e ativar para ti. Não pagues de novo.');
-            await client.sendMessage(DONO_CHATID, '🚨 *DEPÓSITO SEM CONFIRMAÇÃO DO MACRO*\n\n👤 Cliente: ' + chatId.replace('@c.us', '').replace('@lid', '') + '\n💰 Valor: ' + p.valor + 'MT\n🔐 Ref: ' + p.referencia);
+            await client.sendMessage(chatId, '⚠️ Não recebemos a confirmação do teu depósito dentro de 5 minutos. O depósito não foi aprovado. Se o dinheiro já saiu da tua carteira, contacta o suporte com os dados da transação.');
           } catch (e) {}
-        }, ESPERA_MACRO_MS);
-        pendentesMacro[chatId] = { message, valor: dep.valor, referencia, timer, comDeposito: true };
+        }, ESPERA_CONFIRMACAO_MS);
+        pendentesConfirmacao[chatId] = { message, valor: dep.valor, referencia, timer, comDeposito: true };
         await message.reply(`⏳ Estou à espera da confirmação do teu depósito de ${dep.valor}MT...\nNão pagues de novo, já vou confirmar.`);
         return;
       }
@@ -3115,6 +2969,75 @@ async function enviarViaADB(numero, megas, valorPacote, chatId, refOrdem) {
   return enfileirarUSSD(numero, megas, valorPacote, chatId || 'sem-chat', refOrdem || null);
 }
 
+
+// ===== SERVIÇO AUXILIAR TERMUX + DIAGNÓSTICO DO PROPRIETÁRIO =====
+const CONFIG_FILE = path.join(process.env.DATA_DIR || __dirname, 'painel_config.json');
+const AUX_HISTORY_FILE = path.join(process.env.DATA_DIR || __dirname, 'operacoes_aux.json');
+let painelConfig = { numeroDono: '258874423005', notificarCaminho: true, notificarDestino: true, notificarReferencia: true, notificarResultado: true };
+let historicoAux = [];
+let lastAuxSeen = null;
+try { painelConfig = { ...painelConfig, ...JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) }; } catch (_) {}
+try { historicoAux = JSON.parse(fs.readFileSync(AUX_HISTORY_FILE, 'utf8')); if (!Array.isArray(historicoAux)) historicoAux = []; } catch (_) {}
+function guardarConfigPainel() { fs.mkdirSync(path.dirname(CONFIG_FILE), { recursive: true }); fs.writeFileSync(CONFIG_FILE, JSON.stringify(painelConfig, null, 2)); }
+function guardarHistoricoAux() { fs.mkdirSync(path.dirname(AUX_HISTORY_FILE), { recursive: true }); fs.writeFileSync(AUX_HISTORY_FILE, JSON.stringify(historicoAux.slice(-500), null, 2)); }
+function adicionarHistoricoAux(item) { historicoAux.push({ data: new Date().toISOString(), ...item }); if (historicoAux.length > 500) historicoAux = historicoAux.slice(-500); guardarHistoricoAux(); }
+async function notificarDonoDiagnostico(item) {
+  const n = String(painelConfig.numeroDono || '').replace(/\D/g, '');
+  if (!n || !client || !client.info) return;
+  const partes = ['🧾 *PLAYNET MZ — DIAGNÓSTICO*'];
+  if (painelConfig.notificarReferencia) partes.push('🔐 Ref: ' + (item.referencia || '-'));
+  if (painelConfig.notificarDestino) partes.push('📲 Destino: ' + (item.destino || '-'));
+  if (painelConfig.notificarCaminho) partes.push('📞 Caminho: ' + (item.caminho || '-'));
+  if (painelConfig.notificarResultado) partes.push('📌 Estado: ' + (item.estado || item.status || '-') + (item.detalhe ? '\nDetalhe: ' + item.detalhe : ''));
+  try { await client.sendMessage(n + '@c.us', partes.join('\n')); } catch (e) { console.log('[DIAGNOSTICO] Falha ao notificar dono:', e.message); }
+}
+const auxJobs = new Map();
+const auxQueue = [];
+function tokenAuxValido(req) {
+  const esperado = String(process.env.AUX_API_TOKEN || '');
+  const recebido = String(req.headers['x-aux-token'] || req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!esperado || !recebido) return false;
+  const a = Buffer.from(esperado), b = Buffer.from(recebido);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function exigirTokenAux(req, res, next) {
+  if (!tokenAuxValido(req)) return res.status(401).json({ ok: false, erro: 'Token auxiliar inválido ou AUX_API_TOKEN não configurado.' });
+  lastAuxSeen = new Date().toISOString();
+  next();
+}
+function guardarNotificacaoTermux(dados) {
+  const referencia = normalizarReferencia(dados.referencia);
+  const valor = Number(dados.valor);
+  const fonte = String(dados.remetente || '').replace(/[^+0-9A-Za-z._-]/g, '').slice(0, 80);
+  if (!referencia || !Number.isFinite(valor) || valor <= 0 || !fonte) throw new Error('Referência, valor ou remetente inválido.');
+  if (usados[referencia] && usados[referencia].estado === 'concluido') throw new Error('Esta referência já foi utilizada.');
+  if (Object.values(recebidos).some(r => r && r.fonte === 'TERMUX_SMS' && normalizarReferencia(r.referencia) === referencia)) return { duplicada: true };
+  const chave = 'TERMUX_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+  recebidos[chave] = { referencia, valor: Math.round(valor * 100) / 100, fonte: 'TERMUX_SMS', remetente: fonte, usado: false, data: new Date().toISOString(), dataMsg: dados.data || null, texto: '[notificação filtrada no Termux]' };
+  guardarJSON('recebidos.json', recebidos);
+  console.log(`[TERMUX SMS] Notificação recebida: ${referencia} | ${valor}MT | origem ${fonte}`);
+  adicionarHistoricoAux({ tipo: 'pagamento_detectado', referencia, valor, remetente: fonte, estado: 'recebido' });
+  verificarPendentesConfirmacao().catch(e => console.error('[TERMUX] Erro ao verificar pedidos pendentes:', e.message));
+  return { duplicada: false };
+}
+function criarJobAux(numero, megas, valorPacote, chatId, refOrdem, caminho) {
+  return new Promise((resolve, reject) => {
+    const id = 'ussd_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const job = { id, destino: String(numero), megas: Number(megas), valor: Number(valorPacote), cliente: String(chatId || ''), referencia: String(refOrdem || id), caminho, estado: 'na_fila', criadoEm: new Date().toISOString(), resolve, reject, timer: null };
+    job.timer = setTimeout(() => {
+      if (!auxJobs.has(id)) return;
+      auxJobs.delete(id);
+      job.estado = 'timeout';
+      adicionarHistoricoAux({ tipo: 'ussd', referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'timeout', detalhe: 'Sem confirmação de conclusão do telefone auxiliar.' });
+      notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'timeout', detalhe: 'Sem retorno final do telefone auxiliar.' });
+      reject(new Error('O telefone auxiliar não confirmou a conclusão do USSD dentro do prazo.'));
+    }, 180000);
+    auxJobs.set(id, job); auxQueue.push(job);
+    adicionarHistoricoAux({ tipo: 'ussd', jobId: id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'na_fila' });
+    notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'caminho enviado para fila do Termux' });
+  });
+}
+
 // ===== SERVIDOR HTTP + ROTAS DO PAINEL (COMPLETO) =====
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -3154,7 +3077,11 @@ app.get('/status', validarAcessoPainel, (req, res) => {
     lucroTotal: lucroData.lucroTotal || 0,
     transacoesCartao: cartaoData.total || 0,
     sim1Usadas: contarSIM1(),
-    sim1Limite: LIMITE_SIM1
+    sim1Limite: LIMITE_SIM1,
+    termuxFila: auxQueue.length,
+    termuxAtivos: auxJobs.size,
+    termuxUltimoContacto: lastAuxSeen,
+    numeroDono: painelConfig.numeroDono
   });
 });
 
@@ -3230,6 +3157,75 @@ app.put('/api/precos', validarAcessoPainel, (req, res) => {
     console.error('Erro a guardar preços e custos:', e.message);
     return res.status(500).json({ resposta: 'Não foi possível guardar os dados do produto.' });
   }
+});
+
+
+app.post('/api/produtos', validarAcessoPainel, (req, res) => {
+  const b = req.body || {};
+  const nome = String(b.nome || '').trim().slice(0, 80);
+  const categoria = String(b.categoria || '').trim();
+  const tipo = String(b.tipo || 'internet').trim();
+  const preco = Number(b.preco), custo = b.custo === '' || b.custo == null ? null : Number(b.custo);
+  const mb = Number(b.mb || 0), dias = Number(b.dias || 0);
+  const template = String(b.ussdTemplate || '').trim();
+  if (!nome || !['Diário','Semanal','Mensal','Chamadas e SMS','Streaming'].includes(categoria) || !['internet','streaming'].includes(tipo) || (tipo === 'streaming' && categoria !== 'Streaming') || (tipo === 'internet' && categoria === 'Streaming') || !Number.isInteger(preco) || preco < 1 || preco > 100000) return res.status(400).json({ resposta: 'Preenche nome, categoria, tipo e preço corretamente.' });
+  if (PRODUTOS_PRECO.some(p => precoProduto(p) === preco)) return res.status(409).json({ resposta: 'Já existe um produto com esse preço. Usa um preço diferente para o bot identificar o pacote.' });
+  if (tipo === 'internet' && (!Number.isInteger(mb) || mb < 1 || !template || !template.includes('{numero}') || !template.includes('#') || !/^[*#0-9]+$/.test(template.replace(/\{numero\}|\{mb\}/gi, '')))) return res.status(400).json({ resposta: 'Para internet, indica MB e caminho USSD seguro, apenas com números, * e #, incluindo {numero}.' });
+  if (tipo === 'streaming' && (!Number.isInteger(dias) || dias < 1)) return res.status(400).json({ resposta: 'Para streaming, indica a duração em dias.' });
+  if (custo !== null && (!Number.isFinite(custo) || custo < 0 || custo > 100000)) return res.status(400).json({ resposta: 'Custo inválido.' });
+  const id = 'custom_' + crypto.randomBytes(6).toString('hex');
+  const novo = { id, nome, categoria, tipo, preco, ...(tipo === 'internet' ? { mb, ussdTemplate: template, extra: categoria === 'Chamadas e SMS' } : { dias, streaming: nome }) };
+  PRODUTOS_PRECO.push(novo);
+  if (custo !== null) precosGuardados['custo_' + id] = Math.round(custo * 100) / 100;
+  try { guardarCatalogoProdutos(); fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2)); reconstruirTabelasPrecos(); reconstruirIndicesFinanceiros(); return res.json({ ok: true, resposta: 'Produto criado e integrado no catálogo do Bot V8.', produtos: listarProdutosComPrecos() }); }
+  catch (e) { PRODUTOS_PRECO = PRODUTOS_PRECO.filter(p => p.id !== id); delete precosGuardados[id]; delete precosGuardados['custo_' + id]; return res.status(500).json({ resposta: 'Falha ao guardar o produto: ' + e.message }); }
+});
+app.delete('/api/produtos/:id', validarAcessoPainel, (req, res) => {
+  const id = String(req.params.id || '');
+  const idx = PRODUTOS_PRECO.findIndex(p => p.id === id);
+  if (idx < 0) return res.status(404).json({ resposta: 'Produto não encontrado.' });
+  const produto = PRODUTOS_PRECO[idx];
+  if (Object.values(pedidos).some(p => p && Number(p.valor) === precoProduto(produto) && ['aguardando_numeros','verificacao_necessaria'].includes(p.estado))) return res.status(409).json({ resposta: 'Não podes eliminar este produto enquanto houver pedidos pendentes com esse preço.' });
+  PRODUTOS_PRECO.splice(idx, 1); delete precosGuardados[id]; delete precosGuardados['custo_' + id];
+  try { guardarCatalogoProdutos(); fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2)); reconstruirTabelasPrecos(); reconstruirIndicesFinanceiros(); return res.json({ ok: true, resposta: 'Produto eliminado do catálogo do bot.', produtos: listarProdutosComPrecos() }); }
+  catch (e) { PRODUTOS_PRECO.splice(idx, 0, produto); return res.status(500).json({ resposta: 'Falha ao eliminar produto: ' + e.message }); }
+});
+app.get('/api/config', validarAcessoPainel, (req, res) => res.json({ config: painelConfig }));
+app.put('/api/config', validarAcessoPainel, (req, res) => {
+  const b = req.body || {}; const n = String(b.numeroDono || '').replace(/\D/g, '');
+  if (!/^258(82|83|84|85|86|87)\d{7}$/.test(n)) return res.status(400).json({ resposta: 'Indica o número do proprietário no formato 258XXXXXXXXX.' });
+  painelConfig = { numeroDono: n, notificarCaminho: !!b.notificarCaminho, notificarDestino: !!b.notificarDestino, notificarReferencia: !!b.notificarReferencia, notificarResultado: !!b.notificarResultado };
+  guardarConfigPainel(); return res.json({ ok: true, resposta: 'Configurações do proprietário guardadas.', config: painelConfig });
+});
+app.get('/api/aux/historico', validarAcessoPainel, (req, res) => res.json({ historico: historicoAux.slice(-100).reverse() }));
+app.post('/api/aux/payment', exigirTokenAux, (req, res) => {
+  try {
+    const b = req.body || {}; const allow = String(process.env.PAYMENT_SMS_SENDERS || '').split(',').map(x => x.trim()).filter(Boolean);
+    const sender = String(b.remetente || '');
+    if (!allow.length) return res.status(503).json({ ok: false, erro: 'Configura PAYMENT_SMS_SENDERS com os remetentes oficiais permitidos.' });
+    if (!allow.includes(sender)) return res.status(403).json({ ok: false, erro: 'Remetente SMS não autorizado.' });
+    const r = guardarNotificacaoTermux(b); return res.json({ ok: true, ...r });
+  } catch (e) { return res.status(400).json({ ok: false, erro: e.message }); }
+});
+app.get('/api/aux/commands', exigirTokenAux, (req, res) => {
+  const job = auxQueue.shift();
+  if (!job) return res.json({ ok: true, command: null });
+  job.estado = 'entregue_ao_termux';
+  adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: job.estado });
+  return res.json({ ok: true, command: { id: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, valor: job.valor, megas: job.megas } });
+});
+app.post('/api/aux/result', exigirTokenAux, (req, res) => {
+  const b = req.body || {}; const job = auxJobs.get(String(b.id || ''));
+  if (!job) return res.status(404).json({ ok: false, erro: 'Operação não encontrada ou já encerrada.' });
+  const status = String(b.status || ''); const detalhe = String(b.detalhe || '').slice(0, 300);
+  if (status === 'started') { job.estado = 'ussd_iniciado'; adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe }); notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'USSD iniciado no telefone', detalhe }); return res.json({ ok: true, aguardandoResultadoFinal: true }); }
+  if (!['success','failure'].includes(status)) return res.status(400).json({ ok: false, erro: 'Status deve ser started, success ou failure.' });
+  clearTimeout(job.timer); auxJobs.delete(job.id);
+  adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe });
+  notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status === 'success' ? 'USSD concluído' : 'USSD falhou', detalhe });
+  if (status === 'success') job.resolve({ ok: true, completed: true, jobId: job.id, caminho: job.caminho, destino: job.destino, ref: job.referencia, detalhe });
+  else job.reject(new Error(detalhe || 'O telefone auxiliar informou falha no USSD.'));
+  return res.json({ ok: true });
 });
 
 app.post('/api/falar', async (req, res) => {

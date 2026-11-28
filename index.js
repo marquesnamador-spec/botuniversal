@@ -121,7 +121,7 @@ let pendenteNetflix = {};
 const DONO_CHATID = NUMERO_DONO + '@c.us';
 const NUMERO_ENCAMINHAR = '258874423005';
 const DONO_ENCAMINHAR_CHATID = NUMERO_ENCAMINHAR + '@c.us';
-const INTERVALO_TRANSFERENCIA = 15000;
+const INTERVALO_TRANSFERENCIA = 3000;
 const JANELA_MIN = 15;
 const ESPERA_CONFIRMACAO_MS = 300000; // 5 minutos para confirmação do Termux
 const LIMITE_SALDO_MAX = 230;
@@ -605,7 +605,7 @@ async function processarFilaUSSD() {
     item.reject(e);
   }
   ussdOcupado = false;
-  await new Promise(r => setTimeout(r, 3000));
+  await new Promise(r => setTimeout(r, 800));
   processarFilaUSSD();
 }
 
@@ -3023,18 +3023,38 @@ function guardarNotificacaoTermux(dados) {
 function criarJobAux(numero, megas, valorPacote, chatId, refOrdem, caminho) {
   return new Promise((resolve, reject) => {
     const id = 'ussd_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
-    const job = { id, destino: String(numero), megas: Number(megas), valor: Number(valorPacote), cliente: String(chatId || ''), referencia: String(refOrdem || id), caminho, estado: 'na_fila', criadoEm: new Date().toISOString(), resolve, reject, timer: null };
+    const job = {
+      id,
+      destino: String(numero),
+      megas: Number(megas),
+      valor: Number(valorPacote),
+      cliente: String(chatId || ''),
+      referencia: String(refOrdem || id),
+      caminho,
+      estado: 'na_fila',
+      criadoEm: new Date().toISOString(),
+      resolve,
+      reject,
+      timer: null
+    };
     job.timer = setTimeout(() => {
       if (!auxJobs.has(id)) return;
       auxJobs.delete(id);
-      job.estado = 'timeout';
-      adicionarHistoricoAux({ tipo: 'ussd', referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'timeout', detalhe: 'Sem confirmação de conclusão do telefone auxiliar.' });
-      notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'timeout', detalhe: 'Sem retorno final do telefone auxiliar.' });
-      reject(new Error('O telefone auxiliar não confirmou a conclusão do USSD dentro do prazo.'));
-    }, 180000);
-    auxJobs.set(id, job); auxQueue.push(job);
+      adicionarHistoricoAux({ tipo: 'ussd', jobId: id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'expirado_limpeza', detalhe: 'Limpeza automática após 5 min.' });
+    }, 300000);
+    auxJobs.set(id, job);
+    auxQueue.push(job);
     adicionarHistoricoAux({ tipo: 'ussd', jobId: id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'na_fila' });
-    notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'caminho enviado para fila do Termux' });
+    notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'despachado para o Termux discar' });
+    resolve({
+      ok: true,
+      queued: true,
+      jobId: id,
+      destinoScanner: 'TERMUX-USSD',
+      caminho: job.caminho,
+      destino: job.destino,
+      ref: job.referencia
+    });
   });
 }
 
@@ -3215,16 +3235,28 @@ app.get('/api/aux/commands', exigirTokenAux, (req, res) => {
   return res.json({ ok: true, command: { id: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, valor: job.valor, megas: job.megas } });
 });
 app.post('/api/aux/result', exigirTokenAux, (req, res) => {
-  const b = req.body || {}; const job = auxJobs.get(String(b.id || ''));
-  if (!job) return res.status(404).json({ ok: false, erro: 'Operação não encontrada ou já encerrada.' });
-  const status = String(b.status || ''); const detalhe = String(b.detalhe || '').slice(0, 300);
-  if (status === 'started') { job.estado = 'ussd_iniciado'; adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe }); notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'USSD iniciado no telefone', detalhe }); return res.json({ ok: true, aguardandoResultadoFinal: true }); }
-  if (!['success','failure'].includes(status)) return res.status(400).json({ ok: false, erro: 'Status deve ser started, success ou failure.' });
-  clearTimeout(job.timer); auxJobs.delete(job.id);
+  const b = req.body || {};
+  const jobId = String(b.id || '');
+  const job = auxJobs.get(jobId);
+  const status = String(b.status || '');
+  const detalhe = String(b.detalhe || '').slice(0, 300);
+  if (!['started', 'success', 'failure'].includes(status)) {
+    return res.status(400).json({ ok: false, erro: 'Status deve ser started, success ou failure.' });
+  }
+  if (!job) {
+    adicionarHistoricoAux({ tipo: 'ussd', jobId, estado: status, detalhe });
+    return res.json({ ok: true, jaEncerrado: true });
+  }
+  if (status === 'started') {
+    job.estado = 'ussd_iniciado';
+    adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe });
+    notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'USSD discado no Termux', detalhe });
+    return res.json({ ok: true });
+  }
+  clearTimeout(job.timer);
+  auxJobs.delete(job.id);
   adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe });
   notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status === 'success' ? 'USSD concluído' : 'USSD falhou', detalhe });
-  if (status === 'success') job.resolve({ ok: true, completed: true, jobId: job.id, caminho: job.caminho, destino: job.destino, ref: job.referencia, detalhe });
-  else job.reject(new Error(detalhe || 'O telefone auxiliar informou falha no USSD.'));
   return res.json({ ok: true });
 });
 

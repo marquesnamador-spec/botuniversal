@@ -359,12 +359,23 @@ function precoProduto(produto) {
   const v = Number(precosGuardados[produto.id]);
   return Number.isInteger(v) && v > 0 ? v : produto.preco;
 }
+function custoProduto(produto) {
+  const bruto = precosGuardados[`custo_${produto.id}`];
+  if (bruto === undefined || bruto === null || bruto === '') return null;
+  const v = Number(bruto);
+  return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null;
+}
 function listarProdutosComPrecos() {
-  return PRODUTOS_PRECO.map(p => ({
-    id: p.id, nome: p.nome, categoria: p.categoria,
-    preco: precoProduto(p), mb: p.mb || 0, dias: p.dias || 0,
-    detalhe: p.streaming || (p.mb ? (p.extra ? `Chamadas + SMS ilimitadas + ${(p.mb / 1024).toFixed(0)} GB` : `${p.mb} MB`) : '')
-  }));
+  return PRODUTOS_PRECO.map(p => {
+    const preco = precoProduto(p);
+    const custo = custoProduto(p);
+    return {
+      id: p.id, nome: p.nome, categoria: p.categoria, preco, custo,
+      lucroEstimado: custo === null ? null : Math.round((preco - custo) * 100) / 100,
+      mb: p.mb || 0, dias: p.dias || 0,
+      detalhe: p.streaming || (p.mb ? (p.extra ? `Chamadas + SMS ilimitadas + ${(p.mb / 1024).toFixed(0)} GB` : `${p.mb} MB`) : '')
+    };
+  });
 }
 function reconstruirTabelasPrecos() {
   const novaTabela = {};
@@ -594,6 +605,16 @@ if (lucroData.lucroTotal === undefined) {
   guardarJSON('lucro.json', lucroData);
 }
 function lucroPorPacote(valorMT, mbTotal = null) {
+  const produto = PRODUTOS_PRECO.find(p => precoProduto(p) === Number(valorMT));
+  const custoDefinido = produto ? custoProduto(produto) : null;
+  if (produto && custoDefinido !== null) {
+    let lucro = precoProduto(produto) - custoDefinido;
+    // Em ativações parciais, calcula a margem proporcional à quantidade entregue.
+    if (produto.mb && mbTotal !== null && Number(mbTotal) >= 0 && Number(mbTotal) < produto.mb) {
+      lucro *= Number(mbTotal) / produto.mb;
+    }
+    return Math.round(lucro * 100) / 100;
+  }
   const p = obterPacote(valorMT);
   if (p && p.categoria === 'Cambio') {
     const mb = mbTotal || p.mb;
@@ -615,7 +636,7 @@ function lucroPorPacote(valorMT, mbTotal = null) {
 }
 function somarLucro(valorMT, mbTotal = null) {
   let lucro = lucroPorPacote(valorMT, mbTotal);
-  if (lucro > 0) {
+  if (lucro !== 0) {
     lucroData.lucroTotal = Math.round((lucroData.lucroTotal + lucro) * 100) / 100;
     guardarJSON('lucro.json', lucroData);
     console.log(`[LUCRO] +${lucro}MT pacote ${valorMT}MT | Total: ${lucroData.lucroTotal}MT`);
@@ -3164,16 +3185,32 @@ app.get('/api/precos', validarAcessoPainel, (req, res) => {
 
 app.put('/api/precos', validarAcessoPainel, (req, res) => {
   const id = String((req.body && req.body.id) || '').trim();
-  const preco = Number(req.body && req.body.preco);
   const produto = PRODUTOS_PRECO.find(p => p.id === id);
   if (!produto) return res.status(400).json({ resposta: 'Produto não reconhecido.' });
-  if (!Number.isInteger(preco) || preco < 1 || preco > 100000) {
+
+  const temPreco = Object.prototype.hasOwnProperty.call(req.body || {}, 'preco');
+  const temCusto = Object.prototype.hasOwnProperty.call(req.body || {}, 'custo');
+  const preco = temPreco ? Number(req.body.preco) : precoProduto(produto);
+  const custo = temCusto && req.body.custo !== '' && req.body.custo !== null ? Number(req.body.custo) : null;
+  if (temPreco && (!Number.isInteger(preco) || preco < 1 || preco > 100000)) {
     return res.status(400).json({ resposta: 'O preço deve ser um número inteiro entre 1 e 100000 MT.' });
   }
-  const conflito = PRODUTOS_PRECO.find(p => p.id !== id && precoProduto(p) === preco);
-  if (conflito) return res.status(409).json({ resposta: `Esse preço já está atribuído a: ${conflito.nome}. Escolhe outro valor para evitar confusão nas compras.` });
-  const anterior = precoProduto(produto);
-  precosGuardados[id] = preco;
+  if (temCusto && custo !== null && (!Number.isFinite(custo) || custo < 0 || custo > 100000)) {
+    return res.status(400).json({ resposta: 'O custo deve ser um número entre 0 e 100000 MT.' });
+  }
+  if (temPreco) {
+    const conflito = PRODUTOS_PRECO.find(p => p.id !== id && precoProduto(p) === preco);
+    if (conflito) return res.status(409).json({ resposta: `Esse preço já está atribuído a: ${conflito.nome}. Escolhe outro valor para evitar confusão nas compras.` });
+  }
+
+  const anteriorPreco = precosGuardados[id];
+  const chaveCusto = `custo_${id}`;
+  const anteriorCusto = precosGuardados[chaveCusto];
+  if (temPreco) precosGuardados[id] = preco;
+  if (temCusto) {
+    if (custo === null) delete precosGuardados[chaveCusto];
+    else precosGuardados[chaveCusto] = Math.round(custo * 100) / 100;
+  }
   try {
     fs.mkdirSync(path.dirname(PRECOS_FILE), { recursive: true });
     const temporario = PRECOS_FILE + '.tmp';
@@ -3181,14 +3218,17 @@ app.put('/api/precos', validarAcessoPainel, (req, res) => {
     fs.renameSync(temporario, PRECOS_FILE);
     reconstruirTabelasPrecos();
     reconstruirIndicesFinanceiros();
-    console.log(`[PAINEL] Preço alterado: ${produto.nome}: ${anterior}MT -> ${preco}MT`);
-    return res.json({ ok: true, resposta: `Preço atualizado: ${produto.nome}, de ${anterior} MT para ${preco} MT.`, produtos: listarProdutosComPrecos() });
+    const custoAtual = custoProduto(produto);
+    const lucroAtual = custoAtual === null ? null : Math.round((precoProduto(produto) - custoAtual) * 100) / 100;
+    console.log(`[PAINEL] Produto atualizado: ${produto.nome} | Venda: ${precoProduto(produto)}MT | Custo: ${custoAtual === null ? 'não definido' : custoAtual + 'MT'}`);
+    return res.json({ ok: true, resposta: `Dados atualizados: ${produto.nome}. ${lucroAtual === null ? 'Define o custo para calcular o lucro.' : `Lucro por venda: ${lucroAtual.toFixed(2)} MT.`}`, produtos: listarProdutosComPrecos() });
   } catch (e) {
-    precosGuardados[id] = anterior;
+    if (anteriorPreco === undefined) delete precosGuardados[id]; else precosGuardados[id] = anteriorPreco;
+    if (anteriorCusto === undefined) delete precosGuardados[chaveCusto]; else precosGuardados[chaveCusto] = anteriorCusto;
     reconstruirTabelasPrecos();
     reconstruirIndicesFinanceiros();
-    console.error('Erro a guardar preços:', e.message);
-    return res.status(500).json({ resposta: 'Não foi possível guardar o novo preço.' });
+    console.error('Erro a guardar preços e custos:', e.message);
+    return res.status(500).json({ resposta: 'Não foi possível guardar os dados do produto.' });
   }
 });
 

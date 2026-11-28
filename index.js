@@ -10,6 +10,7 @@ const MAX_LOGS = 300;
 const logsBuffer = [];
 let ultimoQR = null;
 let estadoBot = 'A iniciar...';
+let botPausado = false;
 
 function registarLog(nivel, args) {
   const linha = args
@@ -39,7 +40,7 @@ function tipoNomeContagem(t) {
   return t;
 }
 
-const saldoPendente = {}; // soma pagamentos do mesmo cliente
+const saldoPendente = {};
 const TABELA_STREAMING = { 150: 'Netflix 2 semanas', 270: 'Netflix mensal', 250: 'Prime Video' };
 
 // ===== PATCH IA - GROQ - INICIO =====
@@ -1865,6 +1866,10 @@ client.on('message', async message => {
     if (message.fromMe) return;
 
     const isDonoMsg = await isDono874423005(message);
+    if (botPausado && !isDonoMsg) {
+      return;
+    }
+
     if (chatId === DONO_CHATID && !texto.toLowerCase().trim().startsWith('!')) {
       if (/^relatorio$/i.test(texto)) {
         await enviarRelatorioDia();
@@ -2952,9 +2957,11 @@ async function enviarViaADB(numero, megas, valorPacote, chatId) {
   return enfileirarUSSD(numero, megas, valorPacote, chatId || 'sem-chat');
 }
 
-// ===== SERVIDOR HTTP + ROTAS DO PAINEL =====
+// ===== SERVIDOR HTTP + ROTAS DO PAINEL (COMPLETO) =====
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
 
 app.get('/', (req, res) => {
   const painelPath = path.join(__dirname, 'painel.html');
@@ -2967,6 +2974,7 @@ app.get('/', (req, res) => {
 app.get('/status', (req, res) => {
   res.json({
     estado: estadoBot,
+    pausado: botPausado,
     megasMB: stockMegas.megasMB || 0,
     saldoMT: stockSaldo.saldoMT || 0,
     lucroTotal: lucroData.lucroTotal || 0,
@@ -2995,6 +3003,119 @@ app.get('/qr', async (req, res) => {
 
 app.get('/logs', (req, res) => {
   res.json({ logs: logsBuffer });
+});
+
+app.post('/api/falar', async (req, res) => {
+  const texto = String((req.body && req.body.texto) || '').trim();
+  if (!texto) return res.json({ resposta: 'Escreve uma mensagem.' });
+
+  const valorDir = extrairValor(texto);
+  if (valorDir && obterPacote(valorDir)) {
+    return res.json({
+      resposta: `✅ Escolheste: ${descreverPacote(valorDir)}\n\n1️⃣ Paga para M-Pesa: 850264962 ou e-Mola: 874423005\nNome: Marques Sergio Cumaio\n2️⃣ Envia o comprovativo + número de destino.`
+    });
+  }
+
+  const respLocal = respostaConversa(texto);
+  if (respLocal) return res.json({ resposta: respLocal });
+
+  const respIA = await responderComIA(texto);
+  if (respIA) return res.json({ resposta: respIA });
+
+  return res.json({
+    resposta: 'Recebi a tua mensagem. Digita MEGAS para ver os pacotes ou pergunta como comprar.'
+  });
+});
+
+app.post('/api/comando', async (req, res) => {
+  const texto = String((req.body && req.body.texto) || '').trim();
+  const cmd = texto.toLowerCase();
+  const _hoje = new Date().toISOString().slice(0, 10);
+
+  if (!texto) return res.json({ resposta: 'Escreve um comando.' });
+
+  if (cmd === '!estado') {
+    const _vd = vendasDia[_hoje] || { vendas: 0, totalMT: 0, totalMB: 0 };
+    const _listaPed = Object.entries(pedidos).filter(([, p]) =>
+      p && (p.estado === 'aguardando_numeros' || p.estado === 'verificacao_necessaria' || p.estado === 'processando')
+    );
+    const _macro = Object.entries(pendentesMacro);
+    const _dividas = Object.entries(saldos).filter(([, s]) => s && (s.saldoMT || 0) > 0);
+    const _totalDividas = _dividas.reduce((s, [, x]) => s + (x.saldoMT || 0), 0);
+    return res.json({
+      resposta: `📊 ESTADO (${_hoje})\nSaldo Stock: ${stockSaldo.saldoMT}MT | Megas Stock: ${megasAtualGB()}\nCartão: ${cartaoData.total}/10 | SIM1: ${contarSIM1()}/${LIMITE_SIM1}\nVendas hoje: ${_vd.vendas} (${_vd.totalMT}MT) | Lucro: ${lucroData.lucroTotal.toFixed(2)}MT\nPendências: ${_listaPed.length + _macro.length} | Dívidas: ${_dividas.length} (${_totalDividas}MT)`
+    });
+  }
+
+  if (cmd === '!stock') {
+    return res.json({
+      resposta: `📦 STOCK PLAYNET\nSaldo Stock: ${stockSaldo.saldoMT} MT\nMegas Stock: ${megasAtualGB()} (${stockMegas.megasMB} MB)\nCartão: ${cartaoData.total}/10 | Lucro: ${lucroData.lucroTotal.toFixed(2)} MT`
+    });
+  }
+
+  if (cmd === '!pendencias') {
+    return res.json({ resposta: await textoPendencias() });
+  }
+
+  if (cmd === '!dividas') {
+    return res.json({ resposta: await textoDividas() });
+  }
+
+  if (cmd === '!lucro') {
+    return res.json({ resposta: `💸 LUCRO PLAYNET\nLucro total: ${lucroData.lucroTotal.toFixed(2)} MT` });
+  }
+
+  if (cmd === '!sim1') {
+    return res.json({ resposta: textoSIM1() });
+  }
+
+  if (cmd === '!top1') {
+    return res.json({ resposta: await textoTop1() });
+  }
+
+  if (cmd.startsWith('!mete saldo')) {
+    const valor = Number(cmd.replace('!mete saldo', '').replace(/[^0-9.]/g, ''));
+    if (!valor) return res.json({ resposta: 'Usa: !mete saldo 1000' });
+    stockSaldo.saldoMT = Math.round((stockSaldo.saldoMT + valor) * 100) / 100;
+    guardarJSON('stock_saldo.json', stockSaldo);
+    return res.json({ resposta: `✅ Saldo atualizado: +${valor} MT (Total: ${stockSaldo.saldoMT} MT)` });
+  }
+
+  if (cmd.startsWith('!mete megas')) {
+    const valor = parseFloat(cmd.replace('!mete megas', '').replace(/[^0-9.]/g, ''));
+    if (!valor) return res.json({ resposta: 'Usa: !mete megas 10' });
+    stockMegas.megasMB += Math.round(valor * 1024);
+    guardarJSON('stock_megas.json', stockMegas);
+    return res.json({ resposta: `✅ Megas atualizados: +${valor}GB (Total: ${megasAtualGB()})` });
+  }
+
+  if (cmd === '!zerar lucro') {
+    lucroData.lucroTotal = 0;
+    guardarJSON('lucro.json', lucroData);
+    return res.json({ resposta: '✅ Lucro zerado (0 MT).' });
+  }
+
+  if (cmd === '!zerar sim1') {
+    sim1 = { data: _hoje, total: 0, transferencias: [] };
+    guardarJSON('sim1.json', sim1);
+    return res.json({ resposta: `✅ SIM1 zerado (0/${LIMITE_SIM1}).` });
+  }
+
+  return res.json({
+    resposta: `🔑 Comando "${texto}" recebido. Usa !estado, !stock, !pendencias, !dividas, !lucro, !sim1, !top1, !mete saldo <valor> ou !mete megas <gb>.`
+  });
+});
+
+app.post('/api/parar', (req, res) => {
+  botPausado = true;
+  console.log('[PAINEL] Bot pausado pelo Admin.');
+  res.json({ ok: true, pausado: true });
+});
+
+app.post('/api/retomar', (req, res) => {
+  botPausado = false;
+  console.log('[PAINEL] Bot retomado pelo Admin.');
+  res.json({ ok: true, pausado: false });
 });
 
 app.listen(PORT, () => {

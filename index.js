@@ -259,6 +259,9 @@ let TABELA = {
   92: { mb: 4096, categoria: 'Diario' },
   115: { mb: 5120, categoria: 'Diario' },
   138: { mb: 6144, categoria: 'Diario' },
+  161: { mb: 7168, categoria: 'Diario' },
+  184: { mb: 8192, categoria: 'Diario' },
+  207: { mb: 9216, categoria: 'Diario' },
   230: { mb: 10240, categoria: 'Diario' },
   140: { mb: 5325, categoria: 'Semanal' },
   190: { mb: 7270, categoria: 'Semanal' },
@@ -443,7 +446,7 @@ function getUSSDCaminho(valor, numero, megas = null) {
   const pac = obterPacote(vNum);
   const mbNum = Number(megas || (pac && pac.mb) || 0);
 
-  if (pac && pac.categoria === 'Diario') {
+  if (pac && (pac.categoria === 'Diario' || pac.categoria === 'Cambio')) {
     const megasFinal = mbNum > 0 ? Math.round(mbNum) : Math.round((vNum / 23) * 1024);
     return `*225*5*8*2*${megasFinal}*${num}#`;
   }
@@ -451,11 +454,12 @@ function getUSSDCaminho(valor, numero, megas = null) {
   if (CAMINHOS_USSD[vNum]) return CAMINHOS_USSD[vNum](num);
 
   if (mbNum > 0) {
-    if (mbNum % 1024 === 0) return `*225*5*3*${mbNum / 1024}*2*2*${num}*1#`;
-    return `*225*5*3*${mbNum}*2*2*${num}*1#`;
+    const megasFinal = Math.round(mbNum);
+    return `*225*5*8*2*${megasFinal}*${num}#`;
   }
 
-  return `*225*5*3*${vNum || 23}*2*2*${num}*1#`;
+  const megasFallback = Math.max(105, Math.round(((vNum || 23) / 23) * 1024));
+  return `*225*5*8*2*${megasFallback}*${num}#`;
 }
 function mbParaMT(mb) {
   for (const v of Object.keys(TABELA)) {
@@ -1003,12 +1007,28 @@ function agendarRelatorio23h() {
     }
   }, 60000);
 }
+function extrairValorTransferidoSMS(texto) {
+  const t = String(texto || '');
+  const mAcao = t.match(/(?:transferiste|recebeste|enviaste|pagaste|valor(?:\s+de)?)\s*(?:o\s+valor\s+de\s*)?(\d{1,5}(?:[.,]\d{1,2})?)\s*MT\b/i);
+  if (mAcao) return Math.round(Number(mAcao[1].replace(',', '.')));
+
+  const todos = [...t.matchAll(/(\d{1,5}(?:[.,]\d{1,2})?)\s*MT\b/gi)];
+  for (const item of todos) {
+    const antes = t.slice(Math.max(0, item.index - 25), item.index).toLowerCase();
+    if (/(?:saldo|taxa|custo|disponivel|disponível)/.test(antes)) continue;
+    return Math.round(Number(item[1].replace(',', '.')));
+  }
+  return null;
+}
 function extrairValor(texto) {
   const isolado = texto.trim().match(/^(\d{1,4})(?:[.,]00)?\s*(?:MT|M)?$/i);
   if (isolado) {
     const valor = Number(isolado[1]);
     if (isValorValido(valor)) return valor;
   }
+  const valSms = extrairValorTransferidoSMS(texto);
+  if (valSms !== null && isValorValido(valSms)) return valSms;
+
   const encontrados = [...texto.matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s*MT\b/gi)];
   for (const item of encontrados) {
     const valor = Math.round(Number(item[1].replace(',', '.')));
@@ -1017,6 +1037,9 @@ function extrairValor(texto) {
   return null;
 }
 function extrairQualquerValorMT(texto) {
+  const valSms = extrairValorTransferidoSMS(texto);
+  if (valSms !== null) return valSms;
+
   const encontrados = [...texto.matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s*MT\b/gi)];
   for (const item of encontrados) {
     return Math.round(Number(item[1].replace(',', '.')));
@@ -1370,7 +1393,7 @@ async function finalizarPedido(chatId, numeros) {
       '✅ Transação concluída!\n\n📦 Pacote: ' +
         descreverPacote(pedido.valor) +
         '\n📲 Destinatarios:\n' +
-        numeros.map((n, i) => n + ' ' + (distribuicaoMB[i] / 1024) + 'GB').join('\n') +
+        numeros.map((n, i) => n + ' ' + formatarMB(distribuicaoMB[i])).join('\n') +
         textoSaldo +
         textoFixoPergunta +
         '\n\nObrigado por escolher a PlayNet MZ ❤️'

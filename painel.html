@@ -211,6 +211,7 @@ nav{
         <div class="mut">Gestão em tempo real • 1024 MB = 1 GB</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="pedirAcessoAdmin()" id="btnAdmin" class="pill cinza">🔐 Entrar como Admin</button>
         <button onclick="openModal('qr')" id="btnWhats" class="pill vermelho">📱 WhatsApp: A verificar</button>
         <button onclick="pararBot()" id="btnParar" class="pill amarelo">⏸️ Pausar Bot</button>
         <button onclick="retomarBot()" id="btnRetomar" class="pill verde" style="display:none">▶️ Retomar Bot</button>
@@ -342,21 +343,9 @@ nav{
     </div>
 
     <div class="card">
-      <b>Tabela de Pacotes — PlayNet MZ</b>
-      <div style="overflow-x:auto;margin-top:10px">
-        <table>
-          <thead>
-            <tr><th>Categoria</th><th>Preços</th><th>Detalhes</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Diários</td><td>23 MT • 46 MT • 69 MT • 115 MT • 230 MT</td><td>1024 MB por cada 23 MT (1 GB = 1024 MB)</td></tr>
-            <tr><td>Semanais (7d)</td><td>140 MT • 190 MT • 290 MT</td><td>5325 MB • 7270 MB • 10700 MB</td></tr>
-            <tr><td>Mensais (30d)</td><td>180 MT • 280 MT • 470 MT • 950 MT</td><td>7000 MB • 10500 MB • 17900 MB • 35800 MB</td></tr>
-            <tr><td>Chamadas + SMS</td><td>450 MT • 550 MT • 700 MT • 1200 MT</td><td>Ilimitado + 11 GB / 15 GB / 22 GB / 41 GB</td></tr>
-            <tr><td>Streaming</td><td>150 MT • 270 MT • 250 MT</td><td>Netflix 14d • Netflix 30d • Prime Video 30d</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div class="topbar"><div><b>💰 Gestão de preços dos produtos</b><div class="mut">Altera o preço e o Bot V8 passa a reconhecer o novo valor.</div></div><button onclick="carregarPrecos()" class="pill branco">🔄 Atualizar</button></div>
+      <div id="priceEditor" style="margin-top:12px"><div class="status-box">Entra como administrador para gerir os preços.</div></div>
+      <div class="mut" style="margin-top:10px">Os preços são guardados no ficheiro precos.json da nuvem. Evita atribuir o mesmo preço a dois produtos.</div>
     </div>
   </div>
 
@@ -381,6 +370,20 @@ nav{
   <button onclick="go('stock')" data-tab="stock" class="nav-btn">📦<br>Stock</button>
   <button onclick="go('logs')" data-tab="logs" class="nav-btn">🖥️<br>Logs</button>
 </nav>
+
+<!-- MODAL ADMIN -->
+<div id="modal-admin" class="modal">
+  <div class="popup">
+    <h2 style="margin-top:0">🔐 Acesso administrativo</h2>
+    <p class="mut">Introduz a palavra-passe definida em PANEL_ADMIN_TOKEN nas variáveis da nuvem.</p>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Palavra-passe do administrador">
+    <div class="btn-grid2" style="margin-top:14px">
+      <button onclick="closeModal('admin')" class="pill cinza" style="justify-content:center">Cancelar</button>
+      <button onclick="guardarAcessoAdmin()" class="pill verde" style="justify-content:center">Entrar 🔓</button>
+    </div>
+    <div id="adminLoginMsg" class="mut" style="margin-top:10px"></div>
+  </div>
+</div>
 
 <!-- MODAL STOCK -->
 <div id="modal-stock" class="modal">
@@ -413,6 +416,30 @@ nav{
 var modoAtual = 'cliente';
 var tipoStockModal = 'megas';
 var servidorOnline = false;
+var adminToken = '';
+var abrirQRDepoisLogin = false;
+
+function adminHeaders(extra) {
+  var h = Object.assign({}, extra || {});
+  if (adminToken) h['x-admin-key'] = adminToken;
+  return h;
+}
+function pedirAcessoAdmin() { openModal('admin'); document.getElementById('adminPassword').focus(); }
+function guardarAcessoAdmin() {
+  var token = document.getElementById('adminPassword').value;
+  if (!token) { document.getElementById('adminLoginMsg').innerText = 'Introduz a palavra-passe.'; return; }
+  adminToken = token;
+  fetch('/api/precos', { headers: adminHeaders() }).then(function(r) {
+    if (!r.ok) return r.json().then(function(d) { throw new Error(d.resposta || 'Acesso recusado.'); });
+    return r.json();
+  }).then(function(d) {
+    closeModal('admin'); document.getElementById('adminPassword').value = '';
+    document.getElementById('btnAdmin').innerText = '🔓 Admin ligado';
+    document.getElementById('btnAdmin').className = 'pill verde';
+    renderizarPrecos(d.produtos || []); toast('Acesso administrativo autorizado.'); atualizarTudo(); if (abrirQRDepoisLogin) { abrirQRDepoisLogin = false; openModal('qr'); }
+  }).catch(function(e) { adminToken = ''; document.getElementById('adminLoginMsg').innerText = e.message; });
+}
+
 
 function toast(msg) {
   var d = document.createElement('div');
@@ -435,6 +462,7 @@ function go(tab) {
 }
 
 function openModal(id) {
+  if (id === 'qr' && !adminToken) { abrirQRDepoisLogin = true; pedirAcessoAdmin(); return; }
   document.getElementById('modal-' + id).classList.add('open');
   if (id === 'qr') atualizarQR();
 }
@@ -490,9 +518,10 @@ function enviarComando(qual) {
   }
 
   var url = (modoAtual === 'dono' || texto.startsWith('!')) ? '/api/comando' : '/api/falar';
+  if (url === '/api/comando' && !adminToken) { addMsg('bot', '🔐 Entra como administrador antes de executar comandos.'); pedirAcessoAdmin(); return; }
   fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: adminHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ texto: texto })
   })
   .then(function(r) {
@@ -523,6 +552,7 @@ function abrirModalStock(tipo) {
 }
 
 function confirmarStockModal() {
+  if (!adminToken) { closeModal('stock'); pedirAcessoAdmin(); toast('Entra como administrador primeiro.'); return; }
   var val = document.getElementById('stockModalVal').value.trim();
   if (!val || Number(val) <= 0) {
     toast('⚠️ Insere um valor maior que zero');
@@ -532,7 +562,7 @@ function confirmarStockModal() {
   closeModal('stock');
   fetch('/api/comando', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: adminHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ texto: cmd })
   })
   .then(function(r) { return r.json(); })
@@ -547,7 +577,8 @@ function confirmarStockModal() {
 }
 
 function pararBot() {
-  fetch('/api/parar', { method: 'POST' })
+  if (!adminToken) { pedirAcessoAdmin(); return; }
+  fetch('/api/parar', { method: 'POST', headers: adminHeaders() })
     .then(function(r) { return r.json(); })
     .then(function() {
       toast('⏸️ Bot pausado no WhatsApp');
@@ -559,7 +590,8 @@ function pararBot() {
 }
 
 function retomarBot() {
-  fetch('/api/retomar', { method: 'POST' })
+  if (!adminToken) { pedirAcessoAdmin(); return; }
+  fetch('/api/retomar', { method: 'POST', headers: adminHeaders() })
     .then(function(r) { return r.json(); })
     .then(function() {
       toast('▶️ Bot retomado no WhatsApp');
@@ -571,7 +603,8 @@ function retomarBot() {
 }
 
 function atualizarQR() {
-  fetch('/qr')
+  if (!adminToken) { document.getElementById('qrTexto').innerText = 'Entra como administrador para consultar o QR.'; return; }
+  fetch('/qr', { headers: adminHeaders() })
     .then(function(r) { return r.json(); })
     .then(function(d) {
       var wrap = document.getElementById('qrImgWrap');
@@ -589,8 +622,44 @@ function atualizarQR() {
     });
 }
 
+function renderizarPrecos(produtos) {
+  var alvo = document.getElementById('priceEditor');
+  if (!alvo) return;
+  if (!adminToken) { alvo.innerHTML = '<div class="status-box">Entra como administrador para gerir os preços.</div>'; return; }
+  if (!produtos.length) { alvo.innerHTML = '<div class="status-box">Não foi possível carregar os produtos.</div>'; return; }
+  var grupos = {};
+  produtos.forEach(function(p) { (grupos[p.categoria] = grupos[p.categoria] || []).push(p); });
+  alvo.innerHTML = '';
+  Object.keys(grupos).forEach(function(grupo) {
+    var titulo = document.createElement('h3'); titulo.textContent = grupo; titulo.style.margin = '18px 0 8px'; alvo.appendChild(titulo);
+    grupos[grupo].forEach(function(p) {
+      var linha = document.createElement('div');
+      linha.style.cssText = 'display:grid;grid-template-columns:minmax(120px,1fr) 110px 90px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)';
+      var nome = document.createElement('div'); nome.innerHTML = '<b></b><div class="mut"></div>'; nome.children[0].textContent = p.nome; nome.children[1].textContent = p.detalhe || (p.dias ? p.dias + ' dias' : '');
+      var input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.step = '1'; input.value = p.preco; input.id = 'preco-' + p.id; input.setAttribute('aria-label', 'Novo preço de ' + p.nome);
+      var btn = document.createElement('button'); btn.className = 'pill verde'; btn.textContent = 'Guardar'; btn.style.justifyContent = 'center'; btn.onclick = function() { guardarPreco(p.id); };
+      linha.appendChild(nome); linha.appendChild(input); linha.appendChild(btn); alvo.appendChild(linha);
+    });
+  });
+}
+function carregarPrecos() {
+  if (!adminToken) { renderizarPrecos([]); pedirAcessoAdmin(); return; }
+  fetch('/api/precos', { headers: adminHeaders() }).then(function(r) { if (!r.ok) throw new Error('Acesso expirado ou recusado.'); return r.json(); })
+    .then(function(d) { renderizarPrecos(d.produtos || []); })
+    .catch(function(e) { toast('❌ ' + e.message); adminToken = ''; document.getElementById('btnAdmin').innerText = '🔐 Entrar como Admin'; document.getElementById('btnAdmin').className = 'pill cinza'; renderizarPrecos([]); });
+}
+function guardarPreco(id) {
+  var campo = document.getElementById('preco-' + id);
+  var preco = Number(campo && campo.value);
+  if (!Number.isInteger(preco) || preco < 1) { toast('Insere um preço inteiro válido.'); return; }
+  fetch('/api/precos', { method: 'PUT', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: id, preco: preco }) })
+    .then(function(r) { return r.json().then(function(d) { if (!r.ok) throw new Error(d.resposta || 'Falha ao guardar.'); return d; }); })
+    .then(function(d) { toast('✅ ' + d.resposta); renderizarPrecos(d.produtos || []); })
+    .catch(function(e) { toast('❌ ' + e.message); });
+}
+
 function atualizarTudo() {
-  fetch('/status')
+  fetch('/status', { headers: adminHeaders() })
     .then(function(r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -637,14 +706,14 @@ function atualizarTudo() {
     })
     .catch(function() {
       servidorOnline = false;
-      document.getElementById('sideStatus').innerText = '● Sem ligação ao index.js';
+      document.getElementById('sideStatus').innerText = adminToken ? '● Sem ligação ao index.js' : '● Entra como Admin';
       document.getElementById('sideStatus').style.color = '#f87171';
-      document.getElementById('waStatus').innerText = 'Servidor desligado ou sem rota /status';
+      document.getElementById('waStatus').innerText = adminToken ? 'Servidor desligado ou sem rota /status' : 'Autentica-te para consultar o estado do bot';
       document.getElementById('btnWhats').className = 'pill vermelho';
       document.getElementById('btnWhats').innerText = '📱 Sem Servidor';
     });
 
-  fetch('/logs')
+  fetch('/logs', { headers: adminHeaders() })
     .then(function(r) { return r.json(); })
     .then(function(lg) {
       var box = document.getElementById('logsBox');

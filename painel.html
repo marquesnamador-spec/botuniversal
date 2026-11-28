@@ -76,10 +76,6 @@ main{flex:1;padding:18px;max-width:1180px;margin:0 auto;width:100%}
   padding:9px 15px;border-radius:999px;font-weight:700;font-size:13px;
   display:inline-flex;align-items:center;gap:6px;
 }
-.pill-sm{
-  padding:6px 11px;border-radius:999px;font-weight:700;font-size:12px;
-  display:inline-flex;align-items:center;gap:5px;
-}
 .verde{background:var(--green);color:#052e16}
 .vermelho{background:var(--red);color:#fff}
 .branco{background:#fff;color:#090c11}
@@ -127,8 +123,7 @@ input,select{
   width:100%;background:#06080c;color:#fff;border:1px solid var(--border);
   border-radius:12px;padding:12px;font-size:14px;
 }
-input:focus,select:focus{border-color:var(--red-bright)}
-label{display:block;font-size:12px;font-weight:700;color:#d1d5db;margin-bottom:5px;text-align:left}
+input:focus{border-color:var(--red-bright)}
 
 .chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .chip{
@@ -142,15 +137,10 @@ label{display:block;font-size:12px;font-weight:700;color:#d1d5db;margin-bottom:5
   padding:16px;text-align:center;margin-top:12px;
 }
 .btn-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-@media(max-width:520px){ .form-grid2{grid-template-columns:1fr} }
 
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{color:var(--mut);text-align:left;padding:10px 8px;font-size:12px}
-td{padding:11px 8px;border-top:1px solid var(--border);vertical-align:middle}
-.preco-tag{color:#4ade80;font-weight:800}
-.custo-tag{color:#facc15;font-weight:700}
-.margem-tag{color:#93c5fd;font-weight:700}
+td{padding:11px 8px;border-top:1px solid var(--border)}
 
 pre{
   background:#06080c;border:1px solid var(--border);padding:14px;
@@ -174,7 +164,7 @@ nav{
 .modal.open{display:flex}
 .popup{
   background:var(--panel);border:1px solid var(--border);
-  width:100%;max-width:430px;border-radius:18px;padding:22px;text-align:center;
+  width:100%;max-width:400px;border-radius:18px;padding:22px;text-align:center;
 }
 .popup-light{
   background:#fff;color:#090c11;width:100%;max-width:380px;
@@ -305,14 +295,10 @@ nav{
         </div>
 
         <div style="margin-top:16px">
-          <b>⚡ Repor Stock &amp; Preços</b>
+          <b>⚡ Repor Stock Rapidamente</b>
           <div class="btn-grid2">
             <button onclick="abrirModalStock('megas')" class="pill azul" style="justify-content:center">+ Mete Megas</button>
             <button onclick="abrirModalStock('saldo')" class="pill verde" style="justify-content:center">+ Mete Saldo</button>
-          </div>
-          <div class="btn-grid2" style="margin-top:8px">
-            <button onclick="abrirModalPrecoCusto(null, 'preco')" class="pill vermelho" style="justify-content:center">💲 Ditar Preço</button>
-            <button onclick="abrirModalPrecoCusto(null, 'custo')" class="pill amarelo" style="justify-content:center">🧾 Ditar Custo</button>
           </div>
         </div>
       </div>
@@ -347,34 +333,28 @@ nav{
     <div class="topbar">
       <div>
         <h1>📦 Stock &amp; Tabela Oficial</h1>
-        <div class="mut">1024 MB = 1 GB • Dita preço e custo em tempo real e sincroniza com a index</div>
+        <div class="mut">1024 MB = 1 GB • Gestão direta de saldo e megas</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button onclick="abrirModalStock('megas')" class="pill azul">+ Mete Megas (GB)</button>
         <button onclick="abrirModalStock('saldo')" class="pill verde">+ Mete Saldo (MT)</button>
-        <button onclick="abrirModalPrecoCusto(null, 'preco')" class="pill vermelho">💲 Ditar Preço</button>
-        <button onclick="abrirModalPrecoCusto(null, 'custo')" class="pill amarelo">🧾 Ditar Custo</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="topbar">
-        <b>Tabela de Pacotes, Preço e Custo — PlayNet MZ</b>
-        <span class="mut" id="syncIndexStatus">Sincronizado com index (localStorage + /api/tabela)</span>
-      </div>
+      <b>Tabela de Pacotes — PlayNet MZ</b>
       <div style="overflow-x:auto;margin-top:10px">
         <table>
           <thead>
-            <tr>
-              <th>Categoria / Pacote</th>
-              <th>Detalhes</th>
-              <th>Preço (Venda)</th>
-              <th>Custo</th>
-              <th>Margem</th>
-              <th>Ações</th>
-            </tr>
+            <tr><th>Categoria</th><th>Preços</th><th>Detalhes</th></tr>
           </thead>
-          <tbody id="tabelaPacotesBody"></tbody>
+          <tbody>
+            <tr><td>Diários</td><td>23 MT • 46 MT • 69 MT • 115 MT • 230 MT</td><td>1024 MB por cada 23 MT (1 GB = 1024 MB)</td></tr>
+            <tr><td>Semanais (7d)</td><td>140 MT • 190 MT • 290 MT</td><td>5325 MB • 7270 MB • 10700 MB</td></tr>
+            <tr><td>Mensais (30d)</td><td>180 MT • 280 MT • 470 MT • 950 MT</td><td>7000 MB • 10500 MB • 17900 MB • 35800 MB</td></tr>
+            <tr><td>Chamadas + SMS</td><td>450 MT • 550 MT • 700 MT • 1200 MT</td><td>Ilimitado + 11 GB / 15 GB / 22 GB / 41 GB</td></tr>
+            <tr><td>Streaming</td><td>150 MT • 270 MT • 250 MT</td><td>Netflix 14d • Netflix 30d • Prime Video 30d</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -415,40 +395,6 @@ nav{
   </div>
 </div>
 
-<!-- MODAL DITAR PREÇO / CUSTO -->
-<div id="modal-preco-custo" class="modal">
-  <div class="popup">
-    <h2 id="pcModalTitle" style="margin-top:0">Ditar Preço e Custo</h2>
-    <div class="mut" id="pcModalSub">Define o preço de venda e o custo e atualiza automaticamente na index</div>
-
-    <div style="margin-top:12px">
-      <label for="pcPacoteSelect">Pacote / Categoria</label>
-      <select id="pcPacoteSelect" onchange="onPacoteSelectChange()"></select>
-    </div>
-
-    <div class="form-grid2">
-      <div>
-        <label for="pcPrecoInput">Preço de Venda (MT)</label>
-        <input id="pcPrecoInput" type="number" step="any" min="0" placeholder="Ex: 50">
-      </div>
-      <div>
-        <label for="pcCustoInput">Custo (MT)</label>
-        <input id="pcCustoInput" type="number" step="any" min="0" placeholder="Ex: 25">
-      </div>
-    </div>
-
-    <div class="status-box" style="margin-top:12px;padding:10px">
-      <span class="mut">Margem estimada por unidade:</span>
-      <b id="pcMargemPreview" style="display:block;margin-top:3px;color:#4ade80;font-size:16px">0.00 MT</b>
-    </div>
-
-    <div class="btn-grid2" style="margin-top:14px">
-      <button onclick="closeModal('preco-custo')" class="pill cinza" style="justify-content:center">Cancelar</button>
-      <button onclick="confirmarPrecoCustoModal()" class="pill verde" style="justify-content:center">Atualizar na Index ✅</button>
-    </div>
-  </div>
-</div>
-
 <!-- MODAL QR -->
 <div id="modal-qr" class="modal">
   <div class="popup-light">
@@ -467,307 +413,6 @@ nav{
 var modoAtual = 'cliente';
 var tipoStockModal = 'megas';
 var servidorOnline = false;
-var STORAGE_KEY_TABELA = 'playnet_mz_tabela_precos_custos_v1';
-var BROADCAST_CHANNEL_NAME = 'playnet_mz_sync_index';
-var syncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(BROADCAST_CHANNEL_NAME) : null;
-
-var tabelaPacotesPadrao = [
-  { id: 'diario_1gb', categoria: 'Diários (1 GB)', detalhes: '1024 MB • Validade 24h (1024 MB = 1 GB)', preco: 23, custo: 15 },
-  { id: 'diario_2gb', categoria: 'Diários (2 GB)', detalhes: '2048 MB • Validade 24h', preco: 46, custo: 30 },
-  { id: 'diario_3gb', categoria: 'Diários (3 GB)', detalhes: '3072 MB • Validade 24h', preco: 69, custo: 45 },
-  { id: 'diario_5gb', categoria: 'Diários (5 GB)', detalhes: '5120 MB • Validade 24h', preco: 115, custo: 75 },
-  { id: 'diario_10gb', categoria: 'Diários (10 GB)', detalhes: '10240 MB • Validade 24h', preco: 230, custo: 150 },
-  { id: 'semanal_5325', categoria: 'Semanais (7d) • Base', detalhes: '5325 MB • Validade 7 dias', preco: 140, custo: 95 },
-  { id: 'semanal_7270', categoria: 'Semanais (7d) • Médio', detalhes: '7270 MB • Validade 7 dias', preco: 190, custo: 130 },
-  { id: 'semanal_10700', categoria: 'Semanais (7d) • PRO', detalhes: '10700 MB • Validade 7 dias', preco: 290, custo: 200 },
-  { id: 'mensal_7000', categoria: 'Mensais (30d) • Lite', detalhes: '7000 MB • Validade 30 dias', preco: 180, custo: 120 },
-  { id: 'mensal_10500', categoria: 'Mensais (30d) • Combo', detalhes: '10500 MB + Bónus • Validade 30 dias', preco: 280, custo: 190 },
-  { id: 'mensal_17900', categoria: 'Mensais (30d) • Plus', detalhes: '17900 MB • Validade 30 dias', preco: 470, custo: 320 },
-  { id: 'mensal_35800', categoria: 'Mensais (30d) • Max', detalhes: '35800 MB • Validade 30 dias', preco: 950, custo: 650 },
-  { id: 'chamadas_450', categoria: 'Chamadas + SMS • 450', detalhes: 'Ilimitado + 11 GB • Validade 30 dias', preco: 450, custo: 330 },
-  { id: 'chamadas_550', categoria: 'Chamadas + SMS • 550', detalhes: 'Ilimitado + 15 GB • Validade 30 dias', preco: 550, custo: 400 },
-  { id: 'chamadas_700', categoria: 'Chamadas + SMS • 700', detalhes: 'Ilimitado + 22 GB • Validade 30 dias', preco: 700, custo: 520 },
-  { id: 'chamadas_1200', categoria: 'Chamadas + SMS • 1200', detalhes: 'Ilimitado + 41 GB • Validade 30 dias', preco: 1200, custo: 900 },
-  { id: 'stream_netflix_14', categoria: 'Streaming • Netflix 14d', detalhes: 'Conta/Acesso Netflix • 14 dias', preco: 150, custo: 90 },
-  { id: 'stream_netflix_30', categoria: 'Streaming • Netflix 30d', detalhes: 'Conta/Acesso Netflix • 30 dias', preco: 270, custo: 170 },
-  { id: 'stream_prime_30', categoria: 'Streaming • Prime 30d', detalhes: 'Prime Video • 30 dias', preco: 250, custo: 155 }
-];
-
-var tabelaPacotes = carregarTabelaLocal();
-
-function clonarTabelaPadrao() {
-  return tabelaPacotesPadrao.map(function(item) {
-    return {
-      id: item.id,
-      categoria: item.categoria,
-      detalhes: item.detalhes,
-      preco: Number(item.preco),
-      custo: Number(item.custo)
-    };
-  });
-}
-
-function carregarTabelaLocal() {
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY_TABELA);
-    if (!raw) return clonarTabelaPadrao();
-    var parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length) return clonarTabelaPadrao();
-    return parsed.map(function(item) {
-      return {
-        id: String(item.id),
-        categoria: String(item.categoria),
-        detalhes: String(item.detalhes || ''),
-        preco: Number(item.preco || 0),
-        custo: Number(item.custo || 0)
-      };
-    });
-  } catch (e) {
-    return clonarTabelaPadrao();
-  }
-}
-
-function guardarTabelaLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY_TABELA, JSON.stringify(tabelaPacotes));
-  } catch (e) {}
-}
-
-function notificarAtualizacaoNaIndex(pacoteAtualizado) {
-  guardarTabelaLocal();
-  window.playnetTabelaPacotes = tabelaPacotes;
-  window.dispatchEvent(new CustomEvent('playnet:tabelaAtualizada', {
-    detail: { pacote: pacoteAtualizado, tabela: tabelaPacotes }
-  }));
-  if (syncChannel) {
-    syncChannel.postMessage({
-      type: 'TABELA_ATUALIZADA',
-      pacote: pacoteAtualizado,
-      tabela: tabelaPacotes,
-      timestamp: Date.now()
-    });
-  }
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({
-      type: 'PLAYNET_TABELA_ATUALIZADA',
-      pacote: pacoteAtualizado,
-      tabela: tabelaPacotes
-    }, '*');
-  }
-  if (window.opener && !window.opener.closed) {
-    window.opener.postMessage({
-      type: 'PLAYNET_TABELA_ATUALIZADA',
-      pacote: pacoteAtualizado,
-      tabela: tabelaPacotes
-    }, '*');
-  }
-}
-
-function sincronizarComServidor(pacoteAtualizado) {
-  if (window.location.protocol === 'file:') return Promise.resolve(false);
-  return fetch('/api/tabela', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      pacote: pacoteAtualizado,
-      tabela: tabelaPacotes
-    })
-  })
-  .then(function(r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  })
-  .then(function(data) {
-    if (Array.isArray(data.tabela) && data.tabela.length) {
-      tabelaPacotes = data.tabela;
-      guardarTabelaLocal();
-      renderTabelaPacotes();
-    }
-    var st = document.getElementById('syncIndexStatus');
-    if (st) st.innerText = 'Atualizado na index (/api/tabela + localStorage) ✅';
-    return true;
-  })
-  .catch(function() {
-    var st = document.getElementById('syncIndexStatus');
-    if (st) st.innerText = 'Guardado localmente na index (localStorage)';
-    return false;
-  });
-}
-
-function buscarTabelaDoServidor() {
-  if (window.location.protocol === 'file:') return;
-  fetch('/api/tabela')
-    .then(function(r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
-    .then(function(data) {
-      if (Array.isArray(data.tabela) && data.tabela.length) {
-        tabelaPacotes = data.tabela.map(function(item) {
-          return {
-            id: String(item.id),
-            categoria: String(item.categoria),
-            detalhes: String(item.detalhes || ''),
-            preco: Number(item.preco || 0),
-            custo: Number(item.custo || 0)
-          };
-        });
-        guardarTabelaLocal();
-        renderTabelaPacotes();
-        var st = document.getElementById('syncIndexStatus');
-        if (st) st.innerText = 'Sincronizado com /api/tabela da index ✅';
-      }
-    })
-    .catch(function() {});
-}
-
-function formatMT(val) {
-  var num = Number(val || 0);
-  var isInt = Math.abs(num - Math.round(num)) < 0.001;
-  return (isInt ? String(Math.round(num)) : num.toFixed(2)) + ' MT';
-}
-
-function renderTabelaPacotes() {
-  var tbody = document.getElementById('tabelaPacotesBody');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-
-  tabelaPacotes.forEach(function(item) {
-    var margem = Number(item.preco || 0) - Number(item.custo || 0);
-    var tr = document.createElement('tr');
-    tr.innerHTML =
-      '<td><b>' + escapeHtml(item.categoria) + '</b></td>' +
-      '<td><span class="mut">' + escapeHtml(item.detalhes) + '</span></td>' +
-      '<td><span class="preco-tag">' + formatMT(item.preco) + '</span></td>' +
-      '<td><span class="custo-tag">' + formatMT(item.custo) + '</span></td>' +
-      '<td><span class="margem-tag">' + (margem >= 0 ? '+' : '') + margem.toFixed(2) + ' MT</span></td>' +
-      '<td>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<button onclick="abrirModalPrecoCusto(\'' + item.id + '\', \'preco\')" class="pill-sm vermelho">💲 Preço</button>' +
-          '<button onclick="abrirModalPrecoCusto(\'' + item.id + '\', \'custo\')" class="pill-sm amarelo">🧾 Custo</button>' +
-        '</div>' +
-      '</td>';
-    tbody.appendChild(tr);
-  });
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function atualizarPreviewMargem() {
-  var preco = Number(document.getElementById('pcPrecoInput').value || 0);
-  var custo = Number(document.getElementById('pcCustoInput').value || 0);
-  var margem = preco - custo;
-  var el = document.getElementById('pcMargemPreview');
-  if (!el) return;
-  el.innerText = (margem >= 0 ? '+' : '') + margem.toFixed(2) + ' MT';
-  el.style.color = margem >= 0 ? '#4ade80' : '#f87171';
-}
-
-function abrirModalPrecoCusto(pacoteId, focoCampo) {
-  var select = document.getElementById('pcPacoteSelect');
-  select.innerHTML = '';
-  tabelaPacotes.forEach(function(item) {
-    var opt = document.createElement('option');
-    opt.value = item.id;
-    opt.text = item.categoria + ' (Preço: ' + formatMT(item.preco) + ' | Custo: ' + formatMT(item.custo) + ')';
-    select.appendChild(opt);
-  });
-
-  var alvoId = pacoteId || (tabelaPacotes[0] ? tabelaPacotes[0].id : '');
-  select.value = alvoId;
-
-  document.getElementById('pcModalTitle').innerText =
-    focoCampo === 'custo' ? '🧾 Ditar Custo do Pacote' :
-    focoCampo === 'preco' ? '💲 Ditar Preço do Pacote' :
-    '💲 Ditar Preço e Custo';
-
-  document.getElementById('pcModalSub').innerText =
-    'Ao confirmar, o preço e o custo são atualizados na index imediatamente.';
-
-  onPacoteSelectChange();
-  openModal('preco-custo');
-
-  setTimeout(function() {
-    if (focoCampo === 'custo') {
-      document.getElementById('pcCustoInput').focus();
-      document.getElementById('pcCustoInput').select();
-    } else {
-      document.getElementById('pcPrecoInput').focus();
-      document.getElementById('pcPrecoInput').select();
-    }
-  }, 50);
-}
-
-function onPacoteSelectChange() {
-  var id = document.getElementById('pcPacoteSelect').value;
-  var item = tabelaPacotes.find(function(p) { return p.id === id; }) || tabelaPacotes[0];
-  if (!item) return;
-  document.getElementById('pcPrecoInput').value = item.preco;
-  document.getElementById('pcCustoInput').value = item.custo;
-  atualizarPreviewMargem();
-}
-
-function confirmarPrecoCustoModal() {
-  var id = document.getElementById('pcPacoteSelect').value;
-  var precoRaw = document.getElementById('pcPrecoInput').value.trim();
-  var custoRaw = document.getElementById('pcCustoInput').value.trim();
-  var preco = Number(precoRaw);
-  var custo = Number(custoRaw);
-
-  if (precoRaw === '' || isNaN(preco) || preco < 0) {
-    toast('⚠️ Insere um preço válido (0 ou maior)');
-    return;
-  }
-  if (custoRaw === '' || isNaN(custo) || custo < 0) {
-    toast('⚠️ Insere um custo válido (0 ou maior)');
-    return;
-  }
-
-  var idx = tabelaPacotes.findIndex(function(p) { return p.id === id; });
-  if (idx === -1) return;
-
-  tabelaPacotes[idx].preco = preco;
-  tabelaPacotes[idx].custo = custo;
-
-  var pacoteAtualizado = tabelaPacotes[idx];
-  renderTabelaPacotes();
-  notificarAtualizacaoNaIndex(pacoteAtualizado);
-  sincronizarComServidor(pacoteAtualizado);
-  closeModal('preco-custo');
-
-  toast('✅ ' + pacoteAtualizado.categoria + ': Preço ' + formatMT(preco) + ' | Custo ' + formatMT(custo) + ' atualizado na index!');
-  addMsg('bot', 'Valores atualizados na index para "' + pacoteAtualizado.categoria + '" -> Preço: ' + formatMT(preco) + ' | Custo: ' + formatMT(custo) + '.');
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  var pInput = document.getElementById('pcPrecoInput');
-  var cInput = document.getElementById('pcCustoInput');
-  if (pInput) pInput.addEventListener('input', atualizarPreviewMargem);
-  if (cInput) cInput.addEventListener('input', atualizarPreviewMargem);
-});
-
-window.addEventListener('storage', function(e) {
-  if (e.key === STORAGE_KEY_TABELA) {
-    tabelaPacotes = carregarTabelaLocal();
-    renderTabelaPacotes();
-  }
-});
-
-if (syncChannel) {
-  syncChannel.onmessage = function(event) {
-    if (event.data && event.data.type === 'TABELA_ATUALIZADA' && Array.isArray(event.data.tabela)) {
-      tabelaPacotes = event.data.tabela;
-      guardarTabelaLocal();
-      renderTabelaPacotes();
-    }
-  };
-}
 
 function toast(msg) {
   var d = document.createElement('div');
@@ -1010,13 +655,9 @@ function atualizarTudo() {
     .catch(function() {});
 }
 
-renderTabelaPacotes();
-notificarAtualizacaoNaIndex(null);
-buscarTabelaDoServidor();
 addMsg('bot', 'Olá Marques 👋 Painel PRO PlayNet MZ pronto. Escolhe "Sou Cliente" ou "Sou Dono (!)" para interagirmos.');
 atualizarTudo();
 setInterval(atualizarTudo, 4000);
 </script>
 </body>
 </html>
-```[cite: 11]

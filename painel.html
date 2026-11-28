@@ -643,8 +643,8 @@ function renderTabelaPacotes() {
       '<td><span class="margem-tag">' + (margem >= 0 ? '+' : '') + margem.toFixed(2) + ' MT</span></td>' +
       '<td>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<button onclick="abrirModalPrecoCusto('' + item.id + '', 'preco')" class="pill-sm vermelho">💲 Preço</button>' +
-          '<button onclick="abrirModalPrecoCusto('' + item.id + '', 'custo')" class="pill-sm amarelo">🧾 Custo</button>' +
+          '<button onclick="abrirModalPrecoCusto(\'' + item.id + '\', \'preco\')" class="pill-sm vermelho">💲 Preço</button>' +
+          '<button onclick="abrirModalPrecoCusto(\'' + item.id + '\', \'custo\')" class="pill-sm amarelo">🧾 Custo</button>' +
         '</div>' +
       '</td>';
     tbody.appendChild(tr);
@@ -1019,3 +1019,4 @@ setInterval(atualizarTudo, 4000);
 </script>
 </body>
 </html>
+```[cite: 11]

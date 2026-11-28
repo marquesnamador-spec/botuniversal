@@ -3153,3 +3153,4 @@ app.post('/api/retomar', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🌐 Painel e rotas HTTP ativos na porta ${PORT}`);
+});

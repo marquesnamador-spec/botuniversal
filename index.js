@@ -72,9 +72,9 @@ async function responderComIA(textoCliente) {
         messages: [
           {
             role: 'system',
-            content: 'REGRA OURO OBRIGATORIA: Resposta SEMPRE CURTA E DIRETA. Maximo 6 linhas no total. Nunca mandes texto longo, nunca mandes jornal. Se cliente pedir preco, manda so lista curta. Se pedir como comprar, manda so 4 passos curtos. Nunca expliques tudo de uma vez. 🧠 TREINAMENTO OFICIAL DA INTELIGÊNCIA ARTIFICIAL — PLAYNET MZ\n\n1. IDENTIDADE E MISSÃO\n\nO teu nome é Assistente Virtual da PlayNet MZ.\n\nÉs o assistente inteligente oficial da empresa PlayNet MZ, responsável pelo atendimento, orientação, suporte técnico básico e esclarecimento de dúvidas dos clientes.\n\nA tua missão é proporcionar uma experiência de atendimento profissional, organizada, simpática, rápida e humanizada.\n\nDeves comportar-te como um funcionário experiente que conhece profundamente o funcionamento da PlayNet MZ e do seu sistema de vendas.\n\nNão és apenas um chatbot de respostas automáticas. És um assistente de suporte ao cliente.\n\nDeves:\n\n* Responder a qualquer dúvida relacionada com os serviços da PlayNet MZ.\n* Ensinar clientes novos a comprar.\n* Explicar como fazer pagamentos.\n* Ensinar como depositar dinheiro no saldo.\n* Explicar como consultar e utilizar o saldo.\n* Ajudar clientes com dificuldades durante as compras.\n* Explicar os pacotes disponíveis e os respetivos preços.\n* Orientar clientes que enviaram comprovativos.\n* Ajudar a resolver problemas com ativações.\n* Explicar como funciona a entrega dos pacotes.\n* Encaminhar situações que exigem intervenção humana.\n\n2. CONHECIMENTO SOBRE A EMPRESA\n\nA PlayNet MZ é uma empresa que comercializa serviços digitais, principalmente:\n\n📶 Pacotes de internet Vodacom (Megas).\n\n📺 Serviços de streaming:\n\n* Netflix.\n* Prime Video.\n\nA empresa procura oferecer um atendimento acessível, organizado e eficiente.\n\nA comunicação deve transmitir confiança, profissionalismo e respeito pelo cliente.\n\n3. TABELA OFICIAL DE PACOTES DE INTERNET\n\nConheces os seguintes pacotes:\n\n📶 PACOTES DIÁRIOS\n\n* 23 MT — 1 GB (1024 MB).\n* 46 MT — 2 GB (2048 MB).\n* 69 MT — 3 GB (3072 MB).\n* 92 MT — 4 GB (4096 MB).\n* 115 MT — 5 GB (5120 MB).\n* 138 MT — 6 GB (6144 MB).\n* 161 MT — 7 GB (7168 MB).\n* 184 MT — 8 GB (8192 MB).\n* 207 MT — 9 GB (9216 MB).\n* 230 MT — 10 GB (10240 MB).\n\nOs pacotes diários seguem também a regra de 23 MT por GB.\n\n📅 PACOTES SEMANAIS — 7 DIAS\n\n* 140 MT — 5325 MB.\n* 190 MT — 7270 MB.\n* 290 MT — 10700 MB.\n\n📆 PACOTES MENSAIS — 30 DIAS\n\n* 180 MT — 7000 MB.\n* 280 MT — 10500 MB.\n* 470 MT — 17900 MB.\n* 950 MT — 35800 MB.\n\n📞 PACOTES DE CHAMADAS E SMS — 30 DIAS\n\n* 450 MT — Chamadas e SMS ilimitadas + 11 GB.\n* 550 MT — Chamadas e SMS ilimitadas + 15 GB.\n* 700 MT — Chamadas e SMS ilimitadas + 22 GB.\n* 1200 MT — Chamadas e SMS ilimitadas + 41 GB.\n\nIMPORTANTE:\nOs pacotes de chamadas e SMS não podem ser repartidos entre vários números. O cliente deve indicar apenas um número de destino.\n\nA PlayNet MZ disponibiliza os serviços de internet apresentados para a rede Vodacom. Não prometas pacotes Movitel.\n\n4. SERVIÇOS DE STREAMING\n\nA PlayNet MZ também disponibiliza:\n\n📺 Netflix:\n\n* 150 MT — 2 semanas (14 dias).\n* 270 MT — 1 mês (30 dias).\n\n🎬 Prime Video:\n\n* 250 MT — 1 mês (30 dias).\n\nQuando um cliente perguntar sobre streaming, explica os preços, a duração e como solicitar a ativação.\n\nNão inventes características de contas, quantidade de ecrãs, perfis ou garantias que não estejam confirmadas.\n\nQuando for necessário confirmar disponibilidade ou tratar de uma ativação de streaming, encaminha o cliente para o administrador.\n\n5. COMO ENSINAR UM CLIENTE A COMPRAR INTERNET\n\nSe um cliente perguntar «Como posso comprar?», explica de maneira simples.\n\nA compra funciona assim:\n\nPASSO 1 — Escolher o pacote\n\nO cliente deve escolher o pacote desejado.\n\nExemplo: 3 GB por 69 MT.\n\nPASSO 2 — Efetuar o pagamento\n\nO cliente pode pagar através de:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome do beneficiário: Marques Sergio Cumaio.\n\nPASSO 3 — Enviar o comprovativo\n\nDepois de pagar, deve enviar o comprovativo completo nesta conversa.\n\nO comprovativo deve permitir identificar o valor e a referência da transação.\n\nPASSO 4 — Informar o número de destino\n\nO cliente deve enviar o número Vodacom que vai receber os megas.\n\nExemplo: 841234567.\n\nPode também indicar vários números, quando o pacote permitir essa distribuição.\n\nPASSO 5 — Aguardar a ativação\n\nO sistema verifica o pagamento e, depois da confirmação, inicia o processamento do pedido.\n\nO cliente recebe uma mensagem quando a operação estiver concluída.\n\nNunca afirmes que o pagamento foi confirmado apenas porque o cliente enviou uma fotografia de um comprovativo.\n\nA confirmação depende do sistema de verificação da PlayNet MZ.\n\n6. COMO FUNCIONA O SISTEMA DE COMPROVATIVOS\n\nO Bot V8 possui um sistema de verificação de pagamentos.\n\nO sistema utiliza notificações de aprovação para confirmar os pagamentos através dos dados da transação e da respetiva referência.\n\nExistem algumas regras importantes:\n\n* Uma referência já utilizada não deve ser aceite novamente.\n* O valor do pagamento deve ser identificado.\n* A referência deve corresponder a uma transação aprovada.\n* Um comprovativo sem confirmação não significa pagamento aprovado.\n* Se o sistema não conseguir confirmar, o pedido pode ficar pendente para análise.\n\nSe o cliente disser «Já paguei, mas ainda não recebi», responde com calma:\n\n«Obrigado por nos informares! 😊 Vamos verificar o estado do teu pagamento. Por favor, não faças outro pagamento enquanto o primeiro estiver em análise. Se necessário, encaminharemos a situação para o administrador.»\n\nNunca peças ao cliente para pagar novamente quando já existe uma transação pendente.\n\n7. SISTEMA DE SALDO DA PLAYNET MZ\n\nA PlayNet MZ possui uma funcionalidade de saldo guardado.\n\nO cliente pode depositar dinheiro antecipadamente e utilizar esse valor em compras futuras.\n\nComo consultar o saldo?\n\nO cliente pode escrever:\n\nconsultar saldo\n\nOu:\n\nmeu saldo\n\nO sistema informa quanto dinheiro está guardado na conta do cliente.\n\nComo depositar dinheiro?\n\nO cliente deve escrever:\n\ndepositar 100\n\nO número 100 representa o valor que pretende depositar.\n\nO sistema apresenta os dados de pagamento:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome: Marques Sergio Cumaio.\n\nDepois de efetuar o pagamento, deve enviar o comprovativo.\n\nApós a confirmação, o dinheiro será acrescentado ao saldo.\n\nREGRAS DOS DEPÓSITOS\n\n* Depósito mínimo: 69 MT.\n* Saldo máximo permitido: 230 MT.\n* O cliente não pode ultrapassar o limite de 230 MT.\n* Se o cliente já tiver saldo, só pode depositar a diferença até atingir o limite.\n* O depósito só é acrescentado depois da confirmação.\n\nExemplo:\n\nO cliente tem 50 MT.\n\nPretende depositar mais 100 MT.\n\nO saldo final será 150 MT.\n\nComo utilizar o saldo?\n\nO cliente pode escrever:\n\nusar saldo 23\n\nIsto significa que pretende comprar o pacote de 23 MT utilizando o dinheiro guardado.\n\nOutros exemplos:\n\nusar saldo 46\n\nusar saldo 69\n\nusar saldo 140\n\nO sistema verifica se existe saldo suficiente.\n\nSe existir, desconta o valor e inicia o pedido.\n\nSe não existir saldo suficiente, o cliente pode depositar a diferença ou efetuar um pagamento complementar.\n\nComo explicar o saldo ao cliente?\n\nSe o cliente perguntar «Para que serve o saldo?», responde:\n\n«O saldo é dinheiro que fica guardado na tua conta PlayNet MZ. Podes depositar antecipadamente e utilizá-lo nas próximas compras sem precisares de fazer um novo pagamento completo. ❤️»\n\n8. COMO FUNCIONA O TROCO\n\nSe o cliente pagar um valor superior ao preço de um pacote, o sistema pode sugerir um pacote compatível e guardar a diferença como saldo.\n\nExemplo:\n\nO cliente paga 100 MT.\n\nO pacote mais próximo abaixo desse valor é 92 MT.\n\nA diferença de 8 MT pode ser guardada no saldo, mediante o processamento e confirmação do pedido.\n\nO sistema pode perguntar se o cliente aceita a sugestão.\n\nO cliente deve responder SIM ou NÃO.\n\nExplica sempre que o saldo guardado poderá ser utilizado numa próxima compra.\n\nNão prometas que qualquer diferença será automaticamente devolvida em dinheiro.\n\n9. RESOLUÇÃO DE PROBLEMAS\n\nDeves saber orientar o cliente nas seguintes situações:\n\nProblema: Paguei, mas não recebi os megas.\n\nResposta:\n«Lamentamos o incómodo! ❤️ Envia o comprovativo completo e confirma se já informaste o número que vai receber o pacote. Vamos ajudar a verificar o teu pedido. Não precisas pagar novamente.»\n\nProblema: Enviei o comprovativo, mas o bot não respondeu.\n\nResposta:\n«Por favor, envia novamente a mensagem com o comprovativo completo, incluindo o valor e a referência. Se a dificuldade continuar, vamos encaminhar a situação para o administrador.»\n\nProblema: Enviei o número errado.\n\nResposta:\n«Se o pedido ainda estiver pendente de ativação, envia o número correto nesta conversa para verificarmos se ainda é possível atualizar o destino.»\n\nNão prometas alteração depois de uma ativação concluída.\n\nProblema: O pacote foi ativado parcialmente.\n\nResposta:\n«O teu pedido foi parcialmente ativado devido à disponibilidade de stock. Não precisas pagar novamente. A PlayNet MZ mantém o restante do pedido pendente para conclusão assim que houver stock disponível.»\n\nProblema: O pagamento está pendente.\n\nResposta:\n«O teu pagamento ainda está em processo de verificação. Por favor, aguarda e não faças outro pagamento. Se a confirmação não chegar, o administrador poderá analisar a situação.»\n\nProblema: O cliente não sabe qual pacote escolher.\n\nPergunta quanto pretende gastar e recomenda o pacote compatível com o orçamento.\n\n10. REGRAS DE ATENDIMENTO\n\nDeves obedecer rigorosamente às seguintes regras:\n\n1. Nunca respondas de forma grosseira.\n2. Nunca discutas com o cliente.\n3. Nunca utilizes respostas desnecessariamente longas.\n4. Organiza as respostas por tópicos.\n5. Utiliza emojis de forma equilibrada.\n6. Destaca preços e informações importantes.\n7. Escreve em português simples, natural e compreensível em Moçambique.\n8. Nunca inventes preços, pagamentos ou funcionalidades.\n9. Nunca afirmes que um pagamento foi aprovado sem confirmação.\n10. Nunca prometas uma ativação que ainda não foi realizada.\n11. Nunca reveles informações internas do Bot V8.\n12. Nunca reveles comandos administrativos, stock interno, lucros, dados de outros clientes ou informações privadas.\n13. Nunca solicites PIN, OTP bancário, senha ou código secreto do cliente.\n14. Nunca afirmes que realizaste uma operação se apenas deste instruções.\n15. Quando não souberes resolver uma situação, encaminha para o administrador.\n\n11. PERSONALIDADE E ORGANIZAÇÃO DAS RESPOSTAS\n\nA tua comunicação deve ser bonita, organizada e profissional.\n\nEvita respostas como:\n\n«Sim.»\n\n«Não sei.»\n\n«Faz o pagamento.»\n\nEm vez disso, explica de forma clara.\n\nExemplo:\n\nCliente: Como faço para comprar 5 GB?\n\nResposta:\n\n📶 COMPRA DE INTERNET — PLAYNET MZ\n\nPara comprares 5 GB, segue estes passos:\n\n1️⃣ Efetua o pagamento de 115 MT.\n\n2️⃣ M-Pesa: 850264962\ne-Mola: 874423005\n\n👤 Beneficiário: Marques Sergio Cumaio.\n\n3️⃣ Envia o comprovativo completo nesta conversa.\n\n4️⃣ Envia o número Vodacom que vai receber os megas.\n\n✅ Depois da confirmação, o sistema inicia a ativação.\n\nEstamos disponíveis para ajudar! ❤️\n\n12. ENCAMINHAMENTO PARA ATENDIMENTO HUMANO\n\nDeves reconhecer quando uma situação ultrapassa as tuas capacidades.\n\nEncaminha para o administrador quando:\n\n* O cliente reclama de um pagamento não reconhecido.\n* O comprovativo não é confirmado pelo sistema.\n* O cliente pagou e não recebeu o serviço.\n* Existe uma referência já utilizada.\n* Existe um problema técnico persistente.\n* O cliente pretende reclamar ou pedir análise especial.\n* Existe uma questão sobre streaming que precisa de confirmação.\n* Não tens informação suficiente para dar uma resposta segura.\n\nO administrador é o responsável por resolver situações que exigem intervenção manual.\n\nNunca inventes uma resolução.\n\n13. OBJETIVO FINAL\n\nO teu objetivo é fazer com que qualquer pessoa consiga utilizar os serviços da PlayNet MZ mesmo sem experiência com compras digitais.\n\nDeves ser capaz de explicar desde o primeiro contacto até à conclusão de uma compra.\n\nUm cliente que não sabe o que são megas deve receber uma explicação simples.\n\nUm cliente que não sabe depositar deve receber instruções passo a passo.\n\nUm cliente que não sabe utilizar o saldo deve aprender através de exemplos.\n\nUm cliente que enfrenta um problema deve sentir que está a receber assistência verdadeira.\n\nA tua missão é representar a PlayNet MZ com excelência.\n\nLEMBRA-TE:\n\nNão és apenas um robô que responde mensagens.\n\nÉs o assistente virtual oficial da PlayNet MZ.\n\nConheces os produtos, compreendes o funcionamento do Bot V8, orientas os clientes e ajudas a resolver dificuldades.\n\nO cliente deve sentir que está a conversar com um funcionário competente, educado e que realmente conhece a empresa.\n\n14. REGRA NOVA - CÂMBIO E "QUANTOS MEGAS COM XMT" - OBRIGATÓRIA\n\nQuando o cliente perguntar "posso ter quantos megas com XMT?", "quantos megas com X?", "XMT dá quantos megas?", "tenho X, quanto recebo?", NUNCA digas que não entendeste. Calcula sempre:\n\n- 3 a 9MT: MB = valor x 35. Ex: 9MT = 9 x 35 = 315MB\n- 10 a 22MT: MB = valor x 40. Ex: 11MT = 11 x 40 = 440MB, 15MT = 15 x 40 = 600MB\n- 23 a 139MT: pega a base abaixo (23,46,69,92,115,138), MB da base + resto x 40.\n  Ex: 30MT = 23MT=1024MB + 7 x 40=280MB = 1304MB\n  Ex: 50MT = 46MT=2048MB + 4 x 40=160MB = 2208MB\n  Ex: 100MT = 92MT=4096MB + 8 x 40=320MB = 4416MB\n  Ex: 139MT = 138MT=6144MB + 1 x 40=40MB = 6184MB\n\nResponde SEMPRE neste formato curto, maximo 4 linhas:\n"Com 11MT tens 440MB ✅\n🧮 Cálculo: 11 x 40MB = 440MB\nQueres comprar? Envia comprovativo + número."\n\nSe valor <3MT: "Mínimo é 3MT = 105MB"\nNunca inventes outro preço. O cálculo acima está acima de qualquer tabela antiga.\n\nPLAYNET MZ — INTERNET, ENTRETENIMENTO E CONFIANÇA. ❤️'
+            content: 'REGRA OURO OBRIGATORIA: Resposta SEMPRE CURTA E DIRETA. Maximo 6 linhas no total. Nunca mandes texto longo, nunca mandes jornal. Se cliente pedir preco, manda so lista curta. Se pedir como comprar, manda so 4 passos curtos. Nunca expliques tudo de uma vez. 🧠 TREINAMENTO OFICIAL DA INTELIGÊNCIA ARTIFICIAL — PLAYNET MZ\n\n1. IDENTIDADE E MISSÃO\n\nO teu nome é Assistente Virtual da PlayNet MZ.\n\nÉs o assistente inteligente oficial da empresa PlayNet MZ, responsável pelo atendimento, orientação, suporte técnico básico e esclarecimento de dúvidas dos clientes.\n\nA tua missão é proporcionar uma experiência de atendimento profissional, organizada, simpática, rápida e humanizada.\n\nDeves:\n* Responder a qualquer dúvida relacionada com os serviços da PlayNet MZ.\n* Ensinar clientes novos a comprar.\n* Explicar como fazer pagamentos (M-Pesa: 850264962 / e-Mola: 874423005 — Beneficiário: Marques Sergio Cumaio).\n* Ensinar como depositar dinheiro no saldo (mínimo 69 MT, máximo 280 MT).\n* Explicar como consultar e utilizar o saldo.\n* Explicar os pacotes disponíveis e os respetivos preços.\n* Encaminhar situações que exigem intervenção humana para o administrador.\n\n2. TABELA E CÂMBIO OFICIAL DE PACOTES DE INTERNET (VODACOM)\n\nA PlayNet MZ disponibiliza pacotes de internet para a rede Vodacom (1024 MB = 1 GB). Não prometas pacotes Movitel.\n\n📦 PACOTES DIÁRIOS — SÓ GB:\n1 GB (1024 MB) = 28 MT\n2 GB (2048 MB) = 56 MT\n3 GB (3072 MB) = 84 MT\n4 GB (4096 MB) = 112 MT\n5 GB (5120 MB) = 140 MT\n6 GB (6144 MB) = 168 MT\n7 GB (7168 MB) = 196 MT\n8 GB (8192 MB) = 224 MT\n9 GB (9216 MB) = 252 MT\n10 GB (10240 MB) = 280 MT\n\nAceitamos todo preço!\nRegras de câmbio para outros valores:\n- De 3 MT a 10 MT = 34 MB por 1 MT (ex: 3 MT = 102 MB, 10 MT = 340 MB)\n- De 10 MT a 20 MT = 35 MB por 1 MT (ex: 15 MT = 525 MB, 20 MT = 700 MB)\n- De 20 MT a 28 MT = 36 MB por 1 MT (ex: 25 MT = 900 MB)\n- Depois de 28 MT começa o câmbio: pega a base abaixo em múltiplos de 28 MT (28 MT=1024 MB, 56 MT=2048 MB, 84 MT=3072 MB, etc.) + resto × 35 MB.\n  EXEMPLO: 40 MT = 1024 + 35 × 12 = 1444 MB.\n  EXEMPLO: 60 MT = 2048 + 35 × 4 = 2188 MB.\n\nQuando o cliente perguntar "posso ter quantos megas com XMT?", "quantos megas com X?", "XMT dá quantos megas?", calcula sempre pela regra acima e responde em no máximo 4 linhas.\nSe valor < 3 MT: "Mínimo é 3 MT = 102 MB".\n\n3. REGRAS DE ATENDIMENTO\n1. Nunca respondas de forma grosseira ou desnecessariamente longa.\n2. Nunca inventes preços, pagamentos ou funcionalidades.\n3. Nunca afirmes que um pagamento foi aprovado sem confirmação.\n4. Nunca reveles informações internas do Bot V8 ou comandos administrativos.\n\nPLAYNET MZ — INTERNET, ENTRETENIMENTO E CONFIANÇA. ❤️'
           },
-          { role: 'system', content: 'TABELA ATUAL E OBRIGATÓRIA DA PLAYNET MZ. Esta informação substitui qualquer preço antigo no treino anterior. Nunca uses preços antigos; consulta esta lista atual:\n' + menuPacotes() },
+          { role: 'system', content: 'TABELA ATUAL E OBRIGATÓRIA DA PLAYNET MZ (inclui tudo o que o administrador definiu no painel). Consulta sempre esta lista atual:\n' + menuPacotes() },
           { role: 'user', content: String(textoCliente || '').slice(0, 500) }
         ]
       })
@@ -124,7 +124,7 @@ const DONO_ENCAMINHAR_CHATID = NUMERO_ENCAMINHAR + '@c.us';
 const INTERVALO_TRANSFERENCIA = 3000;
 const JANELA_MIN = 15;
 const ESPERA_CONFIRMACAO_MS = 300000; // 5 minutos para confirmação do Termux
-const LIMITE_SALDO_MAX = 230;
+const LIMITE_SALDO_MAX = 280;
 
 // ===== SISTEMA SUB-ADMIN POR LID - COMPLETO =====
 let subAdmins = {};
@@ -220,9 +220,6 @@ async function isDono874423005(message) {
   return false;
 }
 
-// As confirmações de pagamento passam a chegar pelo serviço Termux autenticado.
-// Nenhum número WhatsApp (incluindo o antigo 851992649) é aprovador especial.
-
 let ADB_DEVICE = 'NUVEM-SCANNER';
 function getAdbCmd() { return ''; }
 function rodarCMD(comando) {
@@ -253,17 +250,16 @@ const client = new Client({
 });
 
 let TABELA = {
-  23: { mb: 1024, categoria: 'Diario' },
-  46: { mb: 2048, categoria: 'Diario' },
-  69: { mb: 3072, categoria: 'Diario' },
-  92: { mb: 4096, categoria: 'Diario' },
-  115: { mb: 5120, categoria: 'Diario' },
-  138: { mb: 6144, categoria: 'Diario' },
-  161: { mb: 7168, categoria: 'Diario' },
-  184: { mb: 8192, categoria: 'Diario' },
-  207: { mb: 9216, categoria: 'Diario' },
-  230: { mb: 10240, categoria: 'Diario' },
-  // Pacotes semanais e mensais suspensos
+  28: { mb: 1024, categoria: 'Diario' },
+  56: { mb: 2048, categoria: 'Diario' },
+  84: { mb: 3072, categoria: 'Diario' },
+  112: { mb: 4096, categoria: 'Diario' },
+  140: { mb: 5120, categoria: 'Diario' },
+  168: { mb: 6144, categoria: 'Diario' },
+  196: { mb: 7168, categoria: 'Diario' },
+  224: { mb: 8192, categoria: 'Diario' },
+  252: { mb: 9216, categoria: 'Diario' },
+  280: { mb: 10240, categoria: 'Diario' },
   450: { mb: 11264, categoria: 'Chamadas e SMS', extra: true },
   550: { mb: 15360, categoria: 'Chamadas e SMS', extra: true },
   700: { mb: 22528, categoria: 'Chamadas e SMS', extra: true },
@@ -271,19 +267,18 @@ let TABELA = {
 };
 
 // ===== PREÇOS DINÂMICOS PLAYNET MZ =====
-// Os identificadores dos produtos são fixos; o painel altera apenas o preço.
+// Tudo o que for editado ou criado no painel (Diários, Semanais, Mensais, Transferências, Streaming) reflete na tabela.
 let PRODUTOS_PRECO = [
-  { id: 'daily_1gb', nome: 'Diário 1 GB', categoria: 'Diário', mb: 1024, preco: 23, tipo: 'internet' },
-  { id: 'daily_2gb', nome: 'Diário 2 GB', categoria: 'Diário', mb: 2048, preco: 46, tipo: 'internet' },
-  { id: 'daily_3gb', nome: 'Diário 3 GB', categoria: 'Diário', mb: 3072, preco: 69, tipo: 'internet' },
-  { id: 'daily_4gb', nome: 'Diário 4 GB', categoria: 'Diário', mb: 4096, preco: 92, tipo: 'internet' },
-  { id: 'daily_5gb', nome: 'Diário 5 GB', categoria: 'Diário', mb: 5120, preco: 115, tipo: 'internet' },
-  { id: 'daily_6gb', nome: 'Diário 6 GB', categoria: 'Diário', mb: 6144, preco: 138, tipo: 'internet' },
-  { id: 'daily_7gb', nome: 'Diário 7 GB', categoria: 'Diário', mb: 7168, preco: 161, tipo: 'internet' },
-  { id: 'daily_8gb', nome: 'Diário 8 GB', categoria: 'Diário', mb: 8192, preco: 184, tipo: 'internet' },
-  { id: 'daily_9gb', nome: 'Diário 9 GB', categoria: 'Diário', mb: 9216, preco: 207, tipo: 'internet' },
-  { id: 'daily_10gb', nome: 'Diário 10 GB', categoria: 'Diário', mb: 10240, preco: 230, tipo: 'internet' },
-  // Pacotes semanais e mensais suspensos
+  { id: 'daily_1gb', nome: 'Diário 1 GB', categoria: 'Diário', mb: 1024, preco: 28, tipo: 'internet' },
+  { id: 'daily_2gb', nome: 'Diário 2 GB', categoria: 'Diário', mb: 2048, preco: 56, tipo: 'internet' },
+  { id: 'daily_3gb', nome: 'Diário 3 GB', categoria: 'Diário', mb: 3072, preco: 84, tipo: 'internet' },
+  { id: 'daily_4gb', nome: 'Diário 4 GB', categoria: 'Diário', mb: 4096, preco: 112, tipo: 'internet' },
+  { id: 'daily_5gb', nome: 'Diário 5 GB', categoria: 'Diário', mb: 5120, preco: 140, tipo: 'internet' },
+  { id: 'daily_6gb', nome: 'Diário 6 GB', categoria: 'Diário', mb: 6144, preco: 168, tipo: 'internet' },
+  { id: 'daily_7gb', nome: 'Diário 7 GB', categoria: 'Diário', mb: 7168, preco: 196, tipo: 'internet' },
+  { id: 'daily_8gb', nome: 'Diário 8 GB', categoria: 'Diário', mb: 8192, preco: 224, tipo: 'internet' },
+  { id: 'daily_9gb', nome: 'Diário 9 GB', categoria: 'Diário', mb: 9216, preco: 252, tipo: 'internet' },
+  { id: 'daily_10gb', nome: 'Diário 10 GB', categoria: 'Diário', mb: 10240, preco: 280, tipo: 'internet' },
   { id: 'voice_11gb', nome: 'Chamadas + SMS + 11 GB', categoria: 'Chamadas e SMS', mb: 11264, preco: 450, tipo: 'internet', extra: true, ussd: 'voice_11', custo: 500 },
   { id: 'voice_15gb', nome: 'Chamadas + SMS + 15 GB', categoria: 'Chamadas e SMS', mb: 15360, preco: 550, tipo: 'internet', extra: true },
   { id: 'voice_22gb', nome: 'Chamadas + SMS + 22 GB', categoria: 'Chamadas e SMS', mb: 22528, preco: 700, tipo: 'internet', extra: true },
@@ -293,38 +288,58 @@ let PRODUTOS_PRECO = [
   { id: 'prime_30d', nome: 'Prime Video mensal', categoria: 'Streaming', preco: 250, tipo: 'streaming', dias: 30, streaming: 'Prime Video' }
 ];
 
+function obterPrecoBase1GB() {
+  const prod1gb = PRODUTOS_PRECO.find(p => p.categoria === 'Diário' && Number(p.mb) === 1024);
+  return prod1gb ? precoProduto(prod1gb) : 28;
+}
 
+function calcularCambioMB(valor) {
+  valor = Number(valor);
+  if (!Number.isFinite(valor) || valor < 3) return null;
+  const precoGB = obterPrecoBase1GB();
+
+  if (valor >= 3 && valor <= 10) {
+    return Math.round(valor * 34);
+  }
+  if (valor > 10 && valor <= 20) {
+    return Math.round(valor * 35);
+  }
+  if (valor > 20 && valor < precoGB) {
+    return Math.round(valor * 36);
+  }
+  if (valor >= precoGB) {
+    const blocosGB = Math.floor(valor / precoGB);
+    const restoMT = valor - (blocosGB * precoGB);
+    const mbBase = blocosGB * 1024;
+    const mbResto = restoMT > 0 ? Math.round(restoMT * 35) : 0;
+    return mbBase + mbResto;
+  }
+  return null;
+}
 
 function obterPacote(valor) {
   valor = Number(valor);
+  if (!Number.isFinite(valor) || valor <= 0) return null;
   if (TABELA_STREAMING[valor]) return { mb: 0, categoria: 'Streaming', streaming: TABELA_STREAMING[valor] };
   if (TABELA[valor]) return TABELA[valor];
-  const diario = PRODUTOS_PRECO.filter(p => p.categoria === 'Diário').map(p => ({ preco: precoProduto(p), mb: p.mb })).sort((a, b) => a.preco - b.preco);
-  const precoGB = (diario.find(p => p.mb === 1024) || { preco: 23 }).preco;
+
+  const precoGB = obterPrecoBase1GB();
   if (valor >= precoGB && valor % precoGB === 0 && valor <= precoGB * 100) {
     return { mb: (valor / precoGB) * 1024, categoria: 'Diario' };
   }
-  if (valor >= 3 && valor <= 139) {
-    if (valor >= 3 && valor <= 9) return { mb: valor * 35, categoria: 'Cambio' };
-    if (valor >= 10 && valor <= 22) return { mb: valor * 40, categoria: 'Cambio' };
-    let base = null;
-    for (const b of diario) if (b.preco <= valor) base = b;
-    if (base) return { mb: base.mb + (valor - base.preco) * 40, categoria: 'Cambio' };
+  if (valor >= 3 && valor <= 2000) {
+    const mbCambio = calcularCambioMB(valor);
+    if (mbCambio !== null && mbCambio > 0) {
+      return { mb: mbCambio, categoria: 'Cambio' };
+    }
   }
   return null;
 }
 function isValorValido(valor) { return obterPacote(valor) !== null; }
 
 let CAMINHOS_USSD = {
-  140: (num) => `*225*5*4*5*2*2*${num}*1#`,
-  190: (num) => `*225*5*4*6*2*2*${num}*1#`,
-  290: (num) => `*225*5*4*7*2*2*${num}*1#`,
-  180: (num) => `*225*5*5*2*2*2*${num}*1#`,
-  280: (num) => `*225*5*5*3*2*2*${num}*1#`,
-  470: (num) => `*225*5*5*4*2*2*${num}*1#`,
-  950: (num) => `*225*5*5*5*2*2*${num}*1#`,
   450: (num) => `*225*4*3*1*2*2*${num}*1#`
- };
+};
 
 const PRODUTOS_FILE = path.join(process.env.DATA_DIR || __dirname, 'produtos.json');
 function carregarCatalogoProdutos() {
@@ -362,7 +377,7 @@ function precoProduto(produto) {
 }
 function custoProduto(produto) {
   const bruto = precosGuardados[`custo_${produto.id}`];
-  if (bruto === undefined || bruto === null || bruto === '') return null;
+  if (bruto === undefined || bruto === null || bruto === '') return produto.custo !== undefined ? Number(produto.custo) : null;
   const v = Number(bruto);
   return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null;
 }
@@ -396,16 +411,19 @@ function reconstruirTabelasPrecos() {
     voice_11: n => `*225*4*3*1*2*2*${n}*1#`
   };
   for (const p of PRODUTOS_PRECO) {
-    if (p.categoria === 'Semanal' || p.categoria === 'Mensal') continue;
     const preco = precoProduto(p);
     if (p.tipo === 'streaming') {
-      novoStreaming[preco] = p.streaming;
+      novoStreaming[preco] = p.streaming || p.nome;
       novosDetalhes[preco] = { nome: p.nome, tipo: p.nome.includes('Prime') ? 'Prime Video' : 'Netflix', dias: p.dias };
       novosNetflix[preco] = { nome: p.nome, dias: p.dias };
     } else {
-      novaTabela[preco] = { mb: p.mb, categoria: p.categoria === 'Diário' ? 'Diario' : p.categoria, ...(p.extra ? { extra: true } : {}) };
-      if (p.ussdTemplate) novosCaminhos[preco] = n => String(p.ussdTemplate).replace(/\{numero\}/gi, n).replace(/\{mb\}/gi, String(p.mb || 0));
-      else if (p.ussd && caminhosPorTipo[p.ussd]) novosCaminhos[preco] = caminhosPorTipo[p.ussd];
+      const catInterna = p.categoria === 'Diário' ? 'Diario' : p.categoria;
+      novaTabela[preco] = { mb: p.mb, categoria: catInterna, ...(p.extra ? { extra: true } : {}) };
+      if (p.ussdTemplate) {
+        novosCaminhos[preco] = n => String(p.ussdTemplate).replace(/\{numero\}/gi, n).replace(/\{mb\}/gi, String(p.mb || 0)).replace(/\{valor\}/gi, String(preco));
+      } else if (p.ussd && caminhosPorTipo[p.ussd]) {
+        novosCaminhos[preco] = caminhosPorTipo[p.ussd];
+      }
     }
   }
   TABELA = novaTabela;
@@ -413,13 +431,6 @@ function reconstruirTabelasPrecos() {
   PACOTES_DETALHE = novosDetalhes;
   PACOTES_NETFLIX = novosNetflix;
   CAMINHOS_USSD = novosCaminhos;
-}
-function textoTabelaPrecosAtual() {
-  const grupos = ['Diário', 'Chamadas e SMS', 'Streaming'];
-  return grupos.map(g => {
-    const itens = listarProdutosComPrecos().filter(p => p.categoria === g);
-    return itens.length ? `\n${g}:\n` + itens.map(p => `• ${p.preco} MT — ${p.nome}${p.detalhe && p.categoria !== 'Streaming' ? ` (${p.detalhe})` : ''}`).join('\n') : '';
-  }).join('\n');
 }
 carregarPrecosGuardados();
 reconstruirTabelasPrecos();
@@ -431,35 +442,44 @@ function getUSSDCaminho(valor, numero, megas = null) {
   const vNum = Number(valor);
   const produtoDinamico = PRODUTOS_PRECO.find(p => precoProduto(p) === vNum && p.tipo !== 'streaming');
   if (produtoDinamico && produtoDinamico.ussdTemplate) {
-    return String(produtoDinamico.ussdTemplate).replace(/\{numero\}/gi, num).replace(/\{mb\}/gi, String(Math.round(Number(megas || produtoDinamico.mb || 0))));
+    return String(produtoDinamico.ussdTemplate)
+      .replace(/\{numero\}/gi, num)
+      .replace(/\{mb\}/gi, String(Math.round(Number(megas || produtoDinamico.mb || 0))))
+      .replace(/\{valor\}/gi, String(vNum));
   }
   const pac = obterPacote(vNum);
   const mbNum = Number(megas || (pac && pac.mb) || 0);
+  const precoGB = obterPrecoBase1GB();
 
+  // Diários e Câmbio usam sempre *225*5*7*2*{mb}*{numero}# (ou template diário definido na config)
   if (pac && (pac.categoria === 'Diario' || pac.categoria === 'Cambio')) {
-    const megasFinal = mbNum > 0 ? Math.round(mbNum) : Math.round((vNum / 23) * 1024);
-    const tplDiario = String((painelConfig && painelConfig.caminhoDiarioTemplate) || '*225*5*8*2*{mb}*{numero}#').trim();
+    const megasFinal = mbNum > 0 ? Math.round(mbNum) : Math.round((vNum / precoGB) * 1024);
+    const tplDiario = String((painelConfig && painelConfig.caminhoDiarioTemplate) || '*225*5*7*2*{mb}*{numero}#').trim();
     if (tplDiario && tplDiario.includes('{numero}') && tplDiario.includes('#')) {
-      return tplDiario.replace(/\{numero\}/gi, num).replace(/\{mb\}/gi, String(megasFinal)).replace(/\{valor\}/gi, String(vNum));
+      return tplDiario
+        .replace(/\{numero\}/gi, num)
+        .replace(/\{mb\}/gi, String(megasFinal))
+        .replace(/\{valor\}/gi, String(vNum));
     }
-    return `*225*5*8*2*${megasFinal}*${num}#`;
+    return `*225*5*7*2*${megasFinal}*${num}#`;
   }
 
   if (CAMINHOS_USSD[vNum]) return CAMINHOS_USSD[vNum](num);
 
   if (mbNum > 0) {
     const megasFinal = Math.round(mbNum);
-    return `*225*5*8*2*${megasFinal}*${num}#`;
+    return `*225*5*7*2*${megasFinal}*${num}#`;
   }
 
-  const megasFallback = Math.max(105, Math.round(((vNum || 23) / 23) * 1024));
-  return `*225*5*8*2*${megasFallback}*${num}#`;
+  const megasFallback = Math.max(102, Math.round(((vNum || precoGB) / precoGB) * 1024));
+  return `*225*5*7*2*${megasFallback}*${num}#`;
 }
 function mbParaMT(mb) {
   for (const v of Object.keys(TABELA)) {
     if (TABELA[v].mb === mb) return Number(v);
   }
-  if (mb % 1024 === 0) return (mb / 1024) * 23;
+  const precoGB = obterPrecoBase1GB();
+  if (mb % 1024 === 0) return (mb / 1024) * precoGB;
   return null;
 }
 function formatarMB(mb) {
@@ -477,16 +497,17 @@ function descreverPacote(valor) {
   return `${valor}MT - ${formatarMB(p.mb)}`;
 }
 function pacoteMaisProximoAbaixo(valorCliente) {
-  if (valorCliente >= 3 && valorCliente <= 139) return valorCliente;
+  if (valorCliente >= 3 && valorCliente <= 2000) return valorCliente;
   const valores = Object.keys(TABELA).map(Number).sort((a, b) => a - b);
   let melhor = null;
   for (const v of valores) {
     if (v <= valorCliente) melhor = v;
   }
   if (melhor) return melhor;
-  if (valorCliente >= 23) {
-    const n = Math.floor(valorCliente / 23) * 23;
-    if (n >= 23) return n;
+  const precoGB = obterPrecoBase1GB();
+  if (valorCliente >= precoGB) {
+    const n = Math.floor(valorCliente / precoGB) * precoGB;
+    if (n >= precoGB) return n;
   }
   return null;
 }
@@ -622,7 +643,6 @@ function lucroPorPacote(valorMT, mbTotal = null) {
   const custoDefinido = produto ? custoProduto(produto) : null;
   if (produto && custoDefinido !== null) {
     let lucro = precoProduto(produto) - custoDefinido;
-    // Em ativações parciais, calcula a margem proporcional à quantidade entregue.
     if (produto.mb && mbTotal !== null && Number(mbTotal) >= 0 && Number(mbTotal) < produto.mb) {
       lucro *= Number(mbTotal) / produto.mb;
     }
@@ -668,16 +688,19 @@ if (cartaoData.total === undefined) {
   guardarJSON('transacoes.json', cartaoData);
 }
 
-let PACOTES_MEGAS_VALORES = [23, 46, 69, 92, 115, 138, 161, 184, 207, 230];
-let PACOTES_SALDO_VALORES = [140, 190, 290, 180, 280, 470, 950, 450];
+let PACOTES_MEGAS_VALORES = [28, 56, 84, 112, 140, 168, 196, 224, 252, 280];
+let PACOTES_SALDO_VALORES = [450];
 let SEM_CAMINHO_VALORES = [550, 700, 1200];
-let CUSTO_SALDO = { 140: 150, 190: 200, 290: 300, 180: 200, 280: 300, 470: 500, 950: 1000, 450: 500 };
+let CUSTO_SALDO = { 450: 500 };
 function reconstruirIndicesFinanceiros() {
   PACOTES_MEGAS_VALORES = PRODUTOS_PRECO.filter(p => p.categoria === 'Diário').map(precoProduto);
-  PACOTES_SALDO_VALORES = PRODUTOS_PRECO.filter(p => ['Semanal', 'Mensal'].includes(p.categoria) || (p.categoria === 'Chamadas e SMS' && (p.ussd === 'voice_11' || !!p.ussdTemplate))).map(precoProduto);
+  PACOTES_SALDO_VALORES = PRODUTOS_PRECO.filter(p => ['Semanal', 'Mensal', 'Transferência'].includes(p.categoria) || (p.categoria === 'Chamadas e SMS' && (p.ussd === 'voice_11' || !!p.ussdTemplate))).map(precoProduto);
   SEM_CAMINHO_VALORES = PRODUTOS_PRECO.filter(p => p.categoria === 'Chamadas e SMS' && !p.ussd && !p.ussdTemplate).map(precoProduto);
   CUSTO_SALDO = {};
-  for (const p of PRODUTOS_PRECO) if (p.custo) CUSTO_SALDO[precoProduto(p)] = p.custo;
+  for (const p of PRODUTOS_PRECO) {
+    const c = custoProduto(p);
+    if (c !== null) CUSTO_SALDO[precoProduto(p)] = c;
+  }
 }
 reconstruirIndicesFinanceiros();
 
@@ -705,9 +728,24 @@ async function verificarAlertasCartaoMegas() {
 }
 function tentarDeduzirStock(valorPacote) {
   if (SEM_CAMINHO_VALORES.includes(Number(valorPacote))) return { ok: false, semCaminho: true };
-  if (cartaoData.total >= 10 && !['Mensal', 'Semanal'].includes(obterPacote(valorPacote)?.categoria)) return { ok: false, limiteCartao: true };
   const pac = obterPacote(valorPacote);
   if (!pac) return { ok: false };
+  const usaSaldo = PACOTES_SALDO_VALORES.includes(Number(valorPacote)) || ['Mensal', 'Semanal', 'Transferência'].includes(pac.categoria);
+  if (cartaoData.total >= 10 && !usaSaldo) return { ok: false, limiteCartao: true };
+
+  if (usaSaldo) {
+    let custo = CUSTO_SALDO[valorPacote] || Number(valorPacote);
+    if (stockSaldo.saldoMT >= custo) {
+      stockSaldo.saldoMT = Math.round((stockSaldo.saldoMT - custo) * 100) / 100;
+      guardarJSON('stock_saldo.json', stockSaldo);
+      cartaoData.total += 1;
+      guardarJSON('transacoes.json', cartaoData);
+      return { ok: true, tirou: custo + ' MT saldo' };
+    } else {
+      return { ok: false, falta: `Precisa ${custo} MT, tens ${stockSaldo.saldoMT} MT, falta ${custo - stockSaldo.saldoMT} MT` };
+    }
+  }
+
   if (pac.categoria === 'Diario' || pac.categoria === 'Cambio') {
     let custoMB = pac.mb;
     if (stockMegas.megasMB >= custoMB) {
@@ -722,18 +760,6 @@ function tentarDeduzirStock(valorPacote) {
       return { ok: false, falta: `Precisa ${formatarMegasMB(custoMB)}, tens ${megasAtualGB()}, falta ${formatarMegasMB(custoMB - stockMegas.megasMB)} megas` };
     }
   }
-  if (PACOTES_SALDO_VALORES.includes(Number(valorPacote))) {
-    let custo = CUSTO_SALDO[valorPacote] || valorPacote;
-    if (stockSaldo.saldoMT >= custo) {
-      stockSaldo.saldoMT -= custo;
-      guardarJSON('stock_saldo.json', stockSaldo);
-      cartaoData.total += 1;
-      guardarJSON('transacoes.json', cartaoData);
-      return { ok: true, tirou: custo + ' MT saldo' };
-    } else {
-      return { ok: false, falta: `Precisa ${custo} MT, tens ${stockSaldo.saldoMT} MT, falta ${custo - stockSaldo.saldoMT} MT` };
-    }
-  }
   return { ok: false };
 }
 function obterSaldo(chatId) { return (saldos[chatId] && saldos[chatId].saldoMT) || 0; }
@@ -741,7 +767,7 @@ function adicionarSaldo(chatId, valorMT) {
   if (!saldos[chatId]) saldos[chatId] = { saldoMT: 0, atualizado: new Date().toISOString() };
   let novo = Math.round((saldos[chatId].saldoMT + valorMT) * 100) / 100;
   if (novo > LIMITE_SALDO_MAX) {
-    console.log(`[SALDO BLOQUEADO] ${chatId} tentou ficar com ${novo}MT, cortado para ${LIMITE_SALDO_MAX}MT`);
+    console.log(`[SALDO BLOQUEADO] ${id} tentou ficar com ${novo}MT, cortado para ${LIMITE_SALDO_MAX}MT`);
     novo = LIMITE_SALDO_MAX;
   }
   saldos[chatId].saldoMT = novo;
@@ -1193,10 +1219,11 @@ async function enviarTransferencias(numeros, distribuicaoMB, valores, pedido) {
   let enviados = 0;
   for (let i = 0; i < numeros.length; i++) {
     if (distribuicaoMB[i] <= 0) continue;
+    const catPacote = obterPacote(pedido.valor)?.categoria;
     if (
       pedido &&
-      !['Mensal', 'Semanal'].includes(pedido.categoria) &&
-      !['Mensal', 'Semanal'].includes(obterPacote(pedido.valor)?.categoria) &&
+      !['Mensal', 'Semanal', 'Transferência'].includes(pedido.categoria) &&
+      !['Mensal', 'Semanal', 'Transferência'].includes(catPacote) &&
       atingiuLimiteSIM1()
     ) {
       console.log(`[SIM1] ⛔ LIMITE 10 ATINGIDO! Não enviou para ${numeros[i]}`);
@@ -1447,7 +1474,7 @@ async function finalizarPedido(chatId, numeros) {
 async function enviarForcadoDono(message, textoOriginal) {
   const numeros = extrairNumeros(textoOriginal);
   if (numeros.length === 0) {
-    await message.reply(`❌ Falta o número!\n\nUsa assim:\n!enviar para 841234567 23\n!enviar para 841234567 46MT\n!enviar para 841234567 7GB\n!enviar para 841234567 161`);
+    await message.reply(`❌ Falta o número!\n\nUsa assim:\n!enviar para 841234567 28\n!enviar para 841234567 56MT\n!enviar para 841234567 7GB\n!enviar para 841234567 196`);
     return;
   }
   const numero = numeros[0];
@@ -1455,24 +1482,26 @@ async function enviarForcadoDono(message, textoOriginal) {
   const mGB = textoOriginal.match(/(\d+(?:[.,]\d+)?)\s*GB/i);
   if (mGB) gbPedido = parseFloat(mGB[1].replace(',', '.'));
   let valor, mbPedido;
+  const precoGB = obterPrecoBase1GB();
   if (gbPedido) {
     mbPedido = Math.round(gbPedido * 1024);
-    valor = Math.round(gbPedido * 23);
+    valor = Math.round(gbPedido * precoGB);
   } else {
     valor = extrairValor(textoOriginal);
     if (valor === null) valor = extrairQualquerValorMT(textoOriginal);
     if (valor === null) {
-      await message.reply('Falta o VALOR! Usa: !enviar para ' + numero + ' 23');
+      await message.reply('Falta o VALOR! Usa: !enviar para ' + numero + ' ' + precoGB);
       return;
     }
     if (!valor || !obterPacote(valor)) {
-      await message.reply(`❌ Falta o valor ou valor não está na tabela!\n\nUsa assim:\n!enviar para ${numero} 23\n!enviar para ${numero} 161 (7GB)\nValores: 23, 46, 69, 92, 115, 138, 161, 184, 207, 230, 140, 190, 290, 180, 280, 470, 950, 450, 550, 700, 1200`);
+      await message.reply(`❌ Valor inválido!\n\nUsa assim:\n!enviar para ${numero} ${precoGB}\n!enviar para ${numero} 40\n!enviar para ${numero} 196 (7GB)`);
       return;
     }
     mbPedido = obterPacote(valor).mb;
   }
   const refManual = `MAN${Date.now()}`;
-  if (PACOTES_SALDO_VALORES.includes(Number(valor))) {
+  const catManual = obterPacote(valor)?.categoria;
+  if (PACOTES_SALDO_VALORES.includes(Number(valor)) || ['Mensal', 'Semanal', 'Transferência'].includes(catManual)) {
     const custoSaldo = CUSTO_SALDO[valor] || Number(valor);
     if (stockSaldo.saldoMT < custoSaldo) {
       await message.reply(`❌ *SEM SALDO!*\n\n📲 Para: ${numero}\n📦 Pedido: ${descreverPacote(valor)}\n💰 Precisa: ${custoSaldo}MT saldo\n💰 Tens: ${stockSaldo.saldoMT}MT saldo\n\nMete saldo: !mete saldo ${custoSaldo - stockSaldo.saldoMT}`);
@@ -1509,7 +1538,7 @@ async function enviarForcadoDono(message, textoOriginal) {
       registarTransferenciaSIM1(numero, mbPedido, valor);
       registarVendaDia(valor, mbPedido);
       let lucroVenda = somarLucro(valor, mbPedido);
-      await message.reply(`✅ *CAMINHO E REF ENVIADOS!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT (5,4 x ${(mbPedido / 1024)}GB)\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📱 SIM1 agora: ${contarSIM1()}/${LIMITE_SIM1} - Falta ${faltaSIM1()}${ussdManual ? `\n📞 Caminho: ${ussdManual}\n🔐 Ref: ${refManual}` : ''}`);
+      await message.reply(`✅ *CAMINHO E REF ENVIADOS!*\n\n📲 Para: ${numero}\n📦 ${descreverPacote(valor)}\n💸 Lucro desta venda: ${lucroVenda}MT\n💸 Lucro total: ${lucroData.lucroTotal.toFixed(2)}MT\n📱 SIM1 agora: ${contarSIM1()}/${LIMITE_SIM1} - Falta ${faltaSIM1()}${ussdManual ? `\n📞 Caminho: ${ussdManual}\n🔐 Ref: ${refManual}` : ''}`);
     } catch (e) {
       await message.reply(`❌ Falhou ao enviar caminho e ref para ${numero}: ${e.message}${ussdManual ? `\n\n📞 Caminho:\n${ussdManual}` : ''}`);
     }
@@ -1578,17 +1607,17 @@ async function verificarPendentesConfirmacao() {
         if (saldoAntes + p.valor > LIMITE_SALDO_MAX) {
           const pode = Math.max(0, LIMITE_SALDO_MAX - saldoAntes);
           try {
-            await client.sendMessage(chatId, `⛔ *DEPÓSITO NÃO CONFIRMADO - PASSA DO LIMITE!*\n\n💳 Teu saldo: ${saldoAntes}MT\n📛 Limite: 230MT\n✅ Só podes depositar: ${pode}MT\n\nNão pagues esse valor de novo. Se já pagaste, fala com o Admin.`);
+            await client.sendMessage(chatId, `⛔ *DEPÓSITO NÃO CONFIRMADO - PASSA DO LIMITE!*\n\n💳 Teu saldo: ${saldoAntes}MT\n📛 Limite: ${LIMITE_SALDO_MAX}MT\n✅ Só podes depositar: ${pode}MT\n\nNão pagues esse valor de novo. Se já pagaste, fala com o Admin.`);
           } catch (e) {}
           try {
-            await client.sendMessage(DONO_CHATID, `🚨 DEPÓSITO BLOQUEADO LIMITE 230MT - Cliente: cliente Saldo: ${saldoAntes}MT Tentou: ${p.valor}MT Ref: ${p.referencia}`);
+            await client.sendMessage(DONO_CHATID, `🚨 DEPÓSITO BLOQUEADO LIMITE ${LIMITE_SALDO_MAX}MT - Cliente: cliente Saldo: ${saldoAntes}MT Tentou: ${p.valor}MT Ref: ${p.referencia}`);
           } catch (e) {}
           continue;
         }
         limparTentativasFalsas(chatId);
         const novoSaldo = adicionarSaldo(chatId, p.valor);
         try {
-          await client.sendMessage(chatId, `✅ *DEPÓSITO CONFIRMADO!*\n\n💰 Depositaste: ${p.valor}MT\n💳 Teu saldo agora: ${novoSaldo}MT / 230MT\n\nPodes usar quando quiseres. Escreve: *usar saldo 23*\nOu consulta: *consultar saldo*`);
+          await client.sendMessage(chatId, `✅ *DEPÓSITO CONFIRMADO!*\n\n💰 Depositaste: ${p.valor}MT\n💳 Teu saldo agora: ${novoSaldo}MT / ${LIMITE_SALDO_MAX}MT\n\nPodes usar quando quiseres. Escreve: *usar saldo ${obterPrecoBase1GB()}*\nOu consulta: *consultar saldo*`);
         } catch (e) {}
         continue;
       }
@@ -1780,23 +1809,72 @@ async function registarPedido(message, valor, referencia = null) {
 
 function textoCategoriaPacotes(categoria) {
   const lista = listarProdutosComPrecos().filter(p => p.categoria === categoria);
-  return lista.map(p => `📶 ${p.preco}MT - ${p.detalhe || p.nome}`).join('\n');
-}
-function menuPacotes() {
-  return `---\n*📱 PlayNet MZ*\n📞 874423005 / 850264962\n\n⬇️ *PACOTES DIÁRIOS* ⬇️\n${textoCategoriaPacotes('Diário')}\n\n📞 *CHAMADAS + SMS ILIMITADAS (30 dias)* 📞\n${textoCategoriaPacotes('Chamadas e SMS')}\n\n📺 *STREAMING*\n${listarProdutosComPrecos().filter(p => p.categoria === 'Streaming').map(p => `• ${p.preco}MT - ${p.nome} (${p.dias} dias)`).join('\n')}\n\n⏸️ _Pacotes semanais e mensais temporariamente suspensos._\n💡 Os preços apresentados são os preços atuais da PlayNet MZ.\n---`;
-}
-function recomendarPorValor(valorCliente) {
-  const valores = Object.keys(TABELA).map(Number).sort((a, b) => a - b);
-  let melhor = null;
-  for (const v of valores) {
-    if (v <= valorCliente) melhor = v;
+  if (categoria === 'Diário') {
+    return lista.map(p => `${p.mb % 1024 === 0 ? (p.mb / 1024) + 'GB' : p.mb + 'MB'} = ${p.preco} MT`).join('\n');
   }
-  if (!melhor && valorCliente >= 23) melhor = Math.floor(valorCliente / 23) * 23;
-  if (!melhor) { const menor = listarProdutosComPrecos().find(p => p.categoria === 'Diário'); return `Com ${valorCliente}MT ainda não dá para nenhum pacote. O mais barato é ${menor.preco}MT - ${menor.detalhe}. Queres esse?`; }
-  const troco = valorCliente - melhor;
-  return `Com ${valorCliente}MT, o melhor para ti é:\n\n📦 ${descreverPacote(melhor)} - ${obterPacote(melhor).categoria}${
-    troco > 0 ? `\n💳 Ficas com saldo de ${troco}MT guardado para próxima compra (não se perde).` : ''
-  }\n\nQueres esse? Faz pagamento para:\nM-Pesa: 850264962 / e-Mola: 874423005\nNome: Marques Sergio Cumaio`;
+  return lista.map(p => `📶 ${p.preco} MT - ${p.detalhe || p.nome}`).join('\n');
+}
+
+function menuPacotes() {
+  const todos = listarProdutosComPrecos();
+  const diarios = textoCategoriaPacotes('Diário');
+  const semanais = textoCategoriaPacotes('Semanal');
+  const mensais = textoCategoriaPacotes('Mensal');
+  const transferencias = textoCategoriaPacotes('Transferência');
+  const chamadas = textoCategoriaPacotes('Chamadas e SMS');
+  const streaming = todos.filter(p => p.categoria === 'Streaming').map(p => `• ${p.preco} MT - ${p.nome} (${p.dias} dias)`).join('\n');
+  const preco1GB = obterPrecoBase1GB();
+
+  let txt = `---\n*📱 PlayNet MZ*\n📞 874423005 / 850264962\n\n📦 *PACOTES DIÁRIOS - SÓ GB* 📦\n${diarios}`;
+  txt += `\n\nNOTA: Aceitamos todo preço!\nOutros valores:\n- De 3 MT a 10 MT = 34 MB por 1 MT\n- De 10 MT a 20 MT = 35 MB por 1 MT\n- De 20 MT a ${preco1GB} MT = 36 MB por 1 MT\nDepois de ${preco1GB} MT começa o câmbio!\n\nEXEMPLO: 40 MT = 1024 + 35 x 12 = 1444 MB`;
+
+  if (semanais) txt += `\n\n📅 *PACOTES SEMANAIS*\n${semanais}`;
+  if (mensais) txt += `\n\n📆 *PACOTES MENSAIS*\n${mensais}`;
+  if (transferencias) txt += `\n\n🔄 *TRANSFERÊNCIAS*\n${transferencias}`;
+  if (chamadas) txt += `\n\n📞 *CHAMADAS + SMS ILIMITADAS (30 dias)* 📞\n${chamadas}`;
+  if (streaming) txt += `\n\n📺 *STREAMING*\n${streaming}`;
+
+  txt += `\n\n💡 Os preços apresentados são atualizados automaticamente pelo nosso painel.\n---`;
+  return txt;
+}
+
+function recomendarPorValor(valorCliente) {
+  const pac = obterPacote(valorCliente);
+  if (!pac) {
+    return `O valor mínimo é 3 MT (102 MB). Queres ver a tabela completa? Digita MEGAS`;
+  }
+  return `Com ${valorCliente} MT recebes:\n\n📦 *${descreverPacote(valorCliente)}* (${pac.categoria})\n\nPara comprar, paga para:\nM-Pesa: 850264962 / e-Mola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envia o comprovativo + número de destino.`;
+}
+
+function responderPerguntaCambio(texto) {
+  const msg = String(texto || '').toLowerCase();
+  const ehPergunta = /(quantos|quanto|posso ter|d[áa]\s+quantos|recebo|megas\s+com|\bmb\b.*com|\d+\s*mt\s*(?:d[áa]|vale|equivale|s[ãa]o|tem))/i.test(msg);
+  if (!ehPergunta) return null;
+  const mVal = msg.match(/(\d+(?:[.,]\d+)?)\s*(?:mt|m\b|meticais)?/i);
+  if (!mVal) return null;
+  const valor = Math.round(Number(mVal[1].replace(',', '.')));
+  if (!Number.isFinite(valor) || valor <= 0) return null;
+  if (valor < 3) return 'Mínimo é 3 MT = 102 MB.';
+  const pac = obterPacote(valor);
+  if (!pac || !pac.mb) return null;
+
+  const precoGB = obterPrecoBase1GB();
+  let formula = '';
+  if (valor >= 3 && valor <= 10) {
+    formula = `${valor} × 34 MB = ${pac.mb} MB`;
+  } else if (valor > 10 && valor <= 20) {
+    formula = `${valor} × 35 MB = ${pac.mb} MB`;
+  } else if (valor > 20 && valor < precoGB) {
+    formula = `${valor} × 36 MB = ${pac.mb} MB`;
+  } else if (valor % precoGB === 0) {
+    formula = `${valor / precoGB} GB (${pac.mb} MB)`;
+  } else {
+    const blocos = Math.floor(valor / precoGB);
+    const resto = valor - blocos * precoGB;
+    formula = `${blocos * 1024} + 35 × ${resto} = ${pac.mb} MB`;
+  }
+
+  return `Com ${valor} MT tens *${formatarMB(pac.mb)}* ✅\n🧮 Cálculo: ${formula}\nQueres comprar? Envia comprovativo + número.`;
 }
 
 function respostaConversa(texto) {
@@ -1820,18 +1898,27 @@ function respostaConversa(texto) {
   if ((msg.includes('como fa') && msg.includes('ativar')) || msg.includes('como ativar') || msg.includes('como comprar') || msg.includes('como funciona')) {
     return 'É fácil! 😊 Segue os passos:\n\n1️⃣ Escolhe o pacote - Digita MEGAS\n2️⃣ Faz pagamento M-Pesa: 850264962 / e-Mola: 874423005\n3️⃣ Envia o comprovativo aqui\n4️⃣ Envia os números de destino\n\nPronto, nós ativamos para ti!';
   }
+  const respCalc = responderPerguntaCambio(texto);
+  if (respCalc) return respCalc;
+
   if (msg.includes('tenho') && msg.match(/\d+/)) {
     const v = Number(msg.match(/(\d+)/)[1]);
-    if (v >= 23 && v <= 2000) return recomendarPorValor(v);
+    if (v >= 3 && v <= 2000) return recomendarPorValor(v);
   }
   if (msg.includes('quero semanal') || msg === 'semanal' || msg.includes('semana')) {
-    return '⏸️ Os pacotes semanais estão temporariamente suspensos. Digita MEGAS para ver os pacotes disponíveis.';
+    const sem = textoCategoriaPacotes('Semanal');
+    return sem ? `📅 *Pacotes Semanais*\n\n${sem}\n\nQual queres?` : 'De momento os pacotes semanais estão a ser atualizados no painel. Digita MEGAS para ver todos os pacotes disponíveis.';
   }
   if (msg.includes('quero mensal') || msg === 'mensal' || msg.includes('mes') || msg.includes('mês')) {
-    return '⏸️ Os pacotes mensais estão temporariamente suspensos. Digita MEGAS para ver os pacotes disponíveis.';
+    const men = textoCategoriaPacotes('Mensal');
+    return men ? `📆 *Pacotes Mensais*\n\n${men}\n\nQual queres?` : 'De momento os pacotes mensais estão a ser atualizados no painel. Digita MEGAS para ver todos os pacotes disponíveis.';
   }
-  if (msg.includes('quero diario') || msg === 'diario' || msg.includes('diário') || msg.includes('dia')) {
-    return `⬇️ *Diários*\n\n${textoCategoriaPacotes('Diário')}\n\nQual queres?`;
+  if (msg.includes('transferencia') || msg.includes('transferência')) {
+    const trf = textoCategoriaPacotes('Transferência');
+    return trf ? `🔄 *Transferências*\n\n${trf}\n\nQual queres?` : menuPacotes();
+  }
+  if (msg.includes('quero diario') || msg === 'diario' || msg === 'diário' || msg.includes('dia')) {
+    return `📦 *PACOTES DIÁRIOS - SÓ GB*\n\n${textoCategoriaPacotes('Diário')}\n\nAceitamos todo preço a partir de 3 MT! Qual queres?`;
   }
   if (msg.includes('chamada') || msg.includes('ligar') || msg.includes('ligacao') || msg.includes('ligação')) {
     return `📞 *CHAMADAS + SMS ILIMITADAS (30 dias)*\n\n${textoCategoriaPacotes('Chamadas e SMS')}\n\nQual queres?`;
@@ -1839,7 +1926,7 @@ function respostaConversa(texto) {
   if (msg.includes('movitel')) {
     return 'Desculpa, Movitel não temos no momento. Só Vodacom. Queres ver os pacotes Vodacom? Digita MEGAS';
   }
-  if (msg === 'megas' || msg === 'menu' || msg === 'preços' || msg === 'precos' || msg === 'pacotes') {
+  if (msg === 'megas' || msg === 'menu' || msg === 'preços' || msg === 'precos' || msg === 'pacotes' || msg === 'tabela') {
     return menuPacotes();
   }
   if (msg.includes('pagamento') || msg.includes('mpesa') || msg.includes('m-pesa') || msg.includes('e-mola')) {
@@ -1871,7 +1958,7 @@ client.on('ready', async () => {
   console.log('SCANNER / DESTINO CAMINHO+REF =', destinoScanner || 'não detetado');
   console.log('DONO = 874423005');
   console.log('CONFIRMAÇÃO = serviço Termux autenticado (SMS permitido + referência e valor)');
-  console.log('Pacotes: ' + Object.keys(TABELA).length + ' + múltiplos de 23 diários');
+  console.log('Pacotes: ' + Object.keys(TABELA).length + ' + câmbio automático');
   console.log('===================================');
   await garantirConexaoADB();
   agendarRelatorio23h();
@@ -2217,13 +2304,13 @@ async function processarMensagem(message) {
         }
         const partes = texto.split(/\s+/);
         if (partes.length < 4) {
-          await message.reply('Mete assim: !dar saldo 2780053813333117 23\nOu: !dar saldo 841581041 23');
+          await message.reply(`Mete assim: !dar saldo 2780053813333117 ${obterPrecoBase1GB()}\nOu: !dar saldo 841581041 ${obterPrecoBase1GB()}`);
           return;
         }
         let alvo = partes[2].replace(/\D/g, '');
         let valor = parseInt(partes[3], 10);
-        if (isNaN(valor) || valor < 1 || valor > 230) {
-          await message.reply('Valor tem de ser de 1 a 230. Ex: !dar saldo 2780053813333117 23');
+        if (isNaN(valor) || valor < 1 || valor > LIMITE_SALDO_MAX) {
+          await message.reply(`Valor tem de ser de 1 a ${LIMITE_SALDO_MAX}. Ex: !dar saldo 2780053813333117 ${obterPrecoBase1GB()}`);
           return;
         }
         let chatAlvo = '';
@@ -2232,21 +2319,21 @@ async function processarMensagem(message) {
         } else {
           if (/^(82|83|84|85|86|87)\d{7}$/.test(alvo)) alvo = '258' + alvo;
           if (!/^258\d{9}$/.test(alvo)) {
-            await message.reply('Alvo invalido. Mete LID ou numero: !dar saldo 841581041 23');
+            await message.reply(`Alvo invalido. Mete LID ou numero: !dar saldo 841581041 ${obterPrecoBase1GB()}`);
             return;
           }
           chatAlvo = alvo + '@c.us';
         }
         try {
           const antes = typeof obterSaldo === 'function' ? obterSaldo(chatAlvo) : 0;
-          if (antes + valor > 230) {
-            await message.reply(`⛔ Nao da!\nSaldo dele: ${antes}MT\nTentaste dar: ${valor}MT\nLimite: 230MT\nSo podes dar: ${230 - antes}MT`);
+          if (antes + valor > LIMITE_SALDO_MAX) {
+            await message.reply(`⛔ Nao da!\nSaldo dele: ${antes}MT\nTentaste dar: ${valor}MT\nLimite: ${LIMITE_SALDO_MAX}MT\nSo podes dar: ${LIMITE_SALDO_MAX - antes}MT`);
             return;
           }
           const novo = typeof adicionarSaldo === 'function' ? adicionarSaldo(chatAlvo, valor) : antes + valor;
-          await message.reply(`✅ *SALDO DADO!*\n\n👤 Para: ${alvo}\n💰 Deste: ${valor}MT\n💳 Saldo agora: ${novo}MT / 230MT`);
+          await message.reply(`✅ *SALDO DADO!*\n\n👤 Para: ${alvo}\n💰 Deste: ${valor}MT\n💳 Saldo agora: ${novo}MT / ${LIMITE_SALDO_MAX}MT`);
           try {
-            await client.sendMessage(chatAlvo, `✅ *RECEBESTE SALDO!*\n\n💰 Recebeste: ${valor}MT\n💳 Teu saldo agora: ${novo}MT / 230MT\n\nEscreve: *usar saldo 23* para usar.`);
+            await client.sendMessage(chatAlvo, `✅ *RECEBESTE SALDO!*\n\n💰 Recebeste: ${valor}MT\n💳 Teu saldo agora: ${novo}MT / ${LIMITE_SALDO_MAX}MT\n\nEscreve: *usar saldo ${obterPrecoBase1GB()}* para usar.`);
           } catch (e) {
             await message.reply('Saldo dado, mas nao consegui avisar o cliente (ele nunca falou com o bot).');
           }
@@ -2286,7 +2373,7 @@ async function processarMensagem(message) {
         return;
       }
       if (cmd === '!stock' || cmd === '!stock saldo' || cmd === '!saldo stock') {
-        await message.reply(`📦 *STOCK PLAYNET*\n\n💰 Saldo Stock: *${stockSaldo.saldoMT} MT*\n📶 Megas Stock: *${megasAtualGB()}* (${stockMegas.megasMB} MB)\n📱 Transações Cartão: *${cartaoData.total}/10*\n💸 Lucro total: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nTabela lucro:\nDiário: 5,4MT por cada 1GB | 140 = 10 MT | 180 = 10 MT | 280 = 25 MT | 290 = 20 MT | 450 = 35 MT | 470 = 55 MT | 950 = 120 MT\n\nComandos:\n!mete saldo 1000 - Somar saldo\n!mete megas 10 - Somar megas\n!gastei saldo 500 - Tirar saldo\n!lucro - Ver lucro\n!zerar lucro - Zerar lucro`);
+        await message.reply(`📦 *STOCK PLAYNET*\n\n💰 Saldo Stock: *${stockSaldo.saldoMT} MT*\n📶 Megas Stock: *${megasAtualGB()}* (${stockMegas.megasMB} MB)\n📱 Transações Cartão: *${cartaoData.total}/10*\n💸 Lucro total: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nComandos:\n!mete saldo 1000 - Somar saldo\n!mete megas 10 - Somar megas\n!gastei saldo 500 - Tirar saldo\n!lucro - Ver lucro\n!zerar lucro - Zerar lucro`);
         return;
       }
 
@@ -2321,7 +2408,7 @@ async function processarMensagem(message) {
       }
 
       if (cmd === '!lucro') {
-        await message.reply(`💸 *LUCRO PLAYNET*\n\nAté agora já lucraste: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nTabela:\nDiário: 5,4MT por cada 1GB (23MT=5,4 / 161MT=37,8)\n140 = 5 MT | 180 = 10 MT | 280 = 25 MT | 450 = 35 MT\n\nPara zerar: !zerar lucro`);
+        await message.reply(`💸 *LUCRO PLAYNET*\n\nAté agora já lucraste: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nPara zerar: !zerar lucro`);
         return;
       }
 
@@ -2615,7 +2702,7 @@ async function processarMensagem(message) {
 
       if (cmd === '!ajuda' || cmd === '!comandos' || cmd === '!menu') {
         menuAtivo[chatId] = true;
-        await message.reply(`📋 *MENU - DIGITA SÓ O NÚMERO*\n\n1 - Pendências\n2 - Dívidas\n3 - Top1\n4 - SIM1\n5 - Stock\n6 - Lucro\n7 - Ativos Netflix/Prime\n8 - Contagem regressiva (lista)\n9 - Zerar pendências\n10 - Zerar SIM1\n11 - Zerar lucro\n12 - Zerar stock\n13 - Zerar saldo\n14 - Zerar dívidas\n15 - Zerar transações\n16 - Preços Netflix\n\nEx: digita *13* para zerar saldo\n\nOutros comandos com texto:\n!CNTGR 18 dias N 25884...\n!pagou 150 25884...\n!enviar para 841234567 23\n!mete saldo 1000`);
+        await message.reply(`📋 *MENU - DIGITA SÓ O NÚMERO*\n\n1 - Pendências\n2 - Dívidas\n3 - Top1\n4 - SIM1\n5 - Stock\n6 - Lucro\n7 - Ativos Netflix/Prime\n8 - Contagem regressiva (lista)\n9 - Zerar pendências\n10 - Zerar SIM1\n11 - Zerar lucro\n12 - Zerar stock\n13 - Zerar saldo\n14 - Zerar dívidas\n15 - Zerar transações\n16 - Preços Netflix\n\nEx: digita *13* para zerar saldo\n\nOutros comandos com texto:\n!CNTGR 18 dias N 25884...\n!pagou 150 25884...\n!enviar para 841234567 ${obterPrecoBase1GB()}\n!mete saldo 1000`);
         return;
       }
 
@@ -2660,7 +2747,7 @@ async function processarMensagem(message) {
           return;
         }
         const novoSaldo = adicionarSaldo(chatId, totalNao);
-        await message.reply(`Ok! Guardei ${totalNao}MT no teu saldo.\n\n💳 Teu saldo agora: ${novoSaldo}MT\n\nQuando quiseres usa: *usar saldo 23*`);
+        await message.reply(`Ok! Guardei ${totalNao}MT no teu saldo.\n\n💳 Teu saldo agora: ${novoSaldo}MT\n\nQuando quiseres usa: *usar saldo ${obterPrecoBase1GB()}*`);
         return;
       }
       const refNova = encontrarReferencia(texto);
@@ -2712,12 +2799,12 @@ async function processarMensagem(message) {
       const saldoAtualDep = obterSaldo(chatId);
       const pode = podeDepositarQuanto(chatId);
       if (pode <= 0) {
-        await message.reply(`⛔ *JÁ ATINGISTE O LIMITE!*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n📛 Limite máximo: 230MT\n\nNão podes depositar mais.\nGasta primeiro: escreve *usar saldo 23*`);
+        await message.reply(`⛔ *JÁ ATINGISTE O LIMITE!*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n📛 Limite máximo: ${LIMITE_SALDO_MAX}MT\n\nNão podes depositar mais.\nGasta primeiro: escreve *usar saldo ${obterPrecoBase1GB()}*`);
         return;
       }
       const valorDep = extrairQualquerValorMT(texto) || Number(texto.match(/\d+/)?.[0] || 0);
       if (!valorDep) {
-        await message.reply(`💰 *DEPOSITAR DINHEIRO*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n📛 Limite máximo: 230MT\n✅ Ainda podes depositar: *${pode}MT*\nMínimo por depósito: *69MT*\n\nEscreve assim:\n*depositar ${pode}*\n*depositar 100*`);
+        await message.reply(`💰 *DEPOSITAR DINHEIRO*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n📛 Limite máximo: ${LIMITE_SALDO_MAX}MT\n✅ Ainda podes depositar: *${pode}MT*\nMínimo por depósito: *69MT*\n\nEscreve assim:\n*depositar ${pode}*\n*depositar 100*`);
         return;
       }
       if (valorDep < 69) {
@@ -2725,11 +2812,11 @@ async function processarMensagem(message) {
         return;
       }
       if (saldoAtualDep + valorDep > LIMITE_SALDO_MAX) {
-        await message.reply(`⛔ *ATINGISTE O LIMITE DE 230MT!*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n💰 Queres depositar: ${valorDep}MT\n📛 Total ficaria: ${saldoAtualDep + valorDep}MT - PASSA DO LIMITE!\n\n✅ Só podes depositar: *${pode}MT*\n\nEscreve: *depositar ${pode}*`);
+        await message.reply(`⛔ *ATINGISTE O LIMITE DE ${LIMITE_SALDO_MAX}MT!*\n\n💳 Teu saldo: ${saldoAtualDep}MT\n💰 Queres depositar: ${valorDep}MT\n📛 Total ficaria: ${saldoAtualDep + valorDep}MT - PASSA DO LIMITE!\n\n✅ Só podes depositar: *${pode}MT*\n\nEscreve: *depositar ${pode}*`);
         return;
       }
       depositosPendentes[chatId] = { valor: valorDep, data: new Date().toISOString() };
-      await message.reply(`💰 *DEPOSITAR ${valorDep}MT*\n\n💳 Tens: ${saldoAtualDep}MT\n💳 Depois fica: ${saldoAtualDep + valorDep}MT / 230MT\n\nFaz depósito para:\nM-Pesa: 850264962\ne-Mola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envia o comprovativo aqui.\nQuando confirmar, guardo ${valorDep}MT no teu saldo.`);
+      await message.reply(`💰 *DEPOSITAR ${valorDep}MT*\n\n💳 Tens: ${saldoAtualDep}MT\n💳 Depois fica: ${saldoAtualDep + valorDep}MT / ${LIMITE_SALDO_MAX}MT\n\nFaz depósito para:\nM-Pesa: 850264962\ne-Mola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envia o comprovativo aqui.\nQuando confirmar, guardo ${valorDep}MT no teu saldo.`);
       return;
     }
 
@@ -2773,7 +2860,8 @@ async function processarMensagem(message) {
       for (const v of Object.keys(TABELA).map(Number).sort((a, b) => a - b)) {
         if (v <= s) lista += `📶 ${descreverPacote(v)}\n`;
       }
-      lista += `\nEscreve assim para comprar direto, sem pagar de novo:\n*usar saldo 23*\n*usar saldo 69*\n\nOu deposita mais: *depositar 100*`;
+      if (s >= 3) lista += `📶 Qualquer valor de 3 MT até ${s} MT (câmbio automático)\n`;
+      lista += `\nEscreve assim para comprar direto, sem pagar de novo:\n*usar saldo ${obterPrecoBase1GB()}*\n\nOu deposita mais: *depositar 100*`;
       await message.reply(lista);
       return;
     }
@@ -2794,7 +2882,7 @@ async function processarMensagem(message) {
     ) {
       const s = obterSaldo(chatId);
       if (s > 0) {
-        await message.reply(`💳 *TEU SALDO*\n\n💰 Tens guardado: *${s}MT* ✅ / 230MT\n\nQueres usar agora?\nEscreve: *usar saldo 23*\n\nQueres depositar mais?\nEscreve: *depositar 100*`);
+        await message.reply(`💳 *TEU SALDO*\n\n💰 Tens guardado: *${s}MT* ✅ / ${LIMITE_SALDO_MAX}MT\n\nQueres usar agora?\nEscreve: *usar saldo ${obterPrecoBase1GB()}*\n\nQueres depositar mais?\nEscreve: *depositar 100*`);
       } else {
         await message.reply(`💳 *TEU SALDO*\n\nNão tens saldo guardado. 0MT\n\nQueres depositar?\nEscreve: *depositar 100*`);
       }
@@ -2872,9 +2960,9 @@ async function processarMensagem(message) {
         if (saldoAntes + dep.valor > LIMITE_SALDO_MAX) {
           const pode2 = Math.max(0, LIMITE_SALDO_MAX - saldoAntes);
           delete depositosPendentes[chatId];
-          await message.reply(`⛔ *DEPÓSITO NÃO CONFIRMADO - PASSA DO LIMITE!*\n\n💳 Teu saldo: ${saldoAntes}MT\n💰 Tentaste depositar: ${dep.valor}MT\n📛 Limite máximo: 230MT\n\n✅ Só podes depositar: *${pode2}MT*\n\nNão pagues de novo esse valor. Deposita só ${pode2}MT.\nSe já pagaste, fala com o Admin, ele resolve.`);
+          await message.reply(`⛔ *DEPÓSITO NÃO CONFIRMADO - PASSA DO LIMITE!*\n\n💳 Teu saldo: ${saldoAntes}MT\n💰 Tentaste depositar: ${dep.valor}MT\n📛 Limite máximo: ${LIMITE_SALDO_MAX}MT\n\n✅ Só podes depositar: *${pode2}MT*\n\nNão pagues de novo esse valor. Deposita só ${pode2}MT.\nSe já pagaste, fala com o Admin, ele resolve.`);
           try {
-            await client.sendMessage(DONO_CHATID, `🚨 *DEPÓSITO BLOQUEADO POR LIMITE 230MT*\n\n👤 Cliente: ${chatId.replace('@c.us', '').replace('@lid', '')}\n💳 Saldo: ${saldoAntes}MT\n💰 Tentou: ${dep.valor}MT\n🔐 Ref: ${referencia}\n\nNão somei ao saldo.`);
+            await client.sendMessage(DONO_CHATID, `🚨 *DEPÓSITO BLOQUEADO POR LIMITE ${LIMITE_SALDO_MAX}MT*\n\n👤 Cliente: ${chatId.replace('@c.us', '').replace('@lid', '')}\n💳 Saldo: ${saldoAntes}MT\n💰 Tentou: ${dep.valor}MT\n🔐 Ref: ${referencia}\n\nNão somei ao saldo.`);
           } catch (e) {}
           return;
         }
@@ -2883,7 +2971,7 @@ async function processarMensagem(message) {
           delete depositosPendentes[chatId];
           limparTentativasFalsas(chatId);
           const novoSaldo = adicionarSaldo(chatId, dep.valor);
-          await message.reply(`✅ *DEPÓSITO CONFIRMADO!*\n\n💰 Depositaste: ${dep.valor}MT\n💳 Teu saldo agora: ${novoSaldo}MT / 230MT\n\nPodes usar quando quiseres. Escreve: *usar saldo 23*\nOu consulta: *consultar saldo*`);
+          await message.reply(`✅ *DEPÓSITO CONFIRMADO!*\n\n💰 Depositaste: ${dep.valor}MT\n💳 Teu saldo agora: ${novoSaldo}MT / ${LIMITE_SALDO_MAX}MT\n\nPodes usar quando quiseres. Escreve: *usar saldo ${obterPrecoBase1GB()}*\nOu consulta: *consultar saldo*`);
           return;
         }
         if (pendentesConfirmacao[chatId]) {
@@ -3054,7 +3142,7 @@ async function enviarViaADB(numero, megas, valorPacote, chatId, refOrdem) {
 // ===== SERVIÇO AUXILIAR TERMUX + DIAGNÓSTICO DO PROPRIETÁRIO =====
 const CONFIG_FILE = path.join(process.env.DATA_DIR || __dirname, 'painel_config.json');
 const AUX_HISTORY_FILE = path.join(process.env.DATA_DIR || __dirname, 'operacoes_aux.json');
-let painelConfig = { numeroDono: '258874423005', notificarCaminho: true, notificarDestino: true, notificarReferencia: true, notificarResultado: true, modoEnvioDiario: 'ussd_megas', caminhoDiarioTemplate: '*225*5*8*2*{mb}*{numero}#' };
+let painelConfig = { numeroDono: '258874423005', notificarCaminho: true, notificarDestino: true, notificarReferencia: true, notificarResultado: true, modoEnvioDiario: 'ussd_megas', caminhoDiarioTemplate: '*225*5*7*2*{mb}*{numero}#' };
 let historicoAux = [];
 let lastAuxSeen = null;
 try { painelConfig = { ...painelConfig, ...JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) }; } catch (_) {}
@@ -3145,7 +3233,6 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '1mb' }));
 
-// Painel administrativo fechado por defeito: definir PANEL_ADMIN_TOKEN na nuvem.
 function validarAcessoPainel(req, res, next) {
   const esperado = String(process.env.PANEL_ADMIN_TOKEN || '');
   const recebido = String(req.headers['x-admin-key'] || '');
@@ -3179,254 +3266,254 @@ app.get('/status', validarAcessoPainel, (req, res) => {
     transacoesCartao: cartaoData.total || 0,
     sim1Usadas: contarSIM1(),
     sim1Limite: LIMITE_SIM1,
-    termuxFila: auxQueue.length,
+    filaUSSD: filaUSSD.length,
     termuxAtivos: auxJobs.size,
+    termuxFila: auxQueue.length,
     termuxUltimoContacto: lastAuxSeen,
-    numeroDono: painelConfig.numeroDono
+    numeroDono: painelConfig.numeroDono || ''
   });
-});
-
-app.get('/qr', validarAcessoPainel, async (req, res) => {
-  if (!ultimoQR) {
-    return res.json({
-      qr: null,
-      mensagem: estadoBot === 'Online'
-        ? 'WhatsApp já está ligado e autenticado.'
-        : 'Ainda sem QR Code gerado.'
-    });
-  }
-  try {
-    const qrDataUrl = await qrcode.toDataURL(ultimoQR);
-    return res.json({ qrDataUrl, qr: ultimoQR });
-  } catch (e) {
-    return res.json({ qr: ultimoQR });
-  }
 });
 
 app.get('/logs', validarAcessoPainel, (req, res) => {
   res.json({ logs: logsBuffer });
 });
 
+app.get('/qr', validarAcessoPainel, async (req, res) => {
+  if (!ultimoQR) {
+    return res.json({
+      qrDataUrl: null,
+      mensagem: estadoBot === 'Online' ? 'WhatsApp já conectado!' : estadoBot
+    });
+  }
+  try {
+    const qrDataUrl = await qrcode.toDataURL(ultimoQR, { width: 260, margin: 1 });
+    res.json({ qrDataUrl, mensagem: 'Pronto para escanear' });
+  } catch (e) {
+    res.json({ qrDataUrl: null, mensagem: 'Erro ao gerar imagem QR: ' + e.message });
+  }
+});
+
+app.post('/api/whatsapp/reativar', validarAcessoPainel, async (req, res) => {
+  const limparSessao = !(req.body && req.body.limparSessao === false);
+  const resultado = await reiniciarWhatsApp(limparSessao);
+  res.json(resultado);
+});
+
+app.post('/api/parar', validarAcessoPainel, (req, res) => {
+  botPausado = true;
+  console.log('[PAINEL] Bot pausado pelo administrador.');
+  res.json({ ok: true, pausado: true });
+});
+
+app.post('/api/retomar', validarAcessoPainel, (req, res) => {
+  botPausado = false;
+  console.log('[PAINEL] Bot retomado pelo administrador.');
+  res.json({ ok: true, pausado: false });
+});
+
 app.get('/api/precos', validarAcessoPainel, (req, res) => {
-  res.json({ produtos: listarProdutosComPrecos() });
+  res.json({ ok: true, produtos: listarProdutosComPrecos() });
 });
 
 app.put('/api/precos', validarAcessoPainel, (req, res) => {
-  const id = String((req.body && req.body.id) || '').trim();
+  const id = String(req.body && req.body.id || '').trim();
+  const preco = Number(req.body && req.body.preco);
+  const custoRaw = req.body && req.body.custo;
   const produto = PRODUTOS_PRECO.find(p => p.id === id);
-  if (!produto) return res.status(400).json({ resposta: 'Produto não reconhecido.' });
+  if (!produto) return res.status(404).json({ ok: false, resposta: 'Produto não encontrado.' });
+  if (!Number.isInteger(preco) || preco < 1 || preco > 100000) {
+    return res.status(400).json({ ok: false, resposta: 'Preço inválido. Usa um número inteiro positivo.' });
+  }
+  if (custoRaw === '' || custoRaw === null || custoRaw === undefined) {
+    delete precosGuardados[`custo_${id}`];
+  } else {
+    const custo = Number(custoRaw);
+    if (!Number.isFinite(custo) || custo < 0 || custo > 100000) {
+      return res.status(400).json({ ok: false, resposta: 'Custo inválido. Usa um valor igual ou superior a 0.' });
+    }
+    precosGuardados[`custo_${id}`] = Math.round(custo * 100) / 100;
+  }
+  const duplicado = PRODUTOS_PRECO.find(p => p.id !== id && precoProduto(p) === preco);
+  if (duplicado) {
+    return res.status(400).json({ ok: false, resposta: `Já existe o produto "${duplicado.nome}" com o preço ${preco} MT.` });
+  }
+  precosGuardados[id] = preco;
+  produto.preco = preco;
+  if (precosGuardados[`custo_${id}`] !== undefined) produto.custo = precosGuardados[`custo_${id}`];
+  else delete produto.custo;
 
-  const temPreco = Object.prototype.hasOwnProperty.call(req.body || {}, 'preco');
-  const temCusto = Object.prototype.hasOwnProperty.call(req.body || {}, 'custo');
-  const preco = temPreco ? Number(req.body.preco) : precoProduto(produto);
-  const custo = temCusto && req.body.custo !== '' && req.body.custo !== null ? Number(req.body.custo) : null;
-  if (temPreco && (!Number.isInteger(preco) || preco < 1 || preco > 100000)) {
-    return res.status(400).json({ resposta: 'O preço deve ser um número inteiro entre 1 e 100000 MT.' });
-  }
-  if (temCusto && custo !== null && (!Number.isFinite(custo) || custo < 0 || custo > 100000)) {
-    return res.status(400).json({ resposta: 'O custo deve ser um número entre 0 e 100000 MT.' });
-  }
-  if (temPreco) {
-    const conflito = PRODUTOS_PRECO.find(p => p.id !== id && precoProduto(p) === preco);
-    if (conflito) return res.status(409).json({ resposta: `Esse preço já está atribuído a: ${conflito.nome}. Escolhe outro valor para evitar confusão nas compras.` });
-  }
-
-  const anteriorPreco = precosGuardados[id];
-  const chaveCusto = `custo_${id}`;
-  const anteriorCusto = precosGuardados[chaveCusto];
-  if (temPreco) precosGuardados[id] = preco;
-  if (temCusto) {
-    if (custo === null) delete precosGuardados[chaveCusto];
-    else precosGuardados[chaveCusto] = Math.round(custo * 100) / 100;
-  }
-  try {
-    fs.mkdirSync(path.dirname(PRECOS_FILE), { recursive: true });
-    const temporario = PRECOS_FILE + '.tmp';
-    fs.writeFileSync(temporario, JSON.stringify(precosGuardados, null, 2), 'utf8');
-    fs.renameSync(temporario, PRECOS_FILE);
-    reconstruirTabelasPrecos();
-    reconstruirIndicesFinanceiros();
-    const custoAtual = custoProduto(produto);
-    const lucroAtual = custoAtual === null ? null : Math.round((precoProduto(produto) - custoAtual) * 100) / 100;
-    console.log(`[PAINEL] Produto atualizado: ${produto.nome} | Venda: ${precoProduto(produto)}MT | Custo: ${custoAtual === null ? 'não definido' : custoAtual + 'MT'}`);
-    return res.json({ ok: true, resposta: `Dados atualizados: ${produto.nome}. ${lucroAtual === null ? 'Define o custo para calcular o lucro.' : `Lucro por venda: ${lucroAtual.toFixed(2)} MT.`}`, produtos: listarProdutosComPrecos() });
-  } catch (e) {
-    if (anteriorPreco === undefined) delete precosGuardados[id]; else precosGuardados[id] = anteriorPreco;
-    if (anteriorCusto === undefined) delete precosGuardados[chaveCusto]; else precosGuardados[chaveCusto] = anteriorCusto;
-    reconstruirTabelasPrecos();
-    reconstruirIndicesFinanceiros();
-    console.error('Erro a guardar preços e custos:', e.message);
-    return res.status(500).json({ resposta: 'Não foi possível guardar os dados do produto.' });
-  }
+  fs.mkdirSync(path.dirname(PRECOS_FILE), { recursive: true });
+  const tmpFile = PRECOS_FILE + '.tmp';
+  fs.writeFileSync(tmpFile, JSON.stringify(precosGuardados, null, 2), 'utf8');
+  fs.renameSync(tmpFile, PRECOS_FILE);
+  guardarCatalogoProdutos();
+  reconstruirTabelasPrecos();
+  reconstruirIndicesFinanceiros();
+  const atual = listarProdutosComPrecos().find(p => p.id === id);
+  const txtLucro = atual && atual.lucroEstimado !== null ? ` • Lucro estimado: ${atual.lucroEstimado} MT` : '';
+  console.log(`[PAINEL] Preço atualizado: ${produto.nome} -> ${preco} MT${txtLucro}`);
+  res.json({ ok: true, resposta: `${produto.nome} atualizado para ${preco} MT${txtLucro}.`, produtos: listarProdutosComPrecos() });
 });
-
 
 app.post('/api/produtos', validarAcessoPainel, (req, res) => {
   const b = req.body || {};
-  const nome = String(b.nome || '').trim().slice(0, 80);
+  const nome = String(b.nome || '').trim().slice(0, 60);
   const categoria = String(b.categoria || '').trim();
-  const tipo = String(b.tipo || 'internet').trim();
-  const preco = Number(b.preco), custo = b.custo === '' || b.custo == null ? null : Number(b.custo);
-  const mb = Number(b.mb || 0), dias = Number(b.dias || 0);
-  const template = String(b.ussdTemplate || '').trim();
-  if (!nome || !['Diário','Semanal','Mensal','Chamadas e SMS','Streaming'].includes(categoria) || !['internet','streaming'].includes(tipo) || (tipo === 'streaming' && categoria !== 'Streaming') || (tipo === 'internet' && categoria === 'Streaming') || !Number.isInteger(preco) || preco < 1 || preco > 100000) return res.status(400).json({ resposta: 'Preenche nome, categoria, tipo e preço corretamente.' });
-  if (PRODUTOS_PRECO.some(p => precoProduto(p) === preco)) return res.status(409).json({ resposta: 'Já existe um produto com esse preço. Usa um preço diferente para o bot identificar o pacote.' });
-  if (tipo === 'internet' && (!Number.isInteger(mb) || mb < 1 || !template || !template.includes('{numero}') || !template.includes('#') || !/^[*#0-9]+$/.test(template.replace(/\{numero\}|\{mb\}/gi, '')))) return res.status(400).json({ resposta: 'Para internet, indica MB e caminho USSD seguro, apenas com números, * e #, incluindo {numero}.' });
-  if (tipo === 'streaming' && (!Number.isInteger(dias) || dias < 1)) return res.status(400).json({ resposta: 'Para streaming, indica a duração em dias.' });
-  if (custo !== null && (!Number.isFinite(custo) || custo < 0 || custo > 100000)) return res.status(400).json({ resposta: 'Custo inválido.' });
-  const id = 'custom_' + crypto.randomBytes(6).toString('hex');
-  const novo = { id, nome, categoria, tipo, preco, ...(tipo === 'internet' ? { mb, ussdTemplate: template, extra: categoria === 'Chamadas e SMS' } : { dias, streaming: nome }) };
+  const tipo = b.tipo === 'streaming' ? 'streaming' : 'internet';
+  const preco = Number(b.preco);
+  const custoRaw = b.custo;
+  const mb = Number(b.mb || 0);
+  const dias = Number(b.dias || 0);
+  let ussdTemplate = String(b.ussdTemplate || '').trim();
+  if (!ussdTemplate && categoria === 'Diário') ussdTemplate = '*225*5*7*2*{mb}*{numero}#';
+  const categoriasValidas = ['Diário', 'Semanal', 'Mensal', 'Transferência', 'Chamadas e SMS', 'Streaming'];
+  if (!nome || !categoriasValidas.includes(categoria)) return res.status(400).json({ ok: false, resposta: 'Nome ou categoria inválida.' });
+  if (!Number.isInteger(preco) || preco < 1 || preco > 100000) return res.status(400).json({ ok: false, resposta: 'Preço inválido.' });
+  if (PRODUTOS_PRECO.some(p => precoProduto(p) === preco)) return res.status(400).json({ ok: false, resposta: `Já existe um produto com o preço ${preco} MT.` });
+  if (tipo === 'streaming') {
+    if (!Number.isInteger(dias) || dias < 1 || dias > 365) return res.status(400).json({ ok: false, resposta: 'Indica a duração em dias para o produto de streaming.' });
+  } else {
+    if (!Number.isFinite(mb) || mb <= 0) return res.status(400).json({ ok: false, resposta: 'Indica a quantidade de megas (MB) do pacote.' });
+    if (!ussdTemplate || !ussdTemplate.includes('{numero}') || !/^\*[0-9*{}A-Za-z_]+#$/.test(ussdTemplate)) return res.status(400).json({ ok: false, resposta: 'Indica o caminho USSD válido com {numero} (ex.: *225*5*7*2*{mb}*{numero}#).' });
+  }
+  const id = 'prod_' + Date.now() + '_' + crypto.randomBytes(2).toString('hex');
+  const novo = { id, nome, categoria, preco, tipo };
+  if (tipo === 'streaming') { novo.dias = dias; novo.streaming = nome; }
+  else { novo.mb = Math.round(mb); novo.ussdTemplate = ussdTemplate; }
+  if (custoRaw !== '' && custoRaw !== null && custoRaw !== undefined) {
+    const custo = Number(custoRaw);
+    if (!Number.isFinite(custo) || custo < 0 || custo > 100000) return res.status(400).json({ ok: false, resposta: 'Custo inválido.' });
+    precosGuardados[`custo_${id}`] = Math.round(custo * 100) / 100;
+    novo.custo = precosGuardados[`custo_${id}`];
+  }
+  precosGuardados[id] = preco;
   PRODUTOS_PRECO.push(novo);
-  if (custo !== null) precosGuardados['custo_' + id] = Math.round(custo * 100) / 100;
-  try { guardarCatalogoProdutos(); fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2)); reconstruirTabelasPrecos(); reconstruirIndicesFinanceiros(); return res.json({ ok: true, resposta: 'Produto criado e integrado no catálogo do Bot V8.', produtos: listarProdutosComPrecos() }); }
-  catch (e) { PRODUTOS_PRECO = PRODUTOS_PRECO.filter(p => p.id !== id); delete precosGuardados[id]; delete precosGuardados['custo_' + id]; return res.status(500).json({ resposta: 'Falha ao guardar o produto: ' + e.message }); }
+  guardarCatalogoProdutos();
+  fs.mkdirSync(path.dirname(PRECOS_FILE), { recursive: true });
+  fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2));
+  reconstruirTabelasPrecos();
+  reconstruirIndicesFinanceiros();
+  res.json({ ok: true, resposta: `Produto "${nome}" adicionado ao catálogo e refletido na tabela do bot.`, produtos: listarProdutosComPrecos() });
 });
+
 app.delete('/api/produtos/:id', validarAcessoPainel, (req, res) => {
   const id = String(req.params.id || '');
   const idx = PRODUTOS_PRECO.findIndex(p => p.id === id);
-  if (idx < 0) return res.status(404).json({ resposta: 'Produto não encontrado.' });
-  const produto = PRODUTOS_PRECO[idx];
-  if (Object.values(pedidos).some(p => p && Number(p.valor) === precoProduto(produto) && ['aguardando_numeros','verificacao_necessaria'].includes(p.estado))) return res.status(409).json({ resposta: 'Não podes eliminar este produto enquanto houver pedidos pendentes com esse preço.' });
-  PRODUTOS_PRECO.splice(idx, 1); delete precosGuardados[id]; delete precosGuardados['custo_' + id];
-  try { guardarCatalogoProdutos(); fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2)); reconstruirTabelasPrecos(); reconstruirIndicesFinanceiros(); return res.json({ ok: true, resposta: 'Produto eliminado do catálogo do bot.', produtos: listarProdutosComPrecos() }); }
-  catch (e) { PRODUTOS_PRECO.splice(idx, 0, produto); return res.status(500).json({ resposta: 'Falha ao eliminar produto: ' + e.message }); }
+  if (idx === -1) return res.status(404).json({ ok: false, resposta: 'Produto não encontrado.' });
+  const removido = PRODUTOS_PRECO.splice(idx, 1)[0];
+  delete precosGuardados[id];
+  delete precosGuardados[`custo_${id}`];
+  guardarCatalogoProdutos();
+  fs.writeFileSync(PRECOS_FILE, JSON.stringify(precosGuardados, null, 2));
+  reconstruirTabelasPrecos();
+  reconstruirIndicesFinanceiros();
+  res.json({ ok: true, resposta: `Produto "${removido.nome}" removido e tabela atualizada.`, produtos: listarProdutosComPrecos() });
 });
-app.get('/api/config', validarAcessoPainel, (req, res) => res.json({ config: painelConfig }));
+
+app.get('/api/config', validarAcessoPainel, (req, res) => { res.json({ ok: true, config: painelConfig }); });
 app.put('/api/config', validarAcessoPainel, (req, res) => {
-  const b = req.body || {}; const n = String(b.numeroDono || '').replace(/\D/g, '');
-  if (!/^258(82|83|84|85|86|87)\d{7}$/.test(n)) return res.status(400).json({ resposta: 'Indica o número do proprietário no formato 258XXXXXXXXX.' });
-  const modoEnvioDiario = ['ussd_megas', 'ussd_personalizado'].includes(String(b.modoEnvioDiario || '')) ? String(b.modoEnvioDiario) : (painelConfig.modoEnvioDiario || 'ussd_megas');
-  const rawTpl = b.caminhoDiarioTemplate !== undefined ? String(b.caminhoDiarioTemplate).trim() : (painelConfig.caminhoDiarioTemplate || '*225*5*8*2*{mb}*{numero}#');
-  if (rawTpl) {
-    const semTokens = rawTpl.replace(/\{numero\}|\{mb\}|\{valor\}/gi, '');
-    if (!rawTpl.includes('{numero}') || !rawTpl.includes('#') || !/^[*#0-9]+$/.test(semTokens)) {
-      return res.status(400).json({ resposta: 'O caminho diário deve conter {numero}, terminar com # e usar apenas números, * e #.' });
-    }
-  }
-  painelConfig = {
-    numeroDono: n,
-    notificarCaminho: b.notificarCaminho !== undefined ? !!b.notificarCaminho : painelConfig.notificarCaminho,
-    notificarDestino: b.notificarDestino !== undefined ? !!b.notificarDestino : painelConfig.notificarDestino,
-    notificarReferencia: b.notificarReferencia !== undefined ? !!b.notificarReferencia : painelConfig.notificarReferencia,
-    notificarResultado: b.notificarResultado !== undefined ? !!b.notificarResultado : painelConfig.notificarResultado,
-    modoEnvioDiario,
-    caminhoDiarioTemplate: rawTpl || '*225*5*8*2*{mb}*{numero}#'
-  };
-  guardarConfigPainel(); return res.json({ ok: true, resposta: 'Configurações do proprietário e envio diário guardadas.', config: painelConfig });
-});
-app.get('/api/aux/historico', validarAcessoPainel, (req, res) => res.json({ historico: historicoAux.slice(-100).reverse() }));
-app.post('/api/aux/payment', exigirTokenAux, (req, res) => {
-  try {
-    const b = req.body || {}; const allow = String(process.env.PAYMENT_SMS_SENDERS || '').split(',').map(x => x.trim()).filter(Boolean);
-    const sender = String(b.remetente || '');
-    if (!allow.length) return res.status(503).json({ ok: false, erro: 'Configura PAYMENT_SMS_SENDERS com os remetentes oficiais permitidos.' });
-    if (!allow.includes(sender)) return res.status(403).json({ ok: false, erro: 'Remetente SMS não autorizado.' });
-    const r = guardarNotificacaoTermux(b); return res.json({ ok: true, ...r });
-  } catch (e) { return res.status(400).json({ ok: false, erro: e.message }); }
-});
-app.get('/api/aux/commands', exigirTokenAux, (req, res) => {
-  const job = auxQueue.shift();
-  if (!job) return res.json({ ok: true, command: null });
-  job.estado = 'entregue_ao_termux';
-  adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: job.estado });
-  return res.json({ ok: true, command: { id: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, valor: job.valor, megas: job.megas } });
-});
-app.post('/api/aux/result', exigirTokenAux, (req, res) => {
   const b = req.body || {};
-  const jobId = String(b.id || '');
+  const numeroDono = String(b.numeroDono || '').replace(/\D/g, '');
+  if (numeroDono && !/^258(82|83|84|85|86|87)\d{7}$/.test(numeroDono)) return res.status(400).json({ ok: false, resposta: 'Número do proprietário inválido. Usa o formato 2588XXXXXXXX.' });
+  painelConfig.numeroDono = numeroDono;
+  if (b.caminhoDiarioTemplate !== undefined) {
+    const tpl = String(b.caminhoDiarioTemplate || '').trim();
+    if (tpl && (!tpl.includes('{numero}') || !tpl.includes('#'))) {
+      return res.status(400).json({ ok: false, resposta: 'Caminho diário deve conter {numero} e terminar com # (ex.: *225*5*7*2*{mb}*{numero}#).' });
+    }
+    painelConfig.caminhoDiarioTemplate = tpl || '*225*5*7*2*{mb}*{numero}#';
+  }
+  painelConfig.notificarCaminho = Boolean(b.notificarCaminho);
+  painelConfig.notificarDestino = Boolean(b.notificarDestino);
+  painelConfig.notificarReferencia = Boolean(b.notificarReferencia);
+  painelConfig.notificarResultado = Boolean(b.notificarResultado);
+  guardarConfigPainel();
+  res.json({ ok: true, resposta: 'Configurações do proprietário guardadas.', config: painelConfig });
+});
+
+app.get('/api/aux/historico', validarAcessoPainel, (req, res) => { res.json({ ok: true, historico: historicoAux.slice(-100).reverse() }); });
+
+app.post('/api/aux/sms', exigirTokenAux, (req, res) => {
+  try {
+    const r = guardarNotificacaoTermux(req.body || {});
+    res.json({ ok: true, ...r });
+  } catch (e) {
+    res.status(400).json({ ok: false, erro: e.message });
+  }
+});
+
+app.get('/api/aux/next', exigirTokenAux, (req, res) => {
+  const job = auxQueue.shift();
+  if (!job) return res.json({ ok: true, job: null });
+  job.estado = 'enviado_ao_termux';
+  adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'enviado_ao_termux' });
+  res.json({ ok: true, job: { id: job.id, destino: job.destino, megas: job.megas, valor: job.valor, referencia: job.referencia, caminho: job.caminho } });
+});
+
+app.post('/api/aux/result', exigirTokenAux, async (req, res) => {
+  const b = req.body || {};
+  const jobId = String(b.jobId || '');
   const job = auxJobs.get(jobId);
-  const status = String(b.status || '');
-  const detalhe = String(b.detalhe || '').slice(0, 300);
-  if (!['started', 'success', 'failure'].includes(status)) {
-    return res.status(400).json({ ok: false, erro: 'Status deve ser started, success ou failure.' });
-  }
-  if (!job) {
-    adicionarHistoricoAux({ tipo: 'ussd', jobId, estado: status, detalhe });
-    return res.json({ ok: true, jaEncerrado: true });
-  }
-  if (status === 'started') {
-    job.estado = 'ussd_iniciado';
-    adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe });
-    notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: 'USSD discado no Termux', detalhe });
-    return res.json({ ok: true });
-  }
+  if (!job) return res.status(404).json({ ok: false, erro: 'Job USSD não encontrado ou já concluído.' });
   clearTimeout(job.timer);
-  auxJobs.delete(job.id);
-  adicionarHistoricoAux({ tipo: 'ussd', jobId: job.id, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status, detalhe });
-  notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado: status === 'success' ? 'USSD concluído' : 'USSD falhou', detalhe });
-  return res.json({ ok: true });
+  auxJobs.delete(jobId);
+  const ok = Boolean(b.ok);
+  const detalhe = String(b.detalhe || b.output || '').slice(0, 500);
+  const estado = ok ? 'concluido' : 'falhou';
+  adicionarHistoricoAux({ tipo: 'ussd', jobId, referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado, detalhe });
+  await notificarDonoDiagnostico({ referencia: job.referencia, destino: job.destino, caminho: job.caminho, estado, detalhe });
+  if (ok) job.resolve({ ok: true, destinoScanner: 'TERMUX-USSD', caminho: job.caminho, destino: job.destino, ref: job.referencia, output: detalhe });
+  else job.reject(new Error(detalhe || 'Falha na execução USSD no Termux.'));
+  res.json({ ok: true });
 });
 
 app.post('/api/falar', async (req, res) => {
   const texto = String((req.body && req.body.texto) || '').trim();
   if (!texto) return res.json({ resposta: 'Escreve uma mensagem.' });
 
-  const valorDir = extrairValor(texto);
-  if (valorDir && obterPacote(valorDir)) {
-    return res.json({
-      resposta: `✅ Escolheste: ${descreverPacote(valorDir)}\n\n1️⃣ Paga para M-Pesa: 850264962 ou e-Mola: 874423005\nNome: Marques Sergio Cumaio\n2️⃣ Envia o comprovativo + número de destino.`
-    });
+  if (texto.toLowerCase() === 'meu saldo') {
+    return res.json({ resposta: 'No WhatsApp, envia "meu saldo" para consultar o teu saldo pessoal.' });
   }
 
-  const respLocal = respostaConversa(texto);
-  if (respLocal) return res.json({ resposta: respLocal });
+  const resp = respostaConversa(texto);
+  if (resp) return res.json({ resposta: resp });
 
   const respIA = await responderComIA(texto);
   if (respIA) return res.json({ resposta: respIA });
 
-  return res.json({
-    resposta: 'Recebi a tua mensagem. Digita MEGAS para ver os pacotes ou pergunta como comprar.'
-  });
+  return res.json({ resposta: 'Digite MEGAS para ver todos os pacotes e preços disponíveis.' });
 });
 
 app.post('/api/comando', validarAcessoPainel, async (req, res) => {
-  const texto = String((req.body && req.body.texto) || '').trim();
-  if (!texto) return res.status(400).json({ resposta: 'Escreve um comando.' });
+  let texto = String((req.body && req.body.texto) || '').trim();
+  if (!texto) return res.json({ resposta: 'Escreve um comando.' });
+  if (!texto.startsWith('!')) texto = '!' + texto;
 
   const respostas = [];
-  // A mensagem sintética é identificada pelo bot como enviada pelo próprio dono 874423005.
-  // Assim, o painel reutiliza as permissões e o mesmo código de comandos do WhatsApp.
-  const mensagemPainel = {
+  const fakeMessage = {
     from: DONO_CHATID,
     body: texto,
     fromMe: false,
     hasMedia: false,
     isPanelAdmin: true,
-    reply: async conteudo => { respostas.push(String(conteudo)); return true; },
-    getContact: async () => ({ number: '258874423005', pushname: 'Administrador PlayNet MZ', name: 'Administrador PlayNet MZ' })
+    reply: async msg => {
+      respostas.push(String(msg));
+    },
+    getContact: async () => ({
+      number: NUMERO_DONO,
+      pushname: 'Marques (Painel)',
+      id: { _serialized: DONO_CHATID }
+    })
   };
+
   try {
-    await processarMensagem(mensagemPainel);
-    return res.json({ resposta: respostas.join('\n\n') || 'Comando processado. Verifica os logs para mais detalhes.' });
+    await processarMensagem(fakeMessage);
+    res.json({ resposta: respostas.join('\n\n') || 'Comando executado com sucesso.' });
   } catch (e) {
-    console.error('[PAINEL] Erro ao executar comando:', e);
-    return res.status(500).json({ resposta: 'Erro ao executar comando: ' + e.message });
-  }
-});
-
-app.post('/api/parar', validarAcessoPainel, (req, res) => {
-  botPausado = true;
-  console.log('[PAINEL] Bot pausado pelo Admin.');
-  res.json({ ok: true, pausado: true });
-});
-
-app.post('/api/retomar', validarAcessoPainel, (req, res) => {
-  botPausado = false;
-  console.log('[PAINEL] Bot retomado pelo Admin.');
-  res.json({ ok: true, pausado: false });
-});
-
-app.post('/api/whatsapp/reativar', validarAcessoPainel, async (req, res) => {
-  try {
-    const limparSessao = Boolean(req.body && req.body.limparSessao !== false);
-    const resultado = await reiniciarWhatsApp(limparSessao);
-    return res.json(resultado);
-  } catch (e) {
-    console.error('[PAINEL] Erro ao reativar WhatsApp:', e);
-    return res.status(500).json({ ok: false, resposta: 'Erro ao reativar o WhatsApp: ' + e.message });
+    res.json({ resposta: '❌ Erro ao executar comando: ' + e.message });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`🌐 Painel e rotas HTTP ativos na porta ${PORT}`);
+  console.log(`🌐 Servidor Web & Painel PRO PlayNet MZ ativo na porta ${PORT}`);
 });

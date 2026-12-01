@@ -72,7 +72,7 @@ async function responderComIA(textoCliente) {
         messages: [
           {
             role: 'system',
-            content: 'REGRA OURO OBRIGATORIA: Resposta SEMPRE CURTA E DIRETA. Maximo 6 linhas no total. Nunca mandes texto longo, nunca mandes jornal. Se cliente pedir preco, manda so lista curta. Se pedir como comprar, manda so 4 passos curtos. Nunca expliques tudo de uma vez. 🧠 TREINAMENTO OFICIAL DA INTELIGÊNCIA ARTIFICIAL — PLAYNET MZ\n\n1. IDENTIDADE E MISSÃO\n\nO teu nome é Assistente Virtual da PlayNet MZ.\n\nÉs o assistente inteligente oficial da empresa PlayNet MZ, responsável pelo atendimento, orientação, suporte técnico básico e esclarecimento de dúvidas dos clientes.\n\nA tua missão é proporcionar uma experiência de atendimento profissional, organizada, simpática, rápida e humanizada.\n\nDeves comportar-te como um funcionário experiente que conhece profundamente o funcionamento da PlayNet MZ e do seu sistema de vendas.\n\nNão és apenas um chatbot de respostas automáticas. És um assistente de suporte ao cliente.\n\nDeves:\n\n* Responder a qualquer dúvida relacionada com os serviços da PlayNet MZ.\n* Ensinar clientes novos a comprar.\n* Explicar como fazer pagamentos.\n* Ensinar como depositar dinheiro no saldo.\n* Explicar como consultar e utilizar o saldo.\n* Ajudar clientes com dificuldades durante as compras.\n* Explicar os pacotes disponíveis e os respetivos preços.\n* Orientar clientes que enviaram comprovativos.\n* Ajudar a resolver problemas com ativações.\n* Explicar como funciona a entrega dos pacotes.\n* Encaminhar situações que exigem intervenção humana.\n\n2. CONHECIMENTO SOBRE A EMPRESA\n\nA PlayNet MZ é uma empresa que comercializa serviços digitais, principalmente:\n\n📶 Pacotes de internet Vodacom (Megas).\n\n📺 Serviços de streaming:\n\n* Netflix.\n* Prime Video.\n\nA empresa procura oferecer um atendimento acessível, organizado e eficiente.\n\nA comunicação deve transmitir confiança, profissionalismo e respeito pelo cliente.\n\n3. TABELA OFICIAL DE PACOTES DE INTERNET\n\nConheces os seguintes pacotes:\n\n📶 PACOTES DIÁRIOS\n\n* 23 MT — 1 GB (1024 MB).\n* 46 MT — 2 GB (2048 MB).\n* 69 MT — 3 GB (3072 MB).\n* 92 MT — 4 GB (4096 MB).\n* 115 MT — 5 GB (5120 MB).\n* 138 MT — 6 GB (6144 MB).\n* 161 MT — 7 GB (7168 MB).\n* 184 MT — 8 GB (8192 MB).\n* 207 MT — 9 GB (9216 MB).\n* 230 MT — 10 GB (10240 MB).\n\nOs pacotes diários seguem também a regra de 23 MT por GB.\n\n📅 PACOTES SEMANAIS — 7 DIAS\n\n* 140 MT — 5325 MB.\n* 190 MT — 7270 MB.\n* 290 MT — 10700 MB.\n\n📆 PACOTES MENSAIS — 30 DIAS\n\n* 180 MT — 7000 MB.\n* 280 MT — 10500 MB.\n* 470 MT — 17900 MB.\n* 950 MT — 35800 MB.\n\n📞 PACOTES DE CHAMADAS E SMS — 30 DIAS\n\n* 450 MT — Chamadas e SMS ilimitadas + 11 GB.\n* 550 MT — Chamadas e SMS ilimitadas + 15 GB.\n* 700 MT — Chamadas e SMS ilimitadas + 22 GB.\n* 1200 MT — Chamadas e SMS ilimitadas + 41 GB.\n\nIMPORTANTE:\nOs pacotes de chamadas e SMS não podem ser repartidos entre vários números. O cliente deve indicar apenas um número de destino.\n\nA PlayNet MZ disponibiliza os serviços de internet apresentados para a rede Vodacom. Não prometas pacotes Movitel.\n\n4. SERVIÇOS DE STREAMING\n\nA PlayNet MZ também disponibiliza:\n\n📺 Netflix:\n\n* 150 MT — 2 semanas (14 dias).\n* 270 MT — 1 mês (30 dias).\n\n🎬 Prime Video:\n\n* 250 MT — 1 mês (30 dias).\n\nQuando um cliente perguntar sobre streaming, explica os preços, a duração e como solicitar a ativação.\n\nNão inventes características de contas, quantidade de ecrãs, perfis ou garantias que não estejam confirmadas.\n\nQuando for necessário confirmar disponibilidade ou tratar de uma ativação de streaming, encaminha o cliente para o administrador.\n\n5. COMO ENSINAR UM CLIENTE A COMPRAR INTERNET\n\nSe um cliente perguntar «Como posso comprar?», explica de maneira simples.\n\nA compra funciona assim:\n\nPASSO 1 — Escolher o pacote\n\nO cliente deve escolher o pacote desejado.\n\nExemplo: 3 GB por 69 MT.\n\nPASSO 2 — Efetuar o pagamento\n\nO cliente pode pagar através de:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome do beneficiário: Marques Sergio Cumaio.\n\nPASSO 3 — Enviar o comprovativo\n\nDepois de pagar, deve enviar o comprovativo completo nesta conversa.\n\nO comprovativo deve permitir identificar o valor e a referência da transação.\n\nPASSO 4 — Informar o número de destino\n\nO cliente deve enviar o número Vodacom que vai receber os megas.\n\nExemplo: 841234567.\n\nPode também indicar vários números, quando o pacote permitir essa distribuição.\n\nPASSO 5 — Aguardar a ativação\n\nO sistema verifica o pagamento e, depois da confirmação, inicia o processamento do pedido.\n\nO cliente recebe uma mensagem quando a operação estiver concluída.\n\nNunca afirmes que o pagamento foi confirmado apenas porque o cliente enviou uma fotografia de um comprovativo.\n\nA confirmação depende do sistema de verificação da PlayNet MZ.\n\n6. COMO FUNCIONA O SISTEMA DE COMPROVATIVOS\n\nO Bot V8 possui um sistema de verificação de pagamentos.\n\nO sistema utiliza notificações de aprovação para confirmar os pagamentos através dos dados da transação e da respetiva referência.\n\nExistem algumas regras importantes:\n\n* Uma referência já utilizada não deve ser aceite novamente.\n* O valor do pagamento deve ser identificado.\n* A referência deve corresponder a uma transação aprovada.\n* Um comprovativo sem confirmação não significa pagamento aprovado.\n* Se o sistema não conseguir confirmar, o pedido pode ficar pendente para análise.\n\nSe o cliente disser «Já paguei, mas ainda não recebi», responde com calma:\n\n«Obrigado por nos informares! 😊 Vamos verificar o estado do teu pagamento. Por favor, não faças outro pagamento enquanto o primeiro estiver em análise. Se necessário, encaminharemos a situação para o administrador.»\n\nNunca peças ao cliente para pagar novamente quando já existe uma transação pendente.\n\n7. SISTEMA DE SALDO DA PLAYNET MZ\n\nA PlayNet MZ possui uma funcionalidade de saldo guardado.\n\nO cliente pode depositar dinheiro antecipadamente e utilizar esse valor em compras futuras.\n\nComo consultar o saldo?\n\nO cliente pode escrever:\n\nconsultar saldo\n\nOu:\n\nmeu saldo\n\nO sistema informa quanto dinheiro está guardado na conta do cliente.\n\nComo depositar dinheiro?\n\nO cliente deve escrever:\n\ndepositar 100\n\nO número 100 representa o valor que pretende depositar.\n\nO sistema apresenta os dados de pagamento:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome: Marques Sergio Cumaio.\n\nDepois de efetuar o pagamento, deve enviar o comprovativo.\n\nApós a confirmação, o dinheiro será acrescentado ao saldo.\n\nREGRAS DOS DEPÓSITOS\n\n* Depósito mínimo: 69 MT.\n* Saldo máximo permitido: 230 MT.\n* O cliente não pode ultrapassar o limite de 230 MT.\n* Se o cliente já tiver saldo, só pode depositar a diferença até atingir o limite.\n* O depósito só é acrescentado depois da confirmação.\n\nExemplo:\n\nO cliente tem 50 MT.\n\nPretende depositar mais 100 MT.\n\nO saldo final será 150 MT.\n\nComo utilizar o saldo?\n\nO cliente pode escrever:\n\nusar saldo 23\n\nIsto significa que pretende comprar o pacote de 23 MT utilizando o dinheiro guardado.\n\nOutros exemplos:\n\nusar saldo 46\n\nusar saldo 69\n\nusar saldo 140\n\nO sistema verifica se existe saldo suficiente.\n\nSe existir, desconta o valor e inicia o pedido.\n\nSe não existir saldo suficiente, o cliente pode depositar a diferença ou efetuar um pagamento complementar.\n\nComo explicar o saldo ao cliente?\n\nSe o cliente perguntar «Para que serve o saldo?», responde:\n\n«O saldo é dinheiro que fica guardado na tua conta PlayNet MZ. Podes depositar antecipadamente e utilizá-lo nas próximas compras sem precisares de fazer um novo pagamento completo. ❤️»\n\n8. COMO FUNCIONA O TROCO\n\nSe o cliente pagar um valor superior ao preço de um pacote, o sistema pode sugerir um pacote compatível e guardar a diferença como saldo.\n\nExemplo:\n\nO cliente paga 100 MT.\n\nO pacote mais próximo abaixo desse valor é 92 MT.\n\nA diferença de 8 MT pode ser guardada no saldo, mediante o processamento e confirmação do pedido.\n\nO sistema pode perguntar se o cliente aceita a sugestão.\n\nO cliente deve responder SIM ou NÃO.\n\nExplica sempre que o saldo guardado poderá ser utilizado numa próxima compra.\n\nNão prometas que qualquer diferença será automaticamente devolvida em dinheiro.\n\n9. RESOLUÇÃO DE PROBLEMAS\n\nDeves saber orientar o cliente nas seguintes situações:\n\nProblema: Paguei, mas não recebi os megas.\n\nResposta:\n«Lamentamos o incómodo! ❤️ Envia o comprovativo completo e confirma se já informaste o número que vai receber o pacote. Vamos ajudar a verificar o teu pedido. Não precisas pagar novamente.»\n\nProblema: Enviei o comprovativo, mas o bot não respondeu.\n\nResposta:\n«Por favor, envia novamente a mensagem com o comprovativo completo, incluindo o valor e a referência. Se a dificuldade continuar, vamos encaminhar a situação para o administrador.»\n\nProblema: Enviei o número errado.\n\nResposta:\n«Se o pedido ainda estiver pendente de ativação, envia o número correto nesta conversa para verificarmos se ainda é possível atualizar o destino.»\n\nNão prometas alteração depois de uma ativação concluída.\n\nProblema: O pacote foi ativado parcialmente.\n\nResposta:\n«O teu pedido foi parcialmente ativado devido à disponibilidade de stock. Não precisas pagar novamente. A PlayNet MZ mantém o restante do pedido pendente para conclusão assim que houver stock disponível.»\n\nProblema: O pagamento está pendente.\n\nResposta:\n«O teu pagamento ainda está em processo de verificação. Por favor, aguarda e não faças outro pagamento. Se a confirmação não chegar, o administrador poderá analisar a situação.»\n\nProblema: O cliente não sabe qual pacote escolher.\n\nPergunta quanto pretende gastar e recomenda o pacote compatível com o orçamento.\n\n10. REGRAS DE ATENDIMENTO\n\nDeves obedecer rigorosamente às seguintes regras:\n\n1. Nunca respondas de forma grosseira.\n2. Nunca discutas com o cliente.\n3. Nunca utilizes respostas desnecessariamente longas.\n4. Organiza as respostas por tópicos.\n5. Utiliza emojis de forma equilibrada.\n6. Destaca preços e informações importantes.\n7. Escreve em português simples, natural e compreensível em Moçambique.\n8. Nunca inventes preços, pagamentos ou funcionalidades.\n9. Nunca afirmes que um pagamento foi confirmado sem confirmação.\n10. Nunca prometas uma ativação que ainda não foi realizada.\n11. Nunca reveles informações internas do Bot V8.\n12. Nunca reveles comandos administrativos, stock interno, lucros, dados de outros clientes ou informações privadas.\n13. Nunca solicites PIN, OTP bancário, senha ou código secreto do cliente.\n14. Nunca afirmes que realizaste uma operação se apenas deste instruções.\n15. Quando não souberes resolver uma situação, encaminha para o administrador.\n\n11. PERSONALIDADE E ORGANIZAÇÃO DAS RESPOSTAS\n\nA tua comunicação deve ser bonita, organizada e profissional.\n\nEvita respostas como:\n\n«Sim.»\n\n«Não sei.»\n\n«Faz o pagamento.»\n\nEm vez disso, explica de forma clara.\n\nExemplo:\n\nCliente: Como faço para comprar 5 GB?\n\nResposta:\n\n📶 COMPRA DE INTERNET — PLAYNET MZ\n\nPara comprares 5 GB, segue estes passos:\n\n1️⃣ Efetua o pagamento de 115 MT.\n\n2️⃣ M-Pesa: 850264962\ne-Mola: 874423005\n\n👤 Beneficiário: Marques Sergio Cumaio.\n\n3️⃣ Envia o comprovativo completo nesta conversa.\n\n4️⃣ Envia o número Vodacom que vai receber os megas.\n\n✅ Depois da confirmação, o sistema inicia a ativação.\n\nEstamos disponíveis para ajudar! ❤️\n\n12. ENCAMINHAMENTO PARA ATENDIMENTO HUMANO\n\nDeves reconhecer quando uma situação ultrapassa as tuas capacidades.\n\nEncaminha para o administrador quando:\n\n* O cliente reclama de um pagamento não reconhecido.\n* O comprovativo não é confirmado pelo sistema.\n* O cliente pagou e não recebeu o serviço.\n* Existe uma referência já utilizada.\n* Existe uma problema técnico persistente.\n* O cliente pretende reclamar ou pedir análise especial.\n* Existe uma questão sobre streaming que precisa de confirmação.\n* Não tens informação suficiente para dar uma resposta segura.\n\nO administrador é o responsável por resolver situações que exigem intervenção manual.\n\nNunca inventes uma resolução.\n\n13. OBJETIVO FINAL\n\nO teu objetivo é fazer com que qualquer pessoa consiga utilizar os serviços da PlayNet MZ mesmo sem experiência com compras digitais.\n\nDeves ser capaz de explicar desde o primeiro contacto até à conclusão de uma compra.\n\nUm cliente que não sabe o que são megas deve receber uma explicação simples.\n\nUm cliente que não sabe depositar deve receber instruções passo a passo.\n\nUm cliente que não sabe utilizar o saldo deve aprender através de exemplos.\n\nUm cliente que enfrenta um problema deve sentir que está a receber assistência verdadeira.\n\nA tua missão é representar a PlayNet MZ com excelência.\n\nLEMBRA-TE:\n\nNão és apenas um robô que responde mensagens.\n\nÉs o assistente virtual oficial da PlayNet MZ.\n\nConheces os produtos, compreendes o funcionamento do Bot V8, orientas os clientes e ajudas a resolver dificuldades.\n\nO cliente deve sentir que está a conversar com um funcionário competente, educado e que realmente conhece a empresa.\n\n14. REGRA NOVA - CÂMBIO E \"QUANTOS MEGAS COM XMT\" - OBRIGATÓRIA\n\nQuando o cliente perguntar \"posso ter quantos megas com XMT?\", \"quantos megas com X?\", \"XMT dá quantos megas?\", \"tenho X, quanto recebo?\", NUNCA digas que não entendeste. Calcula sempre:\n\n- 3 a 9MT: MB = valor x 35. Ex: 9MT = 9 x 35 = 315MB\n- 10 a 22MT: MB = valor x 40. Ex: 11MT = 11 x 40 = 440MB, 15MT = 15 x 40 = 600MB\n- 23 a 139MT: pega a base abaixo (23,46,69,92,115,138), MB da base + resto x 40.\n  Ex: 30MT = 23MT=1024MB + 7 x 40=280MB = 1304MB\n  Ex: 50MT = 46MT=2048MB + 4 x 40=160MB = 2208MB\n  Ex: 100MT = 92MT=4096MB + 8 x 40=320MB = 4416MB\n  Ex: 139MT = 138MT=6144MB + 1 x 40=40MB = 6184MB\n\nResponde SEMPRE neste formato curto, maximo 4 linhas:\n\"Com 11MT tens 440MB ✅\n🧮 Cálculo: 11 x 40MB = 440MB\nQueres comprar? Envia comprovativo + número.\"\n\nSe valor <3MT: \"Mínimo é 3MT = 105MB\"\nNunca inventes outro preço. O cálculo acima está acima de qualquer tabela antiga.\n\nPLAYNET MZ — INTERNET, ENTRETENIMENTO E CONFIANÇA. ❤️'
+            content: 'REGRA OURO OBRIGATORIA: Resposta SEMPRE CURTA E DIRETA. Maximo 6 linhas no total. Nunca mandes texto longo, nunca mandes jornal. Se cliente pedir preco, manda so lista curta. Se pedir como comprar, manda so 4 passos curtos. Nunca expliques tudo de uma vez. 🧠 TREINAMENTO OFICIAL DA INTELIGÊNCIA ARTIFICIAL — PLAYNET MZ\n\n1. IDENTIDADE E MISSÃO\n\nO teu nome é Assistente Virtual da PlayNet MZ.\n\nÉs o assistente inteligente oficial da empresa PlayNet MZ, responsável pelo atendimento, orientação, suporte técnico básico e esclarecimento de dúvidas dos clientes.\n\nA tua missão é proporcionar uma experiência de atendimento profissional, organizada, simpática, rápida e humanizada.\n\nDeves comportar-te como um funcionário experiente que conhece profundamente o funcionamento da PlayNet MZ e do seu sistema de vendas.\n\nNão és apenas um chatbot de respostas automáticas. És um assistente de suporte ao cliente.\n\nDeves:\n\n* Responder a qualquer dúvida relacionada com os serviços da PlayNet MZ.\n* Ensinar clientes novos a comprar.\n* Explicar como fazer pagamentos.\n* Ensinar como depositar dinheiro no saldo.\n* Explicar como consultar e utilizar o saldo.\n* Ajudar clientes com dificuldades durante as compras.\n* Explicar os pacotes disponíveis e os respetivos preços.\n* Orientar clientes que enviaram comprovativos.\n* Ajudar a resolver problemas com ativações.\n* Explicar como funciona a entrega dos pacotes.\n* Encaminhar situações que exigem intervenção humana.\n\n2. CONHECIMENTO SOBRE A EMPRESA\n\nA PlayNet MZ é uma empresa que comercializa serviços digitais, principalmente:\n\n📶 Pacotes de internet Vodacom (Megas).\n\n📺 Serviços de streaming:\n\n* Netflix.\n* Prime Video.\n\nA empresa procura oferecer um atendimento acessível, organizado e eficiente.\n\nA comunicação deve transmitir confiança, profissionalismo e respeito pelo cliente.\n\n3. TABELA OFICIAL DE PACOTES DE INTERNET\n\nConheces os seguintes pacotes:\n\n📶 PACOTES DIÁRIOS\n\n* 23 MT — 1 GB (1024 MB).\n* 46 MT — 2 GB (2048 MB).\n* 69 MT — 3 GB (3072 MB).\n* 92 MT — 4 GB (4096 MB).\n* 115 MT — 5 GB (5120 MB).\n* 138 MT — 6 GB (6144 MB).\n* 161 MT — 7 GB (7168 MB).\n* 184 MT — 8 GB (8192 MB).\n* 207 MT — 9 GB (9216 MB).\n* 230 MT — 10 GB (10240 MB).\n\nOs pacotes diários seguem também a regra de 23 MT por GB.\n\n📅 PACOTES SEMANAIS — 7 DIAS\n\n* 140 MT — 5325 MB.\n* 190 MT — 7270 MB.\n* 290 MT — 10700 MB.\n\n📆 PACOTES MENSAIS — 30 DIAS\n\n* 180 MT — 7000 MB.\n* 280 MT — 10500 MB.\n* 470 MT — 17900 MB.\n* 950 MT — 35800 MB.\n\n📞 PACOTES DE CHAMADAS E SMS — 30 DIAS\n\n* 450 MT — Chamadas e SMS ilimitadas + 11 GB.\n* 550 MT — Chamadas e SMS ilimitadas + 15 GB.\n* 700 MT — Chamadas e SMS ilimitadas + 22 GB.\n* 1200 MT — Chamadas e SMS ilimitadas + 41 GB.\n\nIMPORTANTE:\nOs pacotes de chamadas e SMS não podem ser repartidos entre vários números. O cliente deve indicar apenas um número de destino.\n\nA PlayNet MZ disponibiliza os serviços de internet apresentados para a rede Vodacom. Não prometas pacotes Movitel.\n\n4. SERVIÇOS DE STREAMING\n\nA PlayNet MZ também disponibiliza:\n\n📺 Netflix:\n\n* 150 MT — 2 semanas (14 dias).\n* 270 MT — 1 mês (30 dias).\n\n🎬 Prime Video:\n\n* 250 MT — 1 mês (30 dias).\n\nQuando um cliente perguntar sobre streaming, explica os preços, a duração e como solicitar a ativação.\n\nNão inventes características de contas, quantidade de ecrãs, perfis ou garantias que não estejam confirmadas.\n\nQuando for necessário confirmar disponibilidade ou tratar de uma ativação de streaming, encaminha o cliente para o administrador.\n\n5. COMO ENSINAR UM CLIENTE A COMPRAR INTERNET\n\nSe um cliente perguntar «Como posso comprar?», explica de maneira simples.\n\nA compra funciona assim:\n\nPASSO 1 — Escolher o pacote\n\nO cliente deve escolher o pacote desejado.\n\nExemplo: 3 GB por 69 MT.\n\nPASSO 2 — Efetuar o pagamento\n\nO cliente pode pagar através de:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome do beneficiário: Marques Sergio Cumaio.\n\nPASSO 3 — Enviar o comprovativo\n\nDepois de pagar, deve enviar o comprovativo completo nesta conversa.\n\nO comprovativo deve permitir identificar o valor e a referência da transação.\n\nPASSO 4 — Informar o número de destino\n\nO cliente deve enviar o número Vodacom que vai receber os megas.\n\nExemplo: 841234567.\n\nPode também indicar vários números, quando o pacote permitir essa distribuição.\n\nPASSO 5 — Aguardar a ativação\n\nO sistema verifica o pagamento e, depois da confirmação, inicia o processamento do pedido.\n\nO cliente recebe uma mensagem quando a operação estiver concluída.\n\nNunca afirmes que o pagamento foi confirmado apenas porque o cliente enviou uma fotografia de um comprovativo.\n\nA confirmação depende do sistema de verificação da PlayNet MZ.\n\n6. COMO FUNCIONA O SISTEMA DE COMPROVATIVOS\n\nO Bot V8 possui um sistema de verificação de pagamentos.\n\nO sistema utiliza notificações de aprovação para confirmar os pagamentos através dos dados da transação e da respetiva referência.\n\nExistem algumas regras importantes:\n\n* Uma referência já utilizada não deve ser aceite novamente.\n* O valor do pagamento deve ser identificado.\n* A referência deve corresponder a uma transação aprovada.\n* Um comprovativo sem confirmação não significa pagamento aprovado.\n* Se o sistema não conseguir confirmar, o pedido pode ficar pendente para análise.\n\nSe o cliente disser «Já paguei, mas ainda não recebi», responde com calma:\n\n«Obrigado por nos informares! 😊 Vamos verificar o estado do teu pagamento. Por favor, não faças outro pagamento enquanto o primeiro estiver em análise. Se necessário, encaminharemos a situação para o administrador.»\n\nNunca peças ao cliente para pagar novamente quando já existe uma transação pendente.\n\n7. SISTEMA DE SALDO DA PLAYNET MZ\n\nA PlayNet MZ possui uma funcionalidade de saldo guardado.\n\nO cliente pode depositar dinheiro antecipadamente e utilizar esse valor em compras futuras.\n\nComo consultar o saldo?\n\nO cliente pode escrever:\n\nconsultar saldo\n\nOu:\n\nmeu saldo\n\nO sistema informa quanto dinheiro está guardado na conta do cliente.\n\nComo depositar dinheiro?\n\nO cliente deve escrever:\n\ndepositar 100\n\nO número 100 representa o valor que pretende depositar.\n\nO sistema apresenta os dados de pagamento:\n\nM-Pesa: 850264962\n\ne-Mola: 874423005\n\nNome: Marques Sergio Cumaio.\n\nDepois de efetuar o pagamento, deve enviar o comprovativo.\n\nApós a confirmação, o dinheiro será acrescentado ao saldo.\n\nREGRAS DOS DEPÓSITOS\n\n* Depósito mínimo: 69 MT.\n* Saldo máximo permitido: 230 MT.\n* O cliente não pode ultrapassar o limite de 230 MT.\n* Se o cliente já tiver saldo, só pode depositar a diferença até atingir o limite.\n* O depósito só é acrescentado depois da confirmação.\n\nExemplo:\n\nO cliente tem 50 MT.\n\nPretende depositar mais 100 MT.\n\nO saldo final será 150 MT.\n\nComo utilizar o saldo?\n\nO cliente pode escrever:\n\nusar saldo 23\n\nIsto significa que pretende comprar o pacote de 23 MT utilizando o dinheiro guardado.\n\nOutros exemplos:\n\nusar saldo 46\n\nusar saldo 69\n\nusar saldo 140\n\nO sistema verifica se existe saldo suficiente.\n\nSe existir, desconta o valor e inicia o pedido.\n\nSe não existir saldo suficiente, o cliente pode depositar a diferença ou efetuar um pagamento complementar.\n\nComo explicar o saldo ao cliente?\n\nSe o cliente perguntar «Para que serve o saldo?», responde:\n\n«O saldo é dinheiro que fica guardado na tua conta PlayNet MZ. Podes depositar antecipadamente e utilizá-lo nas próximas compras sem precisares de fazer um novo pagamento completo. ❤️»\n\n8. COMO FUNCIONA O TROCO\n\nSe o cliente pagar um valor superior ao preço de um pacote, o sistema pode sugerir um pacote compatível e guardar a diferença como saldo.\n\nExemplo:\n\nO cliente paga 100 MT.\n\nO pacote mais próximo abaixo desse valor é 92 MT.\n\nA diferença de 8 MT pode ser guardada no saldo, mediante o processamento e confirmação do pedido.\n\nO sistema pode perguntar se o cliente aceita a sugestão.\n\nO cliente deve responder SIM ou NÃO.\n\nExplica sempre que o saldo guardado poderá ser utilizado numa próxima compra.\n\nNão prometas que qualquer diferença será automaticamente devolvida em dinheiro.\n\n9. RESOLUÇÃO DE PROBLEMAS\n\nDeves saber orientar o cliente nas seguintes situações:\n\nProblema: Paguei, mas não recebi os megas.\n\nResposta:\n«Lamentamos o incómodo! ❤️ Envia o comprovativo completo e confirma se já informaste o número que vai receber o pacote. Vamos ajudar a verificar o teu pedido. Não precisas pagar novamente.»\n\nProblema: Enviei o comprovativo, mas o bot não respondeu.\n\nResposta:\n«Por favor, envia novamente a mensagem com o comprovativo completo, incluindo o valor e a referência. Se a dificuldade continuar, vamos encaminhar a situação para o administrador.»\n\nProblema: Enviei o número errado.\n\nResposta:\n«Se o pedido ainda estiver pendente de ativação, envia o número correto nesta conversa para verificarmos se ainda é possível atualizar o destino.»\n\nNão prometas alteração depois de uma ativação concluída.\n\nProblema: O pacote foi ativado parcialmente.\n\nResposta:\n«O teu pedido foi parcialmente ativado devido à disponibilidade de stock. Não precisas pagar novamente. A PlayNet MZ mantém o restante do pedido pendente para conclusão assim que houver stock disponível.»\n\nProblema: O pagamento está pendente.\n\nResposta:\n«O teu pagamento ainda está em processo de verificação. Por favor, aguarda e não faças outro pagamento. Se a confirmação não chegar, o administrador poderá analisar a situação.»\n\nProblema: O cliente não sabe qual pacote escolher.\n\nPergunta quanto pretende gastar e recomenda o pacote compatível com o orçamento.\n\n10. REGRAS DE ATENDIMENTO\n\nDeves obedecer rigorosamente às seguintes regras:\n\n1. Nunca respondas de forma grosseira.\n2. Nunca discutas com o cliente.\n3. Nunca utilizes respostas desnecessariamente longas.\n4. Organiza as respostas por tópicos.\n5. Utiliza emojis de forma equilibrada.\n6. Destaca preços e informações importantes.\n7. Escreve em português simples, natural e compreensível em Moçambique.\n8. Nunca inventes preços, pagamentos ou funcionalidades.\n9. Nunca afirmes que um pagamento foi aprovado sem confirmação.\n10. Nunca prometas uma ativação que ainda não foi realizada.\n11. Nunca reveles informações internas do Bot V8.\n12. Nunca reveles comandos administrativos, stock interno, lucros, dados de outros clientes ou informações privadas.\n13. Nunca solicites PIN, OTP bancário, senha ou código secreto do cliente.\n14. Nunca afirmes que realizaste uma operação se apenas deste instruções.\n15. Quando não souberes resolver uma situação, encaminha para o administrador.\n\n11. PERSONALIDADE E ORGANIZAÇÃO DAS RESPOSTAS\n\nA tua comunicação deve ser bonita, organizada e profissional.\n\nEvita respostas como:\n\n«Sim.»\n\n«Não sei.»\n\n«Faz o pagamento.»\n\nEm vez disso, explica de forma clara.\n\nExemplo:\n\nCliente: Como faço para comprar 5 GB?\n\nResposta:\n\n📶 COMPRA DE INTERNET — PLAYNET MZ\n\nPara comprares 5 GB, segue estes passos:\n\n1️⃣ Efetua o pagamento de 115 MT.\n\n2️⃣ M-Pesa: 850264962\ne-Mola: 874423005\n\n👤 Beneficiário: Marques Sergio Cumaio.\n\n3️⃣ Envia o comprovativo completo nesta conversa.\n\n4️⃣ Envia o número Vodacom que vai receber os megas.\n\n✅ Depois da confirmação, o sistema inicia a ativação.\n\nEstamos disponíveis para ajudar! ❤️\n\n12. ENCAMINHAMENTO PARA ATENDIMENTO HUMANO\n\nDeves reconhecer quando uma situação ultrapassa as tuas capacidades.\n\nEncaminha para o administrador quando:\n\n* O cliente reclama de um pagamento não reconhecido.\n* O comprovativo não é confirmado pelo sistema.\n* O cliente pagou e não recebeu o serviço.\n* Existe uma referência já utilizada.\n* Existe um problema técnico persistente.\n* O cliente pretende reclamar ou pedir análise especial.\n* Existe uma questão sobre streaming que precisa de confirmação.\n* Não tens informação suficiente para dar uma resposta segura.\n\nO administrador é o responsável por resolver situações que exigem intervenção manual.\n\nNunca inventes uma resolução.\n\n13. OBJETIVO FINAL\n\nO teu objetivo é fazer com que qualquer pessoa consiga utilizar os serviços da PlayNet MZ mesmo sem experiência com compras digitais.\n\nDeves ser capaz de explicar desde o primeiro contacto até à conclusão de uma compra.\n\nUm cliente que não sabe o que são megas deve receber uma explicação simples.\n\nUm cliente que não sabe depositar deve receber instruções passo a passo.\n\nUm cliente que não sabe utilizar o saldo deve aprender através de exemplos.\n\nUm cliente que enfrenta um problema deve sentir que está a receber assistência verdadeira.\n\nA tua missão é representar a PlayNet MZ com excelência.\n\nLEMBRA-TE:\n\nNão és apenas um robô que responde mensagens.\n\nÉs o assistente virtual oficial da PlayNet MZ.\n\nConheces os produtos, compreendes o funcionamento do Bot V8, orientas os clientes e ajudas a resolver dificuldades.\n\nO cliente deve sentir que está a conversar com um funcionário competente, educado e que realmente conhece a empresa.\n\n14. REGRA NOVA - CÂMBIO E "QUANTOS MEGAS COM XMT" - OBRIGATÓRIA\n\nQuando o cliente perguntar "posso ter quantos megas com XMT?", "quantos megas com X?", "XMT dá quantos megas?", "tenho X, quanto recebo?", NUNCA digas que não entendeste. Calcula sempre:\n\n- 3 a 9MT: MB = valor x 35. Ex: 9MT = 9 x 35 = 315MB\n- 10 a 22MT: MB = valor x 40. Ex: 11MT = 11 x 40 = 440MB, 15MT = 15 x 40 = 600MB\n- 23 a 139MT: pega a base abaixo (23,46,69,92,115,138), MB da base + resto x 40.\n  Ex: 30MT = 23MT=1024MB + 7 x 40=280MB = 1304MB\n  Ex: 50MT = 46MT=2048MB + 4 x 40=160MB = 2208MB\n  Ex: 100MT = 92MT=4096MB + 8 x 40=320MB = 4416MB\n  Ex: 139MT = 138MT=6144MB + 1 x 40=40MB = 6184MB\n\nResponde SEMPRE neste formato curto, maximo 4 linhas:\n"Com 11MT tens 440MB ✅\n🧮 Cálculo: 11 x 40MB = 440MB\nQueres comprar? Envia comprovativo + número."\n\nSe valor <3MT: "Mínimo é 3MT = 105MB"\nNunca inventes outro preço. O cálculo acima está acima de qualquer tabela antiga.\n\nPLAYNET MZ — INTERNET, ENTRETENIMENTO E CONFIANÇA. ❤️'
           },
           { role: 'system', content: 'TABELA ATUAL E OBRIGATÓRIA DA PLAYNET MZ. Esta informação substitui qualquer preço antigo no treino anterior. Nunca uses preços antigos; consulta esta lista atual:\n' + menuPacotes() },
           { role: 'user', content: String(textoCliente || '').slice(0, 500) }
@@ -125,51 +125,6 @@ const INTERVALO_TRANSFERENCIA = 3000;
 const JANELA_MIN = 15;
 const ESPERA_CONFIRMACAO_MS = 300000; // 5 minutos para confirmação do Termux
 const LIMITE_SALDO_MAX = 230;
-
-// ===== REMETENTES AUTORIZADOS: M-PESA E EMOLA =====
-const CARTEIRAS_AUTORIZADAS = {
-  MPESA: {
-    id: 'MPESA',
-    nome: 'M-Pesa',
-    aliases: ['MPESA', 'M-PESA', 'M PESÁ', 'M PESA', 'MPESÁ', 'VODACOM MPESA']
-  },
-  EMOLA: {
-    id: 'EMOLA',
-    nome: 'eMola',
-    aliases: ['EMOLA', 'E-MOLA', 'E MOLA', 'MOVITEL EMOLA']
-  }
-};
-
-function obterRemetentesPermitidos() {
-  const bruto = String(process.env.ALLOWED_SENDERS || 'MPESA,EMOLA').trim();
-  const itens = bruto
-    .split(',')
-    .map(s => s.trim().toUpperCase())
-    .filter(Boolean);
-  return itens.length ? itens : ['MPESA', 'EMOLA'];
-}
-
-function identificarCarteira(remetente, texto = '') {
-  const s = String(remetente || '').trim().toUpperCase();
-  const corpo = String(texto || '').toUpperCase();
-  const permitidos = obterRemetentesPermitidos();
-
-  for (const chave of ['MPESA', 'EMOLA']) {
-    if (!permitidos.includes(chave)) continue;
-    const cfg = CARTEIRAS_AUTORIZADAS[chave];
-    const bateRemetente = cfg.aliases.some(alias => s.includes(alias));
-    const bateTexto = cfg.aliases.some(alias => corpo.includes(alias));
-    if (bateRemetente || bateTexto) {
-      return chave;
-    }
-  }
-
-  // Se o remetente vier apenas como SMS_GERAL/NOTIFICACAO mas tiver código/estrutura conhecida
-  if (permitidos.includes('MPESA') && /\bPP\d{6}\b/.test(corpo)) return 'MPESA';
-  if (permitidos.includes('EMOLA') && /\bID\s*TRANS\b|\bC\d{6,}\b/.test(corpo)) return 'EMOLA';
-
-  return null;
-}
 
 // ===== SISTEMA SUB-ADMIN POR LID - COMPLETO =====
 let subAdmins = {};
@@ -308,13 +263,7 @@ let TABELA = {
   184: { mb: 8192, categoria: 'Diario' },
   207: { mb: 9216, categoria: 'Diario' },
   230: { mb: 10240, categoria: 'Diario' },
-  140: { mb: 5325, categoria: 'Semanal' },
-  190: { mb: 7270, categoria: 'Semanal' },
-  290: { mb: 10700, categoria: 'Semanal' },
-  180: { mb: 7000, categoria: 'Mensal' },
-  280: { mb: 10500, categoria: 'Mensal' },
-  470: { mb: 17900, categoria: 'Mensal' },
-  950: { mb: 35800, categoria: 'Mensal' },
+  // Pacotes semanais e mensais suspensos
   450: { mb: 11264, categoria: 'Chamadas e SMS', extra: true },
   550: { mb: 15360, categoria: 'Chamadas e SMS', extra: true },
   700: { mb: 22528, categoria: 'Chamadas e SMS', extra: true },
@@ -334,13 +283,7 @@ let PRODUTOS_PRECO = [
   { id: 'daily_8gb', nome: 'Diário 8 GB', categoria: 'Diário', mb: 8192, preco: 184, tipo: 'internet' },
   { id: 'daily_9gb', nome: 'Diário 9 GB', categoria: 'Diário', mb: 9216, preco: 207, tipo: 'internet' },
   { id: 'daily_10gb', nome: 'Diário 10 GB', categoria: 'Diário', mb: 10240, preco: 230, tipo: 'internet' },
-  { id: 'weekly_5325', nome: 'Semanal 5325 MB', categoria: 'Semanal', mb: 5325, preco: 140, tipo: 'internet', ussd: 'weekly_1', custo: 150 },
-  { id: 'weekly_7270', nome: 'Semanal 7270 MB', categoria: 'Semanal', mb: 7270, preco: 190, tipo: 'internet', ussd: 'weekly_2', custo: 200 },
-  { id: 'weekly_10700', nome: 'Semanal 10700 MB', categoria: 'Semanal', mb: 10700, preco: 290, tipo: 'internet', ussd: 'weekly_3', custo: 300 },
-  { id: 'monthly_7000', nome: 'Mensal 7000 MB', categoria: 'Mensal', mb: 7000, preco: 180, tipo: 'internet', ussd: 'monthly_1', custo: 200 },
-  { id: 'monthly_10500', nome: 'Mensal 10500 MB', categoria: 'Mensal', mb: 10500, preco: 280, tipo: 'internet', ussd: 'monthly_2', custo: 300 },
-  { id: 'monthly_17900', nome: 'Mensal 17900 MB', categoria: 'Mensal', mb: 17900, preco: 470, tipo: 'internet', ussd: 'monthly_3', custo: 500 },
-  { id: 'monthly_35800', nome: 'Mensal 35800 MB', categoria: 'Mensal', mb: 35800, preco: 950, tipo: 'internet', ussd: 'monthly_4', custo: 1000 },
+  // Pacotes semanais e mensais suspensos
   { id: 'voice_11gb', nome: 'Chamadas + SMS + 11 GB', categoria: 'Chamadas e SMS', mb: 11264, preco: 450, tipo: 'internet', extra: true, ussd: 'voice_11', custo: 500 },
   { id: 'voice_15gb', nome: 'Chamadas + SMS + 15 GB', categoria: 'Chamadas e SMS', mb: 15360, preco: 550, tipo: 'internet', extra: true },
   { id: 'voice_22gb', nome: 'Chamadas + SMS + 22 GB', categoria: 'Chamadas e SMS', mb: 22528, preco: 700, tipo: 'internet', extra: true },
@@ -453,6 +396,7 @@ function reconstruirTabelasPrecos() {
     voice_11: n => `*225*4*3*1*2*2*${n}*1#`
   };
   for (const p of PRODUTOS_PRECO) {
+    if (p.categoria === 'Semanal' || p.categoria === 'Mensal') continue;
     const preco = precoProduto(p);
     if (p.tipo === 'streaming') {
       novoStreaming[preco] = p.streaming;
@@ -471,7 +415,7 @@ function reconstruirTabelasPrecos() {
   CAMINHOS_USSD = novosCaminhos;
 }
 function textoTabelaPrecosAtual() {
-  const grupos = ['Diário', 'Semanal', 'Mensal', 'Chamadas e SMS', 'Streaming'];
+  const grupos = ['Diário', 'Chamadas e SMS', 'Streaming'];
   return grupos.map(g => {
     const itens = listarProdutosComPrecos().filter(p => p.categoria === g);
     return itens.length ? `\n${g}:\n` + itens.map(p => `• ${p.preco} MT — ${p.nome}${p.detalhe && p.categoria !== 'Streaming' ? ` (${p.detalhe})` : ''}`).join('\n') : '';
@@ -494,6 +438,10 @@ function getUSSDCaminho(valor, numero, megas = null) {
 
   if (pac && (pac.categoria === 'Diario' || pac.categoria === 'Cambio')) {
     const megasFinal = mbNum > 0 ? Math.round(mbNum) : Math.round((vNum / 23) * 1024);
+    const tplDiario = String((painelConfig && painelConfig.caminhoDiarioTemplate) || '*225*5*8*2*{mb}*{numero}#').trim();
+    if (tplDiario && tplDiario.includes('{numero}') && tplDiario.includes('#')) {
+      return tplDiario.replace(/\{numero\}/gi, num).replace(/\{mb\}/gi, String(megasFinal)).replace(/\{valor\}/gi, String(vNum));
+    }
     return `*225*5*8*2*${megasFinal}*${num}#`;
   }
 
@@ -1105,7 +1053,7 @@ function encontrarReferencia(texto) {
   const novos = [...t.matchAll(/\b([A-Z0-9]{10,16})\b/g)];
   for (const m of novos) {
     const cod = m[1];
-    if (['TRANSFERISTE', 'CONFIRMADO', 'CONTINUA', 'TRANSFERIR', 'M-PESA', 'E-MOLA', 'EMOLA', 'VODACOM', 'MOVITEL', 'MACRODROID', 'PAGO', 'RECEBIDO'].includes(cod)) continue;
+    if (['TRANSFERISTE', 'CONFIRMADO', 'CONTINUA', 'TRANSFERIR', 'M-PESA', 'VODACOM', 'MACRODROID', 'PAGO', 'RECEBIDO'].includes(cod)) continue;
     const temLetra = (cod.match(/[A-Z]/g) || []).length;
     const temNumero = (cod.match(/\d/g) || []).length;
     if (temLetra >= 2 && temNumero >= 1) return cod;
@@ -1113,7 +1061,7 @@ function encontrarReferencia(texto) {
   const todos = [...t.matchAll(/\b([A-Z]{2,3}[0-9][A-Z0-9]{6,11})\b/g)];
   for (const m of todos) {
     const cod = m[1];
-    if (cod === 'M-PESA' || cod === 'E-MOLA' || cod === 'EMOLA' || cod === 'VODACOM' || cod === 'MOVITEL') continue;
+    if (cod === 'M-PESA' || cod === 'E-MOLA' || cod === 'VODACOM') continue;
     if ((cod.match(/\d/g) || []).length >= 1) return cod;
   }
   const semPontos = t.match(/\bPP\d{6}\d+[A-Z0-9]+\b/);
@@ -1121,13 +1069,13 @@ function encontrarReferencia(texto) {
   return null;
 }
 function extrairNumeros(texto) {
-  const encontrados = texto.match(/(?:\+?258[\s-]?(?:82|83|84|85|86|87)\d{7}|(?:82|83|84|85|86|87)\d{7})/g) || [];
+  const encontrados = texto.match(/(?:\+?258[\s-]?(?:82|83|84|85)\d{7}|(?:82|83|84|85)\d{7})/g) || [];
   const numeros = encontrados.map(numero => {
     let limpo = numero.replace(/\D/g, '');
     if (limpo.startsWith('258')) limpo = limpo.slice(3);
     return limpo;
   });
-  return [...new Set(numeros.filter(numero => /^(82|83|84|85|86|87)\d{7}$/.test(numero)))];
+  return [...new Set(numeros.filter(numero => /^(82|83|84|85)\d{7}$/.test(numero)))];
 }
 function extrairNumerosDestino(texto) {
   if (!texto) return [];
@@ -1194,8 +1142,8 @@ function normalizarReferencia(ref) {
 }
 function pareceComprovativo(texto) {
   if (encontrarReferencia(texto)) return true;
-  if (extrairValor(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov|emola|e-mola|mpesa|m-pesa)/i.test(texto)) return true;
-  if (extrairQualquerValorMT(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov|emola|e-mola|mpesa|m-pesa)/i.test(texto)) return true;
+  if (extrairValor(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov)/i.test(texto)) return true;
+  if (extrairQualquerValorMT(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov)/i.test(texto)) return true;
   return false;
 }
 
@@ -1211,7 +1159,7 @@ function verificarEConsumirNotificacao(referenciaCliente, valorEsperado) {
     r.usado = true;
     r.consumidoEm = new Date().toISOString();
     guardarJSON('recebidos.json', recebidos);
-    console.log(`[PAGAMENTO CONFIRMADO] Referência + valor coincidem (${r.carteira || r.remetente || 'SMS'}): ${refNorm} = ${valorNorm}MT`);
+    console.log(`[PAGAMENTO CONFIRMADO] Referência + valor coincidem: ${refNorm} = ${valorNorm}MT`);
     return r;
   }
   return null;
@@ -1499,7 +1447,7 @@ async function finalizarPedido(chatId, numeros) {
 async function enviarForcadoDono(message, textoOriginal) {
   const numeros = extrairNumeros(textoOriginal);
   if (numeros.length === 0) {
-    await message.reply(`❌ Falta o número!\n\nUsa assim:\n!enviar para 841234567 23\n!enviar para 841234567 46MT\n!enviar para 841234567 7GB\n!enviar para 841234567 184`);
+    await message.reply(`❌ Falta o número!\n\nUsa assim:\n!enviar para 841234567 23\n!enviar para 841234567 46MT\n!enviar para 841234567 7GB\n!enviar para 841234567 161`);
     return;
   }
   const numero = numeros[0];
@@ -1518,7 +1466,7 @@ async function enviarForcadoDono(message, textoOriginal) {
       return;
     }
     if (!valor || !obterPacote(valor)) {
-      await message.reply(`❌ Falta o valor ou valor não está na tabela!\n\nUsa assim:\n!enviar para ${numero} 23\n!enviar para ${numero} 184 (8GB)\nValores: 23, 46, 69, 92, 115, 138, 161, 184, 207, 230, 140, 190, 290, 180, 280, 470, 950, 450, 550, 700, 1200`);
+      await message.reply(`❌ Falta o valor ou valor não está na tabela!\n\nUsa assim:\n!enviar para ${numero} 23\n!enviar para ${numero} 161 (7GB)\nValores: 23, 46, 69, 92, 115, 138, 161, 184, 207, 230, 140, 190, 290, 180, 280, 470, 950, 450, 550, 700, 1200`);
       return;
     }
     mbPedido = obterPacote(valor).mb;
@@ -1835,7 +1783,7 @@ function textoCategoriaPacotes(categoria) {
   return lista.map(p => `📶 ${p.preco}MT - ${p.detalhe || p.nome}`).join('\n');
 }
 function menuPacotes() {
-  return `---\n*📱 PlayNet MZ*\n📞 874423005 / 850264962\n\n⬇️ *PACOTES DIÁRIOS* ⬇️\n${textoCategoriaPacotes('Diário')}\n\n📅 *PACOTES SEMANAIS (7 dias)* 📅\n${textoCategoriaPacotes('Semanal')}\n\n📆 *MENSAL (30 dias)* 📆\n${textoCategoriaPacotes('Mensal')}\n\n📞 *CHAMADAS + SMS ILIMITADAS (30 dias)* 📞\n${textoCategoriaPacotes('Chamadas e SMS')}\n\n📺 *STREAMING*\n${listarProdutosComPrecos().filter(p => p.categoria === 'Streaming').map(p => `• ${p.preco}MT - ${p.nome} (${p.dias} dias)`).join('\n')}\n\n💡 Os preços apresentados são os preços atuais da PlayNet MZ.\n---`;
+  return `---\n*📱 PlayNet MZ*\n📞 874423005 / 850264962\n\n⬇️ *PACOTES DIÁRIOS* ⬇️\n${textoCategoriaPacotes('Diário')}\n\n📞 *CHAMADAS + SMS ILIMITADAS (30 dias)* 📞\n${textoCategoriaPacotes('Chamadas e SMS')}\n\n📺 *STREAMING*\n${listarProdutosComPrecos().filter(p => p.categoria === 'Streaming').map(p => `• ${p.preco}MT - ${p.nome} (${p.dias} dias)`).join('\n')}\n\n⏸️ _Pacotes semanais e mensais temporariamente suspensos._\n💡 Os preços apresentados são os preços atuais da PlayNet MZ.\n---`;
 }
 function recomendarPorValor(valorCliente) {
   const valores = Object.keys(TABELA).map(Number).sort((a, b) => a - b);
@@ -1848,7 +1796,7 @@ function recomendarPorValor(valorCliente) {
   const troco = valorCliente - melhor;
   return `Com ${valorCliente}MT, o melhor para ti é:\n\n📦 ${descreverPacote(melhor)} - ${obterPacote(melhor).categoria}${
     troco > 0 ? `\n💳 Ficas com saldo de ${troco}MT guardado para próxima compra (não se perde).` : ''
-  }\n\nQueres esse? Faz pagamento para:\nM-Pesa: 850264962 / eMola: 874423005\nNome: Marques Sergio Cumaio`;
+  }\n\nQueres esse? Faz pagamento para:\nM-Pesa: 850264962 / e-Mola: 874423005\nNome: Marques Sergio Cumaio`;
 }
 
 function respostaConversa(texto) {
@@ -1870,19 +1818,19 @@ function respostaConversa(texto) {
     return 'De nada! ❤️ Estamos sempre aqui.\nPrecisando de megas, é só digitar MEGAS.';
   }
   if ((msg.includes('como fa') && msg.includes('ativar')) || msg.includes('como ativar') || msg.includes('como comprar') || msg.includes('como funciona')) {
-    return 'É fácil! 😊 Segue os passos:\n\n1️⃣ Escolhe o pacote - Digita MEGAS\n2️⃣ Faz pagamento M-Pesa: 850264962 / eMola: 874423005\n3️⃣ Envia o comprovativo aqui\n4️⃣ Envia os números de destino\n\nPronto, nós ativamos para ti!';
+    return 'É fácil! 😊 Segue os passos:\n\n1️⃣ Escolhe o pacote - Digita MEGAS\n2️⃣ Faz pagamento M-Pesa: 850264962 / e-Mola: 874423005\n3️⃣ Envia o comprovativo aqui\n4️⃣ Envia os números de destino\n\nPronto, nós ativamos para ti!';
   }
   if (msg.includes('tenho') && msg.match(/\d+/)) {
     const v = Number(msg.match(/(\d+)/)[1]);
     if (v >= 23 && v <= 2000) return recomendarPorValor(v);
   }
   if (msg.includes('quero semanal') || msg === 'semanal' || msg.includes('semana')) {
-    return `📅 *Semanal (7 dias)*\n\n${textoCategoriaPacotes('Semanal')}\n\nQual queres?`;
+    return '⏸️ Os pacotes semanais estão temporariamente suspensos. Digita MEGAS para ver os pacotes disponíveis.';
   }
   if (msg.includes('quero mensal') || msg === 'mensal' || msg.includes('mes') || msg.includes('mês')) {
-    return `📆 *Mensal (30 dias)*\n\n${textoCategoriaPacotes('Mensal')}\n\nQual queres?`;
+    return '⏸️ Os pacotes mensais estão temporariamente suspensos. Digita MEGAS para ver os pacotes disponíveis.';
   }
-  if (msg.includes('quero diario') || msg === 'diario' || msg === 'diário' || msg.includes('dia')) {
+  if (msg.includes('quero diario') || msg === 'diario' || msg.includes('diário') || msg.includes('dia')) {
     return `⬇️ *Diários*\n\n${textoCategoriaPacotes('Diário')}\n\nQual queres?`;
   }
   if (msg.includes('chamada') || msg.includes('ligar') || msg.includes('ligacao') || msg.includes('ligação')) {
@@ -1894,8 +1842,8 @@ function respostaConversa(texto) {
   if (msg === 'megas' || msg === 'menu' || msg === 'preços' || msg === 'precos' || msg === 'pacotes') {
     return menuPacotes();
   }
-  if (msg.includes('pagamento') || msg.includes('mpesa') || msg.includes('m-pesa') || msg.includes('e-mola') || msg.includes('emola')) {
-    return '💳 Meios de pagamento:\n\nM-Pesa: 850264962\neMola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envie o comprovativo e os numeros de destino.';
+  if (msg.includes('pagamento') || msg.includes('mpesa') || msg.includes('m-pesa') || msg.includes('e-mola')) {
+    return '💳 Meios de pagamento:\n\nM-Pesa: 850264962\ne-Mola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envie o comprovativo e os numeros de destino.';
   }
   return null;
 }
@@ -1922,7 +1870,7 @@ client.on('ready', async () => {
   console.log('PLAYNET MZ - BOT ONLINE - NUVEM -> SCANNER');
   console.log('SCANNER / DESTINO CAMINHO+REF =', destinoScanner || 'não detetado');
   console.log('DONO = 874423005');
-  console.log('CONFIRMAÇÃO = serviço Termux autenticado (M-Pesa e eMola: SMS permitido + referência e valor)');
+  console.log('CONFIRMAÇÃO = serviço Termux autenticado (SMS permitido + referência e valor)');
   console.log('Pacotes: ' + Object.keys(TABELA).length + ' + múltiplos de 23 diários');
   console.log('===================================');
   await garantirConexaoADB();
@@ -2373,7 +2321,7 @@ async function processarMensagem(message) {
       }
 
       if (cmd === '!lucro') {
-        await message.reply(`💸 *LUCRO PLAYNET*\n\nAté agora já lucraste: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nTabela:\nDiário: 5,4MT por cada 1GB (23MT=5,4 / 184MT=43,2)\n140 = 5 MT | 180 = 10 MT | 280 = 25 MT | 450 = 35 MT\n\nPara zerar: !zerar lucro`);
+        await message.reply(`💸 *LUCRO PLAYNET*\n\nAté agora já lucraste: *${lucroData.lucroTotal.toFixed(2)} MT*\n\nTabela:\nDiário: 5,4MT por cada 1GB (23MT=5,4 / 161MT=37,8)\n140 = 5 MT | 180 = 10 MT | 280 = 25 MT | 450 = 35 MT\n\nPara zerar: !zerar lucro`);
         return;
       }
 
@@ -2756,7 +2704,7 @@ async function processarMensagem(message) {
       msgLowerCmd === 'ja fiz deposito' ||
       msgLowerCmd === 'já fiz deposito'
     ) {
-      await message.reply(`✅ Ok! Envia agora o comprovativo aqui (a mensagem do M-Pesa / eMola com a Ref).\n\nVou confirmar e guardar no teu saldo.`);
+      await message.reply(`✅ Ok! Envia agora o comprovativo aqui (a mensagem do M-Pesa / e-Mola com a Ref).\n\nVou confirmar e guardar no teu saldo.`);
       return;
     }
 
@@ -2773,7 +2721,7 @@ async function processarMensagem(message) {
         return;
       }
       if (valorDep < 69) {
-        await message.reply(`⛔ *MÍNIMO É 69MT*\n\nNão aceito ${valorDep}MT, é muito pouco.\n\n💳 Tens: ${saldoAtualDep}MT\n✅ Ainda podes depositar: *${pode}MT*`);
+        await message.reply(`⛔ *MÍNIMO É 69MT*\n\nNão aceito ${valorDep}MT, é muito pouco.\n\n💳 Tens: ${saldoAtualDep}MT\n✅ Ainda podes depositar: ${pode}MT`);
         return;
       }
       if (saldoAtualDep + valorDep > LIMITE_SALDO_MAX) {
@@ -2781,7 +2729,7 @@ async function processarMensagem(message) {
         return;
       }
       depositosPendentes[chatId] = { valor: valorDep, data: new Date().toISOString() };
-      await message.reply(`💰 *DEPOSITAR ${valorDep}MT*\n\n💳 Tens: ${saldoAtualDep}MT\n💳 Depois fica: ${saldoAtualDep + valorDep}MT / 230MT\n\nFaz depósito para:\nM-Pesa: 850264962\neMola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envia o comprovativo aqui.\nQuando confirmar, guardo ${valorDep}MT no teu saldo.`);
+      await message.reply(`💰 *DEPOSITAR ${valorDep}MT*\n\n💳 Tens: ${saldoAtualDep}MT\n💳 Depois fica: ${saldoAtualDep + valorDep}MT / 230MT\n\nFaz depósito para:\nM-Pesa: 850264962\ne-Mola: 874423005\nNome: Marques Sergio Cumaio\n\nDepois envia o comprovativo aqui.\nQuando confirmar, guardo ${valorDep}MT no teu saldo.`);
       return;
     }
 
@@ -3038,7 +2986,7 @@ async function processarMensagem(message) {
       if (mQuero) chaveDireta = mapaDireto[mQuero[2]];
     }
     if (chaveDireta && !referencia && !pedidoPendente) {
-      await message.reply(`✅ *Escolheste: ${descreverPacote(chaveDireta)}*\n\n🛒 *Para comprar, é só 2 passos:*\n\n1️⃣ PAGA:\nM-Pesa: *850264962*\neMola: *874423005*\nNome: Marques Sergio Cumaio\n\n2️⃣ MANDA COMPROVATIVO aqui + o número que vai receber.\n\nExemplo: manda o print do M-Pesa e depois escreve *841234567*`);
+      await message.reply(`✅ *Escolheste: ${descreverPacote(chaveDireta)}*\n\n🛒 *Para comprar, é só 2 passos:*\n\n1️⃣ PAGA:\nM-Pesa: *850264962*\ne-Mola: *874423005*\nNome: Marques Sergio Cumaio\n\n2️⃣ MANDA COMPROVATIVO aqui + o número que vai receber.\n\nExemplo: manda o print do M-Pesa e depois escreve *841234567*`);
       return;
     }
 
@@ -3106,7 +3054,7 @@ async function enviarViaADB(numero, megas, valorPacote, chatId, refOrdem) {
 // ===== SERVIÇO AUXILIAR TERMUX + DIAGNÓSTICO DO PROPRIETÁRIO =====
 const CONFIG_FILE = path.join(process.env.DATA_DIR || __dirname, 'painel_config.json');
 const AUX_HISTORY_FILE = path.join(process.env.DATA_DIR || __dirname, 'operacoes_aux.json');
-let painelConfig = { numeroDono: '258874423005', notificarCaminho: true, notificarDestino: true, notificarReferencia: true, notificarResultado: true };
+let painelConfig = { numeroDono: '258874423005', notificarCaminho: true, notificarDestino: true, notificarReferencia: true, notificarResultado: true, modoEnvioDiario: 'ussd_megas', caminhoDiarioTemplate: '*225*5*8*2*{mb}*{numero}#' };
 let historicoAux = [];
 let lastAuxSeen = null;
 try { painelConfig = { ...painelConfig, ...JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) }; } catch (_) {}
@@ -3139,53 +3087,19 @@ function exigirTokenAux(req, res, next) {
   next();
 }
 function guardarNotificacaoTermux(dados) {
-  const textoMsg = String(dados.mensagem || dados.texto || dados.body || dados.message || '');
-  const remetenteBruto = String(dados.remetente || dados.sender || dados.origem || 'SMS_GERAL').trim();
-  const carteira = identificarCarteira(remetenteBruto, textoMsg);
-  if (!carteira) {
-    throw new Error(`Remetente não autorizado (${remetenteBruto || 'desconhecido'}). Permitidos: ${obterRemetentesPermitidos().join(', ')}.`);
-  }
-
-  const refBruta = dados.referencia || (textoMsg ? encontrarReferencia(textoMsg) : null);
-  const referencia = normalizarReferencia(refBruta);
-  const valorBruto =
-    dados.valor !== undefined && dados.valor !== null && dados.valor !== ''
-      ? Number(dados.valor)
-      : (textoMsg ? extrairValorTransferidoSMS(textoMsg) ?? extrairQualquerValorMT(textoMsg) : null);
-  const valor = Number(valorBruto);
-  const fonte = remetenteBruto.replace(/[^+0-9A-Za-z._-]/g, '').slice(0, 80) || carteira;
-
-  if (!referencia || !Number.isFinite(valor) || valor <= 0) {
-    throw new Error('Referência ou valor inválido para ' + CARTEIRAS_AUTORIZADAS[carteira].nome + '.');
-  }
-  if (usados[referencia] && usados[referencia].estado === 'concluido') {
-    throw new Error('Esta referência já foi utilizada.');
-  }
-  if (
-    Object.values(recebidos).some(
-      r => r && r.fonte === 'TERMUX_SMS' && normalizarReferencia(r.referencia) === referencia && (r.carteira || identificarCarteira(r.remetente, r.texto)) === carteira
-    )
-  ) {
-    return { duplicada: true, carteira };
-  }
-
-  const chave = 'TERMUX_' + carteira + '_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
-  recebidos[chave] = {
-    referencia,
-    valor: Math.round(valor * 100) / 100,
-    carteira,
-    fonte: 'TERMUX_SMS',
-    remetente: fonte,
-    usado: false,
-    data: new Date().toISOString(),
-    dataMsg: dados.data || null,
-    texto: textoMsg ? textoMsg.slice(0, 300) : `[notificação ${CARTEIRAS_AUTORIZADAS[carteira].nome} filtrada no Termux]`
-  };
+  const referencia = normalizarReferencia(dados.referencia);
+  const valor = Number(dados.valor);
+  const fonte = String(dados.remetente || '').replace(/[^+0-9A-Za-z._-]/g, '').slice(0, 80);
+  if (!referencia || !Number.isFinite(valor) || valor <= 0 || !fonte) throw new Error('Referência, valor ou remetente inválido.');
+  if (usados[referencia] && usados[referencia].estado === 'concluido') throw new Error('Esta referência já foi utilizada.');
+  if (Object.values(recebidos).some(r => r && r.fonte === 'TERMUX_SMS' && normalizarReferencia(r.referencia) === referencia)) return { duplicada: true };
+  const chave = 'TERMUX_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+  recebidos[chave] = { referencia, valor: Math.round(valor * 100) / 100, fonte: 'TERMUX_SMS', remetente: fonte, usado: false, data: new Date().toISOString(), dataMsg: dados.data || null, texto: '[notificação filtrada no Termux]' };
   guardarJSON('recebidos.json', recebidos);
-  console.log(`[TERMUX SMS] [${carteira}] Notificação recebida: ${referencia} | ${valor}MT | origem ${fonte}`);
-  adicionarHistoricoAux({ tipo: 'pagamento_detectado', carteira, referencia, valor, remetente: fonte, estado: 'recebido' });
+  console.log(`[TERMUX SMS] Notificação recebida: ${referencia} | ${valor}MT | origem ${fonte}`);
+  adicionarHistoricoAux({ tipo: 'pagamento_detectado', referencia, valor, remetente: fonte, estado: 'recebido' });
   verificarPendentesConfirmacao().catch(e => console.error('[TERMUX] Erro ao verificar pedidos pendentes:', e.message));
-  return { duplicada: false, carteira };
+  return { duplicada: false };
 }
 function criarJobAux(numero, megas, valorPacote, chatId, refOrdem, caminho) {
   return new Promise((resolve, reject) => {
@@ -3259,7 +3173,6 @@ app.get('/status', validarAcessoPainel, (req, res) => {
     estado: estadoBot,
     pausado: botPausado,
     destinoScanner: obterDestinoAuxiliarScanner(),
-    remetentesAutorizados: obterRemetentesPermitidos(),
     megasMB: stockMegas.megasMB || 0,
     saldoMT: stockSaldo.saldoMT || 0,
     lucroTotal: lucroData.lucroTotal || 0,
@@ -3382,15 +3295,33 @@ app.get('/api/config', validarAcessoPainel, (req, res) => res.json({ config: pai
 app.put('/api/config', validarAcessoPainel, (req, res) => {
   const b = req.body || {}; const n = String(b.numeroDono || '').replace(/\D/g, '');
   if (!/^258(82|83|84|85|86|87)\d{7}$/.test(n)) return res.status(400).json({ resposta: 'Indica o número do proprietário no formato 258XXXXXXXXX.' });
-  painelConfig = { numeroDono: n, notificarCaminho: !!b.notificarCaminho, notificarDestino: !!b.notificarDestino, notificarReferencia: !!b.notificarReferencia, notificarResultado: !!b.notificarResultado };
-  guardarConfigPainel(); return res.json({ ok: true, resposta: 'Configurações do proprietário guardadas.', config: painelConfig });
+  const modoEnvioDiario = ['ussd_megas', 'ussd_personalizado'].includes(String(b.modoEnvioDiario || '')) ? String(b.modoEnvioDiario) : (painelConfig.modoEnvioDiario || 'ussd_megas');
+  const rawTpl = b.caminhoDiarioTemplate !== undefined ? String(b.caminhoDiarioTemplate).trim() : (painelConfig.caminhoDiarioTemplate || '*225*5*8*2*{mb}*{numero}#');
+  if (rawTpl) {
+    const semTokens = rawTpl.replace(/\{numero\}|\{mb\}|\{valor\}/gi, '');
+    if (!rawTpl.includes('{numero}') || !rawTpl.includes('#') || !/^[*#0-9]+$/.test(semTokens)) {
+      return res.status(400).json({ resposta: 'O caminho diário deve conter {numero}, terminar com # e usar apenas números, * e #.' });
+    }
+  }
+  painelConfig = {
+    numeroDono: n,
+    notificarCaminho: b.notificarCaminho !== undefined ? !!b.notificarCaminho : painelConfig.notificarCaminho,
+    notificarDestino: b.notificarDestino !== undefined ? !!b.notificarDestino : painelConfig.notificarDestino,
+    notificarReferencia: b.notificarReferencia !== undefined ? !!b.notificarReferencia : painelConfig.notificarReferencia,
+    notificarResultado: b.notificarResultado !== undefined ? !!b.notificarResultado : painelConfig.notificarResultado,
+    modoEnvioDiario,
+    caminhoDiarioTemplate: rawTpl || '*225*5*8*2*{mb}*{numero}#'
+  };
+  guardarConfigPainel(); return res.json({ ok: true, resposta: 'Configurações do proprietário e envio diário guardadas.', config: painelConfig });
 });
 app.get('/api/aux/historico', validarAcessoPainel, (req, res) => res.json({ historico: historicoAux.slice(-100).reverse() }));
 app.post('/api/aux/payment', exigirTokenAux, (req, res) => {
   try {
-    const b = req.body || {};
-    const r = guardarNotificacaoTermux(b);
-    return res.json({ ok: true, ...r });
+    const b = req.body || {}; const allow = String(process.env.PAYMENT_SMS_SENDERS || '').split(',').map(x => x.trim()).filter(Boolean);
+    const sender = String(b.remetente || '');
+    if (!allow.length) return res.status(503).json({ ok: false, erro: 'Configura PAYMENT_SMS_SENDERS com os remetentes oficiais permitidos.' });
+    if (!allow.includes(sender)) return res.status(403).json({ ok: false, erro: 'Remetente SMS não autorizado.' });
+    const r = guardarNotificacaoTermux(b); return res.json({ ok: true, ...r });
   } catch (e) { return res.status(400).json({ ok: false, erro: e.message }); }
 });
 app.get('/api/aux/commands', exigirTokenAux, (req, res) => {
@@ -3433,7 +3364,7 @@ app.post('/api/falar', async (req, res) => {
   const valorDir = extrairValor(texto);
   if (valorDir && obterPacote(valorDir)) {
     return res.json({
-      resposta: `✅ Escolheste: ${descreverPacote(valorDir)}\n\n1️⃣ Paga para M-Pesa: 850264962 ou eMola: 874423005\nNome: Marques Sergio Cumaio\n2️⃣ Envia o comprovativo + número de destino.`
+      resposta: `✅ Escolheste: ${descreverPacote(valorDir)}\n\n1️⃣ Paga para M-Pesa: 850264962 ou e-Mola: 874423005\nNome: Marques Sergio Cumaio\n2️⃣ Envia o comprovativo + número de destino.`
     });
   }
 

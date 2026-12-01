@@ -3,6 +3,7 @@ const {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   Browsers
 } = require('@whiskeysockets/baileys');
 const EventEmitter = require('events');
@@ -13,7 +14,9 @@ const pino = require('pino');
 class LocalAuth {
   constructor(options = {}) {
     this.clientId = options.clientId || 'default';
-    this.dataPath = options.dataPath || path.join(process.cwd(), `.wwebjs_auth_${this.clientId}`);
+    this.dataPath =
+      options.dataPath ||
+      path.join(process.cwd(), `.wwebjs_auth_${this.clientId}`);
   }
 }
 
@@ -26,32 +29,91 @@ class Client extends EventEmitter {
     this.info = { wid: null };
     this._reconnectAttempts = 0;
     this._reconnecting = false;
+    this._reconnectTimer = null;
+    this._destroyed = false;
+  }
+
+  _getAuthDir() {
+    return (
+      (this.authStrategy && this.authStrategy.dataPath) ||
+      path.join(process.cwd(), '.wwebjs_auth_default')
+    );
+  }
+
+  async _getWaVersion() {
+    try {
+      if (typeof fetchLatestWaWebVersion === 'function') {
+        const res = await fetchLatestWaWebVersion({});
+        if (res && Array.isArray(res.version) && res.version.length === 3) {
+          return res.version;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const latest = await fetchLatestBaileysVersion();
+      if (latest && Array.isArray(latest.version) && latest.version.length === 3) {
+        return latest.version;
+      }
+    } catch (_) {}
+
+    return [2, 3000, 1025190524];
+  }
+
+  async destroy() {
+    this._destroyed = true;
+    this._reconnecting = false;
+    if (this._reconnectTimer) {
+      clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = null;
+    }
+    this.info.wid = null;
+    if (this.sock) {
+      try {
+        this.sock.ev.removeAllListeners();
+      } catch (_) {}
+      try {
+        if (typeof this.sock.ws?.close === 'function') {
+          this.sock.ws.close();
+        }
+      } catch (_) {}
+      try {
+        if (typeof this.sock.end === 'function') {
+          this.sock.end(new Error('Client destroyed'));
+        }
+      } catch (_) {}
+      this.sock = null;
+    }
   }
 
   async initialize() {
+    this._destroyed = false;
     if (this._reconnecting) return;
     this._reconnecting = true;
 
+    if (this._reconnectTimer) {
+      clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = null;
+    }
+
     try {
-      const authDir = this.authStrategy.dataPath || path.join(process.cwd(), '.wwebjs_auth_default');
+      const authDir = this._getAuthDir();
       fs.mkdirSync(authDir, { recursive: true });
 
       const { state, saveCreds } = await useMultiFileAuthState(authDir);
-      let version;
-      try {
-        const latest = await fetchLatestBaileysVersion();
-        version = latest.version;
-      } catch (_) {}
+      const version = await this._getWaVersion();
+      console.log('[BAILEYS] A iniciar socket WA versão:', version.join('.'));
 
       const logger = pino({ level: 'silent' });
       const sock = makeWASocket({
-        ...(version ? { version } : {}),
+        version,
         auth: state,
         logger,
         printQRInTerminal: false,
-        browser: Browsers.ubuntu('Chrome'),
+        browser: Browsers.macOS('Desktop'),
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000,
+        keepAliveIntervalMs: 25000,
         markOnlineOnConnect: false,
         syncFullHistory: false
       });
@@ -61,10 +123,12 @@ class Client extends EventEmitter {
       sock.ev.on('creds.update', saveCreds);
 
       sock.ev.on('connection.update', async (update) => {
+        if (this._destroyed) return;
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
           this._reconnectAttempts = 0;
+          console.log('[BAILEYS] Novo QR Code gerado com sucesso.');
           this.emit('qr', qr);
         }
 
@@ -74,36 +138,56 @@ class Client extends EventEmitter {
             const cleanId = sock.user.id.split(':')[0];
             this.info.wid = { _serialized: `${cleanId}@c.us`, user: cleanId };
           }
+          console.log('[BAILEYS] WhatsApp conectado:', this.info.wid);
           this.emit('ready');
         }
 
         if (connection === 'close') {
+          const errObj = lastDisconnect && lastDisconnect.error;
           const statusCode =
-            lastDisconnect &&
-            lastDisconnect.error &&
-            lastDisconnect.error.output
-              ? lastDisconnect.error.output.statusCode
-              : null;
+            errObj && errObj.output && errObj.output.statusCode
+              ? errObj.output.statusCode
+              : (errObj && errObj.data && errObj.data.statusCode) || null;
+          const errMsg = errObj && errObj.message ? errObj.message : 'closed';
 
-          const loggedOut = statusCode === DisconnectReason.loggedOut;
+          console.error(
+            `[BAILEYS] Conexão fechada | status=${statusCode} | motivo=${errMsg}`
+          );
+
+          const loggedOut =
+            statusCode === DisconnectReason.loggedOut || statusCode === 401;
+          const badSession =
+            statusCode === DisconnectReason.badSession ||
+            statusCode === 405 ||
+            statusCode === 403;
+
           this.emit(
             'disconnected',
             loggedOut
               ? 'logged_out'
-              : (lastDisconnect && lastDisconnect.error ? lastDisconnect.error.message : 'closed')
+              : `${errMsg}${statusCode ? ` (${statusCode})` : ''}`
           );
 
-          if (loggedOut) {
+          this._reconnectAttempts += 1;
+
+          if (loggedOut || badSession || this._reconnectAttempts >= 3) {
+            console.warn(
+              '[BAILEYS] A limpar pasta de sessão para forçar novo QR...'
+            );
             try {
               fs.rmSync(authDir, { recursive: true, force: true });
             } catch (_) {}
-            this.emit('auth_failure', 'Sessão terminada no WhatsApp.');
+            this._reconnectAttempts = 0;
+            if (loggedOut) {
+              this.emit('auth_failure', 'Sessão terminada no WhatsApp.');
+            }
           }
 
-          this._reconnectAttempts += 1;
-          const delayMs = Math.min(30000, 4000 * this._reconnectAttempts);
-          this._reconnecting = false;
-          setTimeout(() => this.initialize(), delayMs);
+          if (!this._destroyed) {
+            const delayMs = Math.min(20000, 4000 * this._reconnectAttempts);
+            this._reconnecting = false;
+            this._reconnectTimer = setTimeout(() => this.initialize(), delayMs);
+          }
         }
       });
 
@@ -127,17 +211,31 @@ class Client extends EventEmitter {
             }
 
             const rawJid = m.key.remoteJid || m.key.remoteJidAlt || '';
-            if (!rawJid || rawJid === 'status@broadcast' || rawJid.endsWith('@newsletter')) continue;
+            if (
+              !rawJid ||
+              rawJid === 'status@broadcast' ||
+              rawJid.endsWith('@newsletter')
+            ) {
+              continue;
+            }
 
             const altJid = m.key.remoteJidAlt || m.key.participantAlt || '';
             let resolvedNumber = rawJid.replace(/@.+$/, '').split(':')[0];
             if (rawJid.endsWith('@lid')) {
               if (altJid && altJid.includes('@s.whatsapp.net')) {
                 resolvedNumber = altJid.replace(/@.+$/, '').split(':')[0];
-              } else if (sock.signalRepository && sock.signalRepository.lidMapping && typeof sock.signalRepository.lidMapping.getPNForLID === 'function') {
+              } else if (
+                sock.signalRepository &&
+                sock.signalRepository.lidMapping &&
+                typeof sock.signalRepository.lidMapping.getPNForLID === 'function'
+              ) {
                 try {
-                  const pn = await sock.signalRepository.lidMapping.getPNForLID(rawJid);
-                  if (pn) resolvedNumber = String(pn).replace(/@.+$/, '').split(':')[0];
+                  const pn = await sock.signalRepository.lidMapping.getPNForLID(
+                    rawJid
+                  );
+                  if (pn) {
+                    resolvedNumber = String(pn).replace(/@.+$/, '').split(':')[0];
+                  }
                 } catch (_) {}
               }
             }
@@ -150,16 +248,17 @@ class Client extends EventEmitter {
               (msgContent.imageMessage && msgContent.imageMessage.caption) ||
               (msgContent.videoMessage && msgContent.videoMessage.caption) ||
               (msgContent.documentMessage && msgContent.documentMessage.caption) ||
-              (msgContent.buttonsResponseMessage && msgContent.buttonsResponseMessage.selectedDisplayText) ||
+              (msgContent.buttonsResponseMessage &&
+                msgContent.buttonsResponseMessage.selectedDisplayText) ||
               (msgContent.listResponseMessage && msgContent.listResponseMessage.title) ||
               '';
 
             const hasMedia = Boolean(
               msgContent.imageMessage ||
-              msgContent.videoMessage ||
-              msgContent.documentMessage ||
-              msgContent.audioMessage ||
-              msgContent.stickerMessage
+                msgContent.videoMessage ||
+                msgContent.documentMessage ||
+                msgContent.audioMessage ||
+                msgContent.stickerMessage
             );
 
             const wrappedMessage = {
@@ -193,12 +292,13 @@ class Client extends EventEmitter {
         }
       });
     } catch (err) {
+      console.error('[BAILEYS] Erro fatal no initialize:', err.message);
       this._reconnectAttempts += 1;
-      const delayMs = Math.min(30000, 5000 * this._reconnectAttempts);
-      setTimeout(() => {
-        this._reconnecting = false;
-        this.initialize();
-      }, delayMs);
+      const delayMs = Math.min(20000, 5000 * this._reconnectAttempts);
+      this._reconnecting = false;
+      if (!this._destroyed) {
+        this._reconnectTimer = setTimeout(() => this.initialize(), delayMs);
+      }
       return;
     }
 
@@ -211,7 +311,11 @@ class Client extends EventEmitter {
     }
     const jid = this._normalizeJid(chatId);
     if (typeof content === 'string') {
-      return this.sock.sendMessage(jid, { text: content }, extra.quoted ? { quoted: extra.quoted } : {});
+      return this.sock.sendMessage(
+        jid,
+        { text: content },
+        extra.quoted ? { quoted: extra.quoted } : {}
+      );
     }
     return this.sock.sendMessage(jid, content, extra);
   }
@@ -219,7 +323,11 @@ class Client extends EventEmitter {
   async getContactById(chatId) {
     const jid = this._normalizeJid(chatId);
     const num = jid.replace(/@.+$/, '').split(':')[0];
-    if (this.sock && typeof this.sock.onWhatsApp === 'function' && /^\d+$/.test(num)) {
+    if (
+      this.sock &&
+      typeof this.sock.onWhatsApp === 'function' &&
+      /^\d+$/.test(num)
+    ) {
       try {
         const res = await this.sock.onWhatsApp(num);
         if (Array.isArray(res) && res[0] && res[0].exists) {
@@ -239,7 +347,13 @@ class Client extends EventEmitter {
   _normalizeJid(id) {
     const str = String(id || '').trim();
     if (!str) return '';
-    if (str.endsWith('@s.whatsapp.net') || str.endsWith('@lid') || str.endsWith('@g.us')) return str;
+    if (
+      str.endsWith('@s.whatsapp.net') ||
+      str.endsWith('@lid') ||
+      str.endsWith('@g.us')
+    ) {
+      return str;
+    }
     if (str.endsWith('@c.us')) return str.replace('@c.us', '@s.whatsapp.net');
     const digits = str.replace(/\D/g, '');
     return digits ? `${digits}@s.whatsapp.net` : str;

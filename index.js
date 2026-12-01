@@ -276,6 +276,37 @@ let TABELA = {
   1200: { mb: 41984, categoria: 'Chamadas e SMS', extra: true }
 };
 
+// ===== PREÇOS DINÂMICOS PLAYNET MZ =====
+// Os identificadores dos produtos são fixos; o painel altera apenas o preço.
+let PRODUTOS_PRECO = [
+  { id: 'daily_1gb', nome: 'Diário 1 GB', categoria: 'Diário', mb: 1024, preco: 23, tipo: 'internet' },
+  { id: 'daily_2gb', nome: 'Diário 2 GB', categoria: 'Diário', mb: 2048, preco: 46, tipo: 'internet' },
+  { id: 'daily_3gb', nome: 'Diário 3 GB', categoria: 'Diário', mb: 3072, preco: 69, tipo: 'internet' },
+  { id: 'daily_4gb', nome: 'Diário 4 GB', categoria: 'Diário', mb: 4096, preco: 92, tipo: 'internet' },
+  { id: 'daily_5gb', nome: 'Diário 5 GB', categoria: 'Diário', mb: 5120, preco: 115, tipo: 'internet' },
+  { id: 'daily_6gb', nome: 'Diário 6 GB', categoria: 'Diário', mb: 6144, preco: 138, tipo: 'internet' },
+  { id: 'daily_7gb', nome: 'Diário 7 GB', categoria: 'Diário', mb: 7168, preco: 161, tipo: 'internet' },
+  { id: 'daily_8gb', nome: 'Diário 8 GB', categoria: 'Diário', mb: 8192, preco: 184, tipo: 'internet' },
+  { id: 'daily_9gb', nome: 'Diário 9 GB', categoria: 'Diário', mb: 9216, preco: 207, tipo: 'internet' },
+  { id: 'daily_10gb', nome: 'Diário 10 GB', categoria: 'Diário', mb: 10240, preco: 230, tipo: 'internet' },
+  { id: 'weekly_5325', nome: 'Semanal 5325 MB', categoria: 'Semanal', mb: 5325, preco: 140, tipo: 'internet', ussd: 'weekly_1', custo: 150 },
+  { id: 'weekly_7270', nome: 'Semanal 7270 MB', categoria: 'Semanal', mb: 7270, preco: 190, tipo: 'internet', ussd: 'weekly_2', custo: 200 },
+  { id: 'weekly_10700', nome: 'Semanal 10700 MB', categoria: 'Semanal', mb: 10700, preco: 290, tipo: 'internet', ussd: 'weekly_3', custo: 300 },
+  { id: 'monthly_7000', nome: 'Mensal 7000 MB', categoria: 'Mensal', mb: 7000, preco: 180, tipo: 'internet', ussd: 'monthly_1', custo: 200 },
+  { id: 'monthly_10500', nome: 'Mensal 10500 MB', categoria: 'Mensal', mb: 10500, preco: 280, tipo: 'internet', ussd: 'monthly_2', custo: 300 },
+  { id: 'monthly_17900', nome: 'Mensal 17900 MB', categoria: 'Mensal', mb: 17900, preco: 470, tipo: 'internet', ussd: 'monthly_3', custo: 500 },
+  { id: 'monthly_35800', nome: 'Mensal 35800 MB', categoria: 'Mensal', mb: 35800, preco: 950, tipo: 'internet', ussd: 'monthly_4', custo: 1000 },
+  { id: 'voice_11gb', nome: 'Chamadas + SMS + 11 GB', categoria: 'Chamadas e SMS', mb: 11264, preco: 450, tipo: 'internet', extra: true, ussd: 'voice_11', custo: 500 },
+  { id: 'voice_15gb', nome: 'Chamadas + SMS + 15 GB', categoria: 'Chamadas e SMS', mb: 15360, preco: 550, tipo: 'internet', extra: true },
+  { id: 'voice_22gb', nome: 'Chamadas + SMS + 22 GB', categoria: 'Chamadas e SMS', mb: 22528, preco: 700, tipo: 'internet', extra: true },
+  { id: 'voice_41gb', nome: 'Chamadas + SMS + 41 GB', categoria: 'Chamadas e SMS', mb: 41984, preco: 1200, tipo: 'internet', extra: true },
+  { id: 'netflix_14d', nome: 'Netflix 2 semanas', categoria: 'Streaming', preco: 150, tipo: 'streaming', dias: 14, streaming: 'Netflix 2 semanas' },
+  { id: 'netflix_30d', nome: 'Netflix mensal', categoria: 'Streaming', preco: 270, tipo: 'streaming', dias: 30, streaming: 'Netflix mensal' },
+  { id: 'prime_30d', nome: 'Prime Video mensal', categoria: 'Streaming', preco: 250, tipo: 'streaming', dias: 30, streaming: 'Prime Video' }
+];
+
+
+
 function obterPacote(valor) {
   valor = Number(valor);
   if (TABELA_STREAMING[valor]) return { mb: 0, categoria: 'Streaming', streaming: TABELA_STREAMING[valor] };
@@ -306,36 +337,6 @@ let CAMINHOS_USSD = {
   950: (num) => `*225*5*5*5*2*2*${num}*1#`,
   450: (num) => `*225*4*3*1*2*2*${num}*1#`
  };
-
-// ===== PREÇOS DINÂMICOS PLAYNET MZ =====
-// Os identificadores dos produtos são fixos; o painel altera apenas o preço.
-let PRODUTOS_PRECO = [
-  { id: 'daily_1gb', nome: 'Diário 1 GB', categoria: 'Diário', mb: 1024, preco: 23, tipo: 'internet' },
-  { id: 'daily_2gb', nome: 'Diário 2 GB', categoria: 'Diário', mb: 2048, preco: 46, tipo: 'internet' },
-  { id: 'daily_3gb', nome: 'Diário 3 GB', categoria: 'Diário', mb: 3072, preco: 69, tipo: 'internet' },
-  { id: 'daily_4gb', nome: 'Diário 4 GB', categoria: 'Diário', mb: 4096, preco: 92, tipo: 'internet' },
-  { id: 'daily_5gb', nome: 'Diário 5 GB', categoria: 'Diário', mb: 5120, preco: 115, tipo: 'internet' },
-  { id: 'daily_6gb', nome: 'Diário 6 GB', categoria: 'Diário', mb: 6144, preco: 138, tipo: 'internet' },
-  { id: 'daily_7gb', nome: 'Diário 7 GB', categoria: 'Diário', mb: 7168, preco: 161, tipo: 'internet' },
-  { id: 'daily_8gb', nome: 'Diário 8 GB', categoria: 'Diário', mb: 8192, preco: 184, tipo: 'internet' },
-  { id: 'daily_9gb', nome: 'Diário 9 GB', categoria: 'Diário', mb: 9216, preco: 207, tipo: 'internet' },
-  { id: 'daily_10gb', nome: 'Diário 10 GB', categoria: 'Diário', mb: 10240, preco: 230, tipo: 'internet' },
-  { id: 'weekly_5325', nome: 'Semanal 5325 MB', categoria: 'Semanal', mb: 5325, preco: 140, tipo: 'internet', ussd: 'weekly_1', custo: 150 },
-  { id: 'weekly_7270', nome: 'Semanal 7270 MB', categoria: 'Semanal', mb: 7270, preco: 190, tipo: 'internet', ussd: 'weekly_2', custo: 200 },
-  { id: 'weekly_10700', nome: 'Semanal 10700 MB', categoria: 'Semanal', mb: 10700, preco: 290, tipo: 'internet', ussd: 'weekly_3', custo: 300 },
-  { id: 'monthly_7000', nome: 'Mensal 7000 MB', categoria: 'Mensal', mb: 7000, preco: 180, tipo: 'internet', ussd: 'monthly_1', custo: 200 },
-  { id: 'monthly_10500', nome: 'Mensal 10500 MB', categoria: 'Mensal', mb: 10500, preco: 280, tipo: 'internet', ussd: 'monthly_2', custo: 300 },
-  { id: 'monthly_17900', nome: 'Mensal 17900 MB', categoria: 'Mensal', mb: 17900, preco: 470, tipo: 'internet', ussd: 'monthly_3', custo: 500 },
-  { id: 'monthly_35800', nome: 'Mensal 35800 MB', categoria: 'Mensal', mb: 35800, preco: 950, tipo: 'internet', ussd: 'monthly_4', custo: 1000 },
-  { id: 'voice_11gb', nome: 'Chamadas + SMS + 11 GB', categoria: 'Chamadas e SMS', mb: 11264, preco: 450, tipo: 'internet', extra: true, ussd: 'voice_11', custo: 500 },
-  { id: 'voice_15gb', nome: 'Chamadas + SMS + 15 GB', categoria: 'Chamadas e SMS', mb: 15360, preco: 550, tipo: 'internet', extra: true },
-  { id: 'voice_22gb', nome: 'Chamadas + SMS + 22 GB', categoria: 'Chamadas e SMS', mb: 22528, preco: 700, tipo: 'internet', extra: true },
-  { id: 'voice_41gb', nome: 'Chamadas + SMS + 41 GB', categoria: 'Chamadas e SMS', mb: 41984, preco: 1200, tipo: 'internet', extra: true },
-  { id: 'netflix_14d', nome: 'Netflix 2 semanas', categoria: 'Streaming', preco: 150, tipo: 'streaming', dias: 14, streaming: 'Netflix 2 semanas' },
-  { id: 'netflix_30d', nome: 'Netflix mensal', categoria: 'Streaming', preco: 270, tipo: 'streaming', dias: 30, streaming: 'Netflix mensal' },
-  { id: 'prime_30d', nome: 'Prime Video mensal', categoria: 'Streaming', preco: 250, tipo: 'streaming', dias: 30, streaming: 'Prime Video' }
-];
-
 
 const PRODUTOS_FILE = path.join(process.env.DATA_DIR || __dirname, 'produtos.json');
 function carregarCatalogoProdutos() {
@@ -1889,9 +1890,67 @@ client.on('auth_failure', mensagem => {
   console.error('Falha na autenticacao:', mensagem);
 });
 
-client.on('disconnected', motivo => {
-  estadoBot = 'Desligado (' + motivo + ')';
-  console.log('WhatsApp desligado:', motivo);
+let reiniciandoWhatsApp = false;
+
+async function limparSessaoLocalSeLogout() {
+  try {
+    const authDir = path.join(__dirname, '.wwebjs_auth');
+    if (fs.existsSync(authDir)) {
+      fs.rmSync(authDir, { recursive: true, force: true });
+      console.log('[WHATSAPP] Pasta .wwebjs_auth limpa para nova autenticação.');
+    }
+  } catch (e) {
+    console.log('[WHATSAPP] Aviso ao limpar sessão:', e.message);
+  }
+}
+
+async function reiniciarWhatsApp(limparSessao = true) {
+  if (reiniciandoWhatsApp) {
+    return { ok: true, mensagem: 'Já existe uma reinicialização do WhatsApp em curso.' };
+  }
+  reiniciandoWhatsApp = true;
+  ultimoQR = null;
+  estadoBot = 'A reiniciar WhatsApp...';
+  console.log('[WHATSAPP] Pedido de reativação recebido pelo painel. limparSessao =', limparSessao);
+
+  try {
+    if (typeof client.destroy === 'function') {
+      await client.destroy().catch(() => {});
+    } else if (client.sock && typeof client.sock.end === 'function') {
+      try { client.sock.end(); } catch (_) {}
+    }
+  } catch (e) {
+    console.log('[WHATSAPP] Erro ao encerrar cliente anterior:', e.message);
+  }
+
+  if (limparSessao) {
+    await limparSessaoLocalSeLogout();
+  }
+
+  setTimeout(() => {
+    try {
+      estadoBot = 'A gerar novo QR Code...';
+      client.initialize();
+    } catch (e) {
+      estadoBot = 'Erro ao iniciar WhatsApp';
+      console.error('[WHATSAPP] Falha em client.initialize():', e.message);
+    } finally {
+      reiniciandoWhatsApp = false;
+    }
+  }, 1200);
+
+  return { ok: true, mensagem: 'A reativar o WhatsApp e gerar novo QR Code...' };
+}
+
+client.on('disconnected', async motivo => {
+  const motivoStr = String(motivo || '');
+  const foiLogout = /logout|logged.?out|401|conflict/i.test(motivoStr);
+  estadoBot = foiLogout ? 'Sessão encerrada (Logout)' : 'Desligado (' + motivoStr + ')';
+  ultimoQR = null;
+  console.log('WhatsApp desligado:', motivoStr, '| foiLogout:', foiLogout);
+  if (foiLogout) {
+    await limparSessaoLocalSeLogout();
+  }
 });
 
 async function processarMensagem(message) {
@@ -3340,6 +3399,17 @@ app.post('/api/retomar', validarAcessoPainel, (req, res) => {
   botPausado = false;
   console.log('[PAINEL] Bot retomado pelo Admin.');
   res.json({ ok: true, pausado: false });
+});
+
+app.post('/api/whatsapp/reativar', validarAcessoPainel, async (req, res) => {
+  try {
+    const limparSessao = Boolean(req.body && req.body.limparSessao !== false);
+    const resultado = await reiniciarWhatsApp(limparSessao);
+    return res.json(resultado);
+  } catch (e) {
+    console.error('[PAINEL] Erro ao reativar WhatsApp:', e);
+    return res.status(500).json({ ok: false, resposta: 'Erro ao reativar o WhatsApp: ' + e.message });
+  }
 });
 
 app.listen(PORT, () => {

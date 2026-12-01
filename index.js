@@ -1893,14 +1893,20 @@ client.on('auth_failure', mensagem => {
 let reiniciandoWhatsApp = false;
 
 async function limparSessaoLocalSeLogout() {
-  try {
-    const authDir = path.join(__dirname, '.wwebjs_auth');
-    if (fs.existsSync(authDir)) {
-      fs.rmSync(authDir, { recursive: true, force: true });
-      console.log('[WHATSAPP] Pasta .wwebjs_auth limpa para nova autenticação.');
+  const dirs = [
+    path.join(__dirname, '.wwebjs_auth'),
+    path.join(__dirname, '.wwebjs_auth_default'),
+    path.join(process.cwd(), '.wwebjs_auth_default')
+  ];
+  for (const dir of [...new Set(dirs)]) {
+    try {
+      if (fs.existsSync(dir)) {
+        fs.rmSync(dir, { recursive: true, force: true });
+        console.log('[WHATSAPP] Pasta de sessão limpa:', dir);
+      }
+    } catch (e) {
+      console.log('[WHATSAPP] Aviso ao limpar sessão:', e.message);
     }
-  } catch (e) {
-    console.log('[WHATSAPP] Aviso ao limpar sessão:', e.message);
   }
 }
 

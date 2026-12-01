@@ -1,4 +1,3 @@
-
 const {
   default: makeWASocket,
   useMultiFileAuthState,
@@ -44,7 +43,7 @@ class Client extends EventEmitter {
   async _getWaVersion() {
     try {
       const live = await fetchLatestWaWebVersion({
-        signal: AbortSignal.timeout(12000)
+        signal: AbortSignal.timeout(20000)
       });
 
       if (
@@ -66,15 +65,24 @@ class Client extends EventEmitter {
         : 'a consulta não confirmou uma versão atual';
 
       throw new Error(detalhe);
+
     } catch (err) {
+      const mensagem = err && err.message
+        ? err.message
+        : String(err);
+
       console.error(
         '[BAILEYS] Não foi possível obter a versão atual do WhatsApp:',
-        err.message
+        mensagem
       );
 
-      throw new Error(
-        'Versão atual do WhatsApp Web indisponível. Nova tentativa será feita automaticamente.'
-      );
+      const erro = new Error(mensagem);
+
+      if (/too many requests|429/i.test(mensagem)) {
+        erro.statusCode = 429;
+      }
+
+      throw erro;
     }
   }
 
@@ -114,6 +122,7 @@ class Client extends EventEmitter {
     this._destroyed = false;
 
     if (this._reconnecting) return;
+
     this._reconnecting = true;
 
     if (this._reconnectTimer) {
@@ -123,9 +132,12 @@ class Client extends EventEmitter {
 
     try {
       const authDir = this._getAuthDir();
+
       fs.mkdirSync(authDir, { recursive: true });
 
-      const { state, saveCreds } = await useMultiFileAuthState(authDir);
+      const { state, saveCreds } =
+        await useMultiFileAuthState(authDir);
+
       const version = await this._getWaVersion();
 
       console.log(
@@ -159,7 +171,9 @@ class Client extends EventEmitter {
 
         if (qr) {
           this._reconnectAttempts = 0;
+
           console.log('[BAILEYS] Novo QR Code gerado com sucesso.');
+
           this.emit('qr', qr);
         }
 
@@ -175,7 +189,11 @@ class Client extends EventEmitter {
             };
           }
 
-          console.log('[BAILEYS] WhatsApp conectado:', this.info.wid);
+          console.log(
+            '[BAILEYS] WhatsApp conectado:',
+            this.info.wid
+          );
+
           this.emit('ready');
         }
 
@@ -183,13 +201,16 @@ class Client extends EventEmitter {
           const errObj = lastDisconnect && lastDisconnect.error;
 
           const statusCode =
-            errObj && errObj.output && errObj.output.statusCode
+            errObj &&
+            errObj.output &&
+            errObj.output.statusCode
               ? errObj.output.statusCode
               : (errObj && errObj.data && errObj.data.statusCode) || null;
 
-          const errMsg = errObj && errObj.message
-            ? errObj.message
-            : 'closed';
+          const errMsg =
+            errObj && errObj.message
+              ? errObj.message
+              : 'closed';
 
           console.error(
             `[BAILEYS] Conexão fechada | status=${statusCode} | motivo=${errMsg}`
@@ -208,11 +229,19 @@ class Client extends EventEmitter {
 
           if (loggedOut) {
             try {
-              fs.rmSync(authDir, { recursive: true, force: true });
+              fs.rmSync(authDir, {
+                recursive: true,
+                force: true
+              });
             } catch (_) {}
 
             this._reconnectAttempts = 0;
-            this.emit('auth_failure', 'Sessão terminada no WhatsApp.');
+
+            this.emit(
+              'auth_failure',
+              'Sessão terminada no WhatsApp.'
+            );
+
           } else {
             this._reconnectAttempts += 1;
           }
@@ -235,7 +264,10 @@ class Client extends EventEmitter {
 
       sock.ev.on('messages.upsert', async ({ messages, type }) => {
         if (!Array.isArray(messages)) return;
-        if (type && type !== 'notify' && type !== 'append') return;
+
+        if (type && type !== 'notify' && type !== 'append') {
+          return;
+        }
 
         for (const m of messages) {
           try {
@@ -265,7 +297,9 @@ class Client extends EventEmitter {
             }
 
             const rawJid =
-              m.key.remoteJid || m.key.remoteJidAlt || '';
+              m.key.remoteJid ||
+              m.key.remoteJidAlt ||
+              '';
 
             if (
               !rawJid ||
@@ -276,17 +310,23 @@ class Client extends EventEmitter {
             }
 
             const altJid =
-              m.key.remoteJidAlt || m.key.participantAlt || '';
+              m.key.remoteJidAlt ||
+              m.key.participantAlt ||
+              '';
 
             let resolvedNumber = rawJid
               .replace(/@.+$/, '')
               .split(':')[0];
 
             if (rawJid.endsWith('@lid')) {
-              if (altJid && altJid.includes('@s.whatsapp.net')) {
+              if (
+                altJid &&
+                altJid.includes('@s.whatsapp.net')
+              ) {
                 resolvedNumber = altJid
                   .replace(/@.+$/, '')
                   .split(':')[0];
+
               } else if (
                 sock.signalRepository &&
                 sock.signalRepository.lidMapping &&
@@ -310,18 +350,30 @@ class Client extends EventEmitter {
 
             const body =
               msgContent.conversation ||
-              (msgContent.extendedTextMessage &&
-                msgContent.extendedTextMessage.text) ||
-              (msgContent.imageMessage &&
-                msgContent.imageMessage.caption) ||
-              (msgContent.videoMessage &&
-                msgContent.videoMessage.caption) ||
-              (msgContent.documentMessage &&
-                msgContent.documentMessage.caption) ||
-              (msgContent.buttonsResponseMessage &&
-                msgContent.buttonsResponseMessage.selectedDisplayText) ||
-              (msgContent.listResponseMessage &&
-                msgContent.listResponseMessage.title) ||
+              (
+                msgContent.extendedTextMessage &&
+                msgContent.extendedTextMessage.text
+              ) ||
+              (
+                msgContent.imageMessage &&
+                msgContent.imageMessage.caption
+              ) ||
+              (
+                msgContent.videoMessage &&
+                msgContent.videoMessage.caption
+              ) ||
+              (
+                msgContent.documentMessage &&
+                msgContent.documentMessage.caption
+              ) ||
+              (
+                msgContent.buttonsResponseMessage &&
+                msgContent.buttonsResponseMessage.selectedDisplayText
+              ) ||
+              (
+                msgContent.listResponseMessage &&
+                msgContent.listResponseMessage.title
+              ) ||
               '';
 
             const hasMedia = Boolean(
@@ -339,8 +391,10 @@ class Client extends EventEmitter {
               body,
               fromMe,
               hasMedia,
+
               timestamp:
-                m.messageTimestamp || Math.floor(Date.now() / 1000),
+                m.messageTimestamp ||
+                Math.floor(Date.now() / 1000),
 
               _data: {
                 notifyName: m.pushName || ''
@@ -356,11 +410,16 @@ class Client extends EventEmitter {
               },
 
               reply: async (text) => {
-                return this.sendMessage(from, text, { quoted: m });
+                return this.sendMessage(
+                  from,
+                  text,
+                  { quoted: m }
+                );
               }
             };
 
             this.emit('message', wrappedMessage);
+
           } catch (msgErr) {
             console.error(
               '[BAILEYS] Erro ao embrulhar mensagem:',
@@ -369,6 +428,7 @@ class Client extends EventEmitter {
           }
         }
       });
+
     } catch (err) {
       console.error(
         '[BAILEYS] Erro fatal no initialize:',
@@ -377,9 +437,19 @@ class Client extends EventEmitter {
 
       this._reconnectAttempts += 1;
 
-      const delayMs = Math.min(
-        30000,
-        5000 * this._reconnectAttempts
+      const limiteAtingido =
+        err.statusCode === 429 ||
+        /too many requests|429/i.test(err.message || '');
+
+      const delayMs = limiteAtingido
+        ? 5 * 60 * 1000
+        : Math.min(
+            30000,
+            5000 * this._reconnectAttempts
+          );
+
+      console.log(
+        `[BAILEYS] Nova tentativa em ${Math.round(delayMs / 1000)} segundos`
       );
 
       this._reconnecting = false;
@@ -399,7 +469,9 @@ class Client extends EventEmitter {
 
   async sendMessage(chatId, content, extra = {}) {
     if (!this.sock) {
-      throw new Error('Socket WhatsApp ainda não inicializado.');
+      throw new Error(
+        'Socket WhatsApp ainda não inicializado.'
+      );
     }
 
     const jid = this._normalizeJid(chatId);
@@ -417,7 +489,10 @@ class Client extends EventEmitter {
 
   async getContactById(chatId) {
     const jid = this._normalizeJid(chatId);
-    const num = jid.replace(/@.+$/, '').split(':')[0];
+
+    const num = jid
+      .replace(/@.+$/, '')
+      .split(':')[0];
 
     if (
       this.sock &&
@@ -427,7 +502,11 @@ class Client extends EventEmitter {
       try {
         const res = await this.sock.onWhatsApp(num);
 
-        if (Array.isArray(res) && res[0] && res[0].exists) {
+        if (
+          Array.isArray(res) &&
+          res[0] &&
+          res[0].exists
+        ) {
           return {
             id: {
               _serialized: res[0].lid || res[0].jid || jid
@@ -458,12 +537,17 @@ class Client extends EventEmitter {
     }
 
     if (str.endsWith('@c.us')) {
-      return str.replace('@c.us', '@s.whatsapp.net');
+      return str.replace(
+        '@c.us',
+        '@s.whatsapp.net'
+      );
     }
 
     const digits = str.replace(/\D/g, '');
 
-    return digits ? `${digits}@s.whatsapp.net` : str;
+    return digits
+      ? `${digits}@s.whatsapp.net`
+      : str;
   }
 }
 

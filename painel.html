@@ -291,6 +291,7 @@ nav{
           <div style="margin-top:8px"><b>Bot: 850264962</b></div>
           <div class="mut" id="waStatus" style="margin-top:4px">A verificar ligação ao index.js...</div>
           <button onclick="openModal('qr')" class="pill branco" style="width:100%;justify-content:center;margin-top:12px">📷 Abrir QR Code</button>
+          <button onclick="reativarWhatsApp()" class="pill azul" style="width:100%;justify-content:center;margin-top:8px">⚡ Reativar WhatsApp (Novo QR)</button>
           <div class="btn-grid2">
             <button onclick="pararBot()" class="pill amarelo" style="justify-content:center">⏸️ Pausar</button>
             <button onclick="retomarBot()" class="pill verde" style="justify-content:center">▶️ Ligar</button>
@@ -429,6 +430,7 @@ nav{
     <div id="qrImgWrap" style="margin:14px 0"></div>
     <div id="qrTexto" style="color:#111827;font-size:13px;font-weight:700">A verificar QR no index.js...</div>
     <button onclick="atualizarQR()" class="pill verde" style="width:100%;justify-content:center;margin-top:12px">🔄 Atualizar QR</button>
+    <button onclick="reativarWhatsApp()" class="pill azul" style="width:100%;justify-content:center;margin-top:8px">⚡ Reativar / Gerar Novo QR</button>
     <button onclick="closeModal('qr')" class="pill" style="width:100%;justify-content:center;margin-top:8px;background:#111827;color:#fff">Fechar</button>
   </div>
 </div>
@@ -783,6 +785,41 @@ function atualizarTudo() {
       }
     })
     .catch(function() {});
+}
+
+function reativarWhatsApp() {
+  if (!adminToken) { pedirAcessoAdmin(); return; }
+  openModal('qr');
+  var qrTxt = document.getElementById('qrTexto');
+  var qrWrap = document.getElementById('qrImgWrap');
+  if (qrWrap) qrWrap.innerHTML = '';
+  if (qrTxt) qrTxt.innerText = 'A reiniciar o WhatsApp e gerar novo QR Code...';
+  fetch('/api/whatsapp/reativar', {
+    method: 'POST',
+    headers: adminHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ limparSessao: true })
+  })
+  .then(function(r) {
+    return r.json().then(function(d) {
+      if (!r.ok) throw new Error(d.resposta || 'Falha ao reativar');
+      return d;
+    });
+  })
+  .then(function(d) {
+    toast('⚡ ' + (d.mensagem || 'A reativar WhatsApp...'));
+    atualizarTudo();
+    var tentativas = 0;
+    var timer = setInterval(function() {
+      tentativas++;
+      atualizarQR();
+      atualizarTudo();
+      if (tentativas >= 15) clearInterval(timer);
+    }, 2000);
+  })
+  .catch(function(e) {
+    if (qrTxt) qrTxt.innerText = 'Erro ao reativar: ' + e.message;
+    toast('❌ Erro ao reativar: ' + e.message);
+  });
 }
 
 addMsg('bot', 'Olá Marques 👋 Painel PRO PlayNet MZ pronto. Escolhe "Sou Cliente" ou "Sou Dono (!)" para interagirmos.');

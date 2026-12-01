@@ -195,7 +195,7 @@ nav{
   <button data-tab="bot" onclick="go('bot')" class="menu-btn">🤖 Interagir com Bot</button>
   <button data-tab="stock" onclick="go('stock')" class="menu-btn">📦 Stock &amp; Tabela</button>
   <button data-tab="logs" onclick="go('logs')" class="menu-btn">🖥️ Logs ao Vivo</button>
-    <button data-tab="config" onclick="go('config')" class="menu-btn">⚙️ Proprietário & Termux</button>
+  <button data-tab="config" onclick="go('config')" class="menu-btn">⚙️ Proprietário & Termux</button>
 
   <div class="side-footer">
     <div class="mut">SERVIDOR (index.js)</div>
@@ -210,7 +210,7 @@ nav{
     <div class="topbar">
       <div>
         <h1>Bom dia, Marques 👋</h1>
-        <div class="mut">Gestão em tempo real • 1024 MB = 1 GB</div>
+        <div class="mut">Gestão em tempo real • 1024 MB = 1 GB • Diários *225*5*7*2*{mb}*{numero}#</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button onclick="pedirAcessoAdmin()" id="btnAdmin" class="pill cinza">🔐 Entrar como Admin</button>
@@ -229,7 +229,7 @@ nav{
       <div class="card">
         <div class="kpi-title">Saldo Stock</div>
         <b class="kpi-val" id="kpiSaldo">0 MT</b>
-        <span class="mut">Pacotes Semanal / Mensal</span>
+        <span class="mut">Transferências / Semanal / Mensal</span>
       </div>
       <div class="card">
         <div class="kpi-title">Lucro Total</div>
@@ -269,7 +269,7 @@ nav{
           <button class="chip" onclick="atalho('OI')">OI</button>
           <button class="chip" onclick="atalho('MEGAS')">MEGAS</button>
           <button class="chip" onclick="atalho('Como comprar?')">Como comprar?</button>
-          <button class="chip" onclick="atalho('Quantos megas com 50MT?')">50MT = quantos MB?</button>
+          <button class="chip" onclick="atalho('40 MT dá quantos megas?')">40 MT = MB?</button>
           <button class="chip" onclick="atalho('meu saldo')">Meu saldo</button>
         </div>
 
@@ -337,7 +337,7 @@ nav{
     <div class="topbar">
       <div>
         <h1>📦 Stock &amp; Tabela Oficial</h1>
-        <div class="mut">1024 MB = 1 GB • Gestão direta de saldo e megas</div>
+        <div class="mut">Tudo o que definires aqui reflete na tabela do bot • Diários: *225*5*7*2*{mb}*{numero}#</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button onclick="abrirModalStock('megas')" class="pill azul">+ Mete Megas (GB)</button>
@@ -346,15 +346,16 @@ nav{
     </div>
 
     <div class="card">
-      <div class="topbar"><div><b>💰 Gestão de preços e custos</b><div class="mut">Define o preço de venda e o custo real de cada produto para calcular o lucro.</div></div><button onclick="carregarPrecos()" class="pill branco">🔄 Atualizar</button></div>
+      <div class="topbar"><div><b>💰 Gestão de preços, custos e pacotes</b><div class="mut">Define o preço de venda e o custo de cada produto (inclui Diários, Semanais, Mensais, Transferências/Saldo e Streaming).</div></div><button onclick="carregarPrecos()" class="pill branco">🔄 Atualizar</button></div>
       <div id="priceEditor" style="margin-top:12px"><div class="status-box">Entra como administrador para gerir os preços.</div></div>
-      <div class="mut" style="margin-top:10px">O lucro é calculado automaticamente: preço de venda − custo. Se ainda não souberes o custo de um produto, deixa o campo vazio; o Bot V8 mantém o cálculo antigo até definires o custo.</div>
+      <div class="mut" style="margin-top:10px">O lucro é calculado automaticamente: preço de venda − custo. Qualquer alteração ou criação atualiza imediatamente a tabela enviada aos clientes e o cálculo de pacotes/câmbio.</div>
       <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px">
-        <b>➕ Criar produto</b><div class="mut">Produtos de internet precisam de MB e caminho USSD com {numero}. Streaming precisa da duração em dias.</div>
-        <div class="btn-grid2"><input id="novoNome" placeholder="Nome do produto"><select id="novoCategoria"><option>Diário</option><option>Semanal</option><option>Mensal</option><option>Chamadas e SMS</option><option>Streaming</option></select></div>
-        <div class="btn-grid2"><select id="novoTipo"><option value="internet">Internet / USSD</option><option value="streaming">Streaming</option></select><input id="novoPreco" type="number" min="1" placeholder="Preço MT"></div>
+        <b>➕ Criar produto (Diário, Semanal, Mensal, Transferência/Saldo, Chamadas ou Streaming)</b>
+        <div class="mut">Produtos de internet/transferência precisam de MB e caminho USSD com {numero} (nos diários usa *225*5*7*2*{mb}*{numero}#). Streaming precisa da duração em dias.</div>
+        <div class="btn-grid2"><input id="novoNome" placeholder="Nome do produto (ex: Semanal 5GB)"><select id="novoCategoria"><option>Diário</option><option>Semanal</option><option>Mensal</option><option>Transferência</option><option>Chamadas e SMS</option><option>Streaming</option></select></div>
+        <div class="btn-grid2"><select id="novoTipo"><option value="internet">Internet / Transferência / USSD</option><option value="streaming">Streaming</option></select><input id="novoPreco" type="number" min="1" placeholder="Preço MT"></div>
         <div class="btn-grid2"><input id="novoCusto" type="number" min="0" step="0.01" placeholder="Custo MT"><input id="novoMB" type="number" min="1" placeholder="Megas (MB)"></div>
-        <div class="btn-grid2"><input id="novoDias" type="number" min="1" placeholder="Duração dias"><input id="novoUSSD" placeholder="*225*...*{numero}#"></div>
+        <div class="btn-grid2"><input id="novoDias" type="number" min="1" placeholder="Duração dias"><input id="novoUSSD" placeholder="*225*5*7*2*{mb}*{numero}#"></div>
         <button onclick="criarProduto()" class="pill verde" style="margin-top:10px">Criar produto no Bot V8</button>
       </div>
     </div>
@@ -362,9 +363,10 @@ nav{
 
   <!-- CONFIGURAÇÕES DO PROPRIETÁRIO -->
   <div id="page-config" class="page">
-    <div class="topbar"><div><h1>⚙️ Proprietário & Termux</h1><div class="mut">Número de diagnóstico, ligação auxiliar e histórico USSD</div></div><button onclick="carregarConfig()" class="pill branco">🔄 Atualizar</button></div>
-    <div class="card"><b>📲 WhatsApp do proprietário</b><div class="mut">Recebe o caminho enviado, referência, destino e resultado de cada operação.</div>
+    <div class="topbar"><div><h1>⚙️ Proprietário & Termux</h1><div class="mut">Número de diagnóstico, ordem USSD diária, ligação auxiliar e histórico</div></div><button onclick="carregarConfig()" class="pill branco">🔄 Atualizar</button></div>
+    <div class="card"><b>📲 WhatsApp do proprietário &amp; ordem diária</b><div class="mut">Recebe o caminho enviado, referência, destino e resultado de cada operação.</div>
       <input id="numeroDonoConfig" placeholder="258874423005" style="margin-top:10px">
+      <input id="caminhoDiarioConfig" placeholder="*225*5*7*2*{mb}*{numero}#" style="margin-top:8px">
       <div class="btn-grid2"><label><input type="checkbox" id="cfgCaminho" checked> Caminho USSD</label><label><input type="checkbox" id="cfgDestino" checked> Número destino</label><label><input type="checkbox" id="cfgRef" checked> Referência e valor</label><label><input type="checkbox" id="cfgResultado" checked> Resultado / erro</label></div>
       <button onclick="guardarConfig()" class="pill verde" style="margin-top:12px">Guardar configurações</button>
     </div>
@@ -464,7 +466,6 @@ function guardarAcessoAdmin() {
     renderizarPrecos(d.produtos || []); toast('Acesso administrativo autorizado.'); carregarConfig(); atualizarTudo(); if (abrirQRDepoisLogin) { abrirQRDepoisLogin = false; openModal('qr'); }
   }).catch(function(e) { adminToken = ''; document.getElementById('adminLoginMsg').innerText = e.message; });
 }
-
 
 function toast(msg) {
   var d = document.createElement('div');
@@ -676,7 +677,7 @@ function renderizarPrecos(produtos) {
       linha.appendChild(nome); linha.appendChild(inputPreco); linha.appendChild(inputCusto); linha.appendChild(acoes); alvo.appendChild(linha);
     });
   });
-  var legenda = document.createElement('div'); legenda.className = 'mut'; legenda.style.marginTop = '8px'; legenda.textContent = 'Colunas: preço de venda (MT) • custo (MT) • lucro calculado. O custo pode incluir o valor pago ao fornecedor.'; alvo.appendChild(legenda);
+  var legenda = document.createElement('div'); legenda.className = 'mut'; legenda.style.marginTop = '8px'; legenda.textContent = 'Colunas: preço de venda (MT) • custo (MT) • lucro calculado. Tudo o que guardares aqui reflete de imediato na tabela do bot.'; alvo.appendChild(legenda);
 }
 
 function carregarPrecos() {
@@ -700,7 +701,19 @@ function guardarPreco(id) {
 
 function criarProduto() {
   if (!adminToken) { pedirAcessoAdmin(); return; }
-  var body = { nome: document.getElementById('novoNome').value.trim(), categoria: document.getElementById('novoCategoria').value, tipo: document.getElementById('novoTipo').value, preco: Number(document.getElementById('novoPreco').value), custo: document.getElementById('novoCusto').value.trim(), mb: Number(document.getElementById('novoMB').value || 0), dias: Number(document.getElementById('novoDias').value || 0), ussdTemplate: document.getElementById('novoUSSD').value.trim() };
+  var cat = document.getElementById('novoCategoria').value;
+  var ussdVal = document.getElementById('novoUSSD').value.trim();
+  if (!ussdVal && cat === 'Diário') ussdVal = '*225*5*7*2*{mb}*{numero}#';
+  var body = {
+    nome: document.getElementById('novoNome').value.trim(),
+    categoria: cat,
+    tipo: document.getElementById('novoTipo').value,
+    preco: Number(document.getElementById('novoPreco').value),
+    custo: document.getElementById('novoCusto').value.trim(),
+    mb: Number(document.getElementById('novoMB').value || 0),
+    dias: Number(document.getElementById('novoDias').value || 0),
+    ussdTemplate: ussdVal
+  };
   fetch('/api/produtos', { method:'POST', headers:adminHeaders({'Content-Type':'application/json'}), body:JSON.stringify(body) }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.resposta||'Falha ao criar');return d;});}).then(function(d){toast('✅ '+d.resposta);renderizarPrecos(d.produtos||[]);['novoNome','novoPreco','novoCusto','novoMB','novoDias','novoUSSD'].forEach(function(id){document.getElementById(id).value='';});}).catch(function(e){toast('❌ '+e.message);});
 }
 function eliminarProduto(id,nome) {
@@ -710,10 +723,10 @@ function eliminarProduto(id,nome) {
 }
 function carregarConfig() {
   if (!adminToken) { pedirAcessoAdmin(); return; }
-  fetch('/api/config',{headers:adminHeaders()}).then(function(r){if(!r.ok)throw new Error('Acesso recusado');return r.json();}).then(function(d){var c=d.config||{};document.getElementById('numeroDonoConfig').value=c.numeroDono||'';document.getElementById('cfgCaminho').checked=!!c.notificarCaminho;document.getElementById('cfgDestino').checked=!!c.notificarDestino;document.getElementById('cfgRef').checked=!!c.notificarReferencia;document.getElementById('cfgResultado').checked=!!c.notificarResultado;carregarHistoricoAux();}).catch(function(e){toast('❌ '+e.message);});
+  fetch('/api/config',{headers:adminHeaders()}).then(function(r){if(!r.ok)throw new Error('Acesso recusado');return r.json();}).then(function(d){var c=d.config||{};document.getElementById('numeroDonoConfig').value=c.numeroDono||'';document.getElementById('caminhoDiarioConfig').value=c.caminhoDiarioTemplate||'*225*5*7*2*{mb}*{numero}#';document.getElementById('cfgCaminho').checked=!!c.notificarCaminho;document.getElementById('cfgDestino').checked=!!c.notificarDestino;document.getElementById('cfgRef').checked=!!c.notificarReferencia;document.getElementById('cfgResultado').checked=!!c.notificarResultado;carregarHistoricoAux();}).catch(function(e){toast('❌ '+e.message);});
 }
 function guardarConfig() {
-  var body={numeroDono:document.getElementById('numeroDonoConfig').value,notificarCaminho:document.getElementById('cfgCaminho').checked,notificarDestino:document.getElementById('cfgDestino').checked,notificarReferencia:document.getElementById('cfgRef').checked,notificarResultado:document.getElementById('cfgResultado').checked};
+  var body={numeroDono:document.getElementById('numeroDonoConfig').value,caminhoDiarioTemplate:document.getElementById('caminhoDiarioConfig').value.trim()||'*225*5*7*2*{mb}*{numero}#',notificarCaminho:document.getElementById('cfgCaminho').checked,notificarDestino:document.getElementById('cfgDestino').checked,notificarReferencia:document.getElementById('cfgRef').checked,notificarResultado:document.getElementById('cfgResultado').checked};
   fetch('/api/config',{method:'PUT',headers:adminHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.resposta||'Falha');return d;});}).then(function(d){toast('✅ '+d.resposta);}).catch(function(e){toast('❌ '+e.message);});
 }
 function carregarHistoricoAux() {

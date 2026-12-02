@@ -1283,6 +1283,38 @@ function normalizarReferencia(ref) {
   if (!ref) return null;
   return String(ref).toUpperCase().trim().replace(/\s+/g, '').replace(/\.+$/g, '');
 }
+
+function extrairHoraCompletaEmola(texto, dataMsg = null) {
+  const txt = String(texto || '');
+  const m = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)\b/);
+  if (m) {
+    const hh = m[1].padStart(2, '0');
+    const mm = m[2];
+    const ss = m[3];
+    return `${hh}:${mm}:${ss}`;
+  }
+  if (dataMsg) {
+    const d = new Date(Number(dataMsg) || dataMsg);
+    if (!Number.isNaN(d.getTime())) {
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+  }
+  return null;
+}
+
+function extrairRefCurtaEmola(refCompleta, texto = '') {
+  const refNorm = normalizarReferencia(refCompleta);
+  if (refNorm && refNorm.includes('.')) {
+    const partes = refNorm.split('.').filter(Boolean);
+    if (partes.length >= 2) return partes[partes.length - 1];
+  }
+  const mTexto = String(texto || '').toUpperCase().match(/\bPP\d{4,8}\.\d+\.([A-Z0-9]+)\b/);
+  if (mTexto && mTexto[1]) return mTexto[1];
+  return refNorm || null;
+}
 function pareceComprovativo(texto) {
   if (encontrarReferencia(texto)) return true;
   if (extrairValor(texto) !== null && /(transfer|receb|confirm|enviou|pagou|comprov|emola|e-mola|mpesa|m-pesa)/i.test(texto)) return true;
@@ -1290,15 +1322,53 @@ function pareceComprovativo(texto) {
   return false;
 }
 
-function verificarEConsumirNotificacao(referenciaCliente, valorEsperado) {
+function horaParaSegundos(hms) {
+  const m = String(hms || '').trim().match(/^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/);
+  if (!m) return null;
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+
+function verificarEConsumirNotificacao(referenciaCliente, valorEsperado, extraOpts = {}) {
   const refNorm = normalizarReferencia(referenciaCliente);
   const valorNorm = Number(valorEsperado);
-  if (!refNorm || !Number.isFinite(valorNorm)) return null;
+  if (!Number.isFinite(valorNorm)) return null;
+  const horaEsperada = extraOpts && extraOpts.hora ? extrairHoraCompletaEmola(extraOpts.hora) : null;
+  const segEsperados = horaParaSegundos(horaEsperada);
+
   for (const chave of Object.keys(recebidos)) {
     const r = recebidos[chave];
     if (!r || r.usado || r.fonte !== 'TERMUX_SMS') continue;
-    if (normalizarReferencia(r.referencia) !== refNorm) continue;
     if (Number(r.valor) !== valorNorm) continue;
+
+    const carteiraReg = String(r.carteira || identificarCarteira(r.remetente, r.texto) || '').toUpperCase();
+    if (carteiraReg === 'EMOLA') {
+      const horaReg = r.hora || extrairHoraCompletaEmola(r.texto, r.dataMsg || r.data);
+      const segReg = horaParaSegundos(horaReg);
+      const refReg = normalizarReferencia(r.referencia);
+      const refCurtaReg = normalizarReferencia(r.refCurta || extrairRefCurtaEmola(refReg, r.texto));
+      const refCurtaCli = normalizarReferencia(extraOpts.refCurta || extrairRefCurtaEmola(refNorm, ''));
+
+      const bateRef = !refNorm ||
+        (refReg && refReg === refNorm) ||
+        (refCurtaReg && refCurtaCli && refCurtaReg === refCurtaCli) ||
+        (refCurtaReg && refNorm.endsWith('.' + refCurtaReg)) ||
+        (refCurtaCli && refReg && refReg.endsWith('.' + refCurtaCli));
+
+      // Hora (HH:mm:ss) tem de bater exatamente (ou até 2s de atraso de registo) quando presente
+      const bateHora = (segEsperados !== null && segReg !== null)
+        ? Math.abs(segEsperados - segReg) <= 2
+        : true;
+
+      if (!bateRef || !bateHora) continue;
+
+      r.usado = true;
+      r.consumidoEm = new Date().toISOString();
+      guardarJSON('recebidos.json', recebidos);
+      console.log(`[PAGAMENTO CONFIRMADO] [EMOLA] Valor + Hora (${horaReg || '-'}) + Ref (${refReg || refCurtaReg || refNorm}) = ${valorNorm}MT`);
+      return r;
+    }
+
+    if (!refNorm || normalizarReferencia(r.referencia) !== refNorm) continue;
     r.usado = true;
     r.consumidoEm = new Date().toISOString();
     guardarJSON('recebidos.json', recebidos);
@@ -3171,11 +3241,20 @@ function exigirTokenAux(req, res, next) {
 function guardarNotificacaoTermux(dados) {
   const textoMsg = String(dados.mensagem || dados.texto || dados.body || dados.message || '');
   const remetenteBruto = String(dados.remetente || dados.sender || dados.origem || 'SMS_APP').trim();
-  const carteira = identificarCarteira(remetenteBruto, textoMsg) || 'SMS';
+  const operadoraPayload = String(dados.operadora || '').trim().toLowerCase();
+  const carteira = operadoraPayload === 'emola'
+    ? 'EMOLA'
+    : (identificarCarteira(remetenteBruto, textoMsg) || 'SMS');
 
-  // Prioriza extrair a referência completa do texto da SMS (para não ficar cortada se o app mandar com ponto no fim)
   const refDoTexto = textoMsg ? encontrarReferencia(textoMsg) : null;
-  const refBruta = refDoTexto || dados.referencia || null;
+  const refCurta = carteira === 'EMOLA'
+    ? normalizarReferencia(dados.ref_curta || extrairRefCurtaEmola(refDoTexto || dados.referencia, textoMsg))
+    : null;
+  const horaEmola = carteira === 'EMOLA'
+    ? extrairHoraCompletaEmola(dados.hora || textoMsg, dados.data)
+    : null;
+
+  const refBruta = refDoTexto || dados.referencia || refCurta || null;
   const referencia = normalizarReferencia(refBruta);
   const valorBruto =
     dados.valor !== undefined && dados.valor !== null && dados.valor !== ''
@@ -3184,15 +3263,27 @@ function guardarNotificacaoTermux(dados) {
   const valor = Number(valorBruto);
   const fonte = remetenteBruto.replace(/[^+0-9A-Za-z._-]/g, '').slice(0, 80) || carteira;
 
-  if (!referencia || !Number.isFinite(valor) || valor <= 0) {
+  if (carteira === 'EMOLA') {
+    if (!Number.isFinite(valor) || valor <= 0 || (!referencia && !refCurta && !horaEmola)) {
+      throw new Error('Dados incompletos para eMola (valor, hora ou referência).');
+    }
+  } else if (!referencia || !Number.isFinite(valor) || valor <= 0) {
     throw new Error('Referência ou valor inválido para ' + CARTEIRAS_AUTORIZADAS[carteira].nome + '.');
   }
-  if (usados[referencia] && usados[referencia].estado === 'concluido') {
+
+  const refChave = referencia || refCurta || (`EMOLA_${horaEmola || Date.now()}`);
+  if (referencia && usados[referencia] && usados[referencia].estado === 'concluido') {
     throw new Error('Esta referência já foi utilizada.');
   }
   if (
     Object.values(recebidos).some(
-      r => r && r.fonte === 'TERMUX_SMS' && normalizarReferencia(r.referencia) === referencia && (r.carteira || identificarCarteira(r.remetente, r.texto)) === carteira
+      r => r && r.fonte === 'TERMUX_SMS' &&
+        (r.carteira || identificarCarteira(r.remetente, r.texto)) === carteira &&
+        Number(r.valor) === Math.round(valor * 100) / 100 &&
+        (
+          (referencia && normalizarReferencia(r.referencia) === referencia) ||
+          (carteira === 'EMOLA' && horaEmola && r.hora === horaEmola && (!refCurta || r.refCurta === refCurta))
+        )
     )
   ) {
     return { duplicada: true, carteira };
@@ -3200,7 +3291,9 @@ function guardarNotificacaoTermux(dados) {
 
   const chave = 'TERMUX_' + carteira + '_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
   recebidos[chave] = {
-    referencia,
+    referencia: refChave,
+    refCurta: refCurta || null,
+    hora: horaEmola || null,
     valor: Math.round(valor * 100) / 100,
     carteira,
     fonte: 'TERMUX_SMS',
@@ -3211,8 +3304,8 @@ function guardarNotificacaoTermux(dados) {
     texto: textoMsg ? textoMsg.slice(0, 300) : `[notificação ${CARTEIRAS_AUTORIZADAS[carteira].nome} filtrada no Termux]`
   };
   guardarJSON('recebidos.json', recebidos);
-  console.log(`[TERMUX SMS] [${carteira}] Notificação recebida: ${referencia} | ${valor}MT | origem ${fonte}`);
-  adicionarHistoricoAux({ tipo: 'pagamento_detectado', carteira, referencia, valor, remetente: fonte, estado: 'recebido' });
+  console.log(`[TERMUX SMS] [${carteira}] Notificação recebida: ref=${refChave} | curto=${refCurta || '-'} | hora=${horaEmola || '-'} | ${valor}MT | origem ${fonte}`);
+  adicionarHistoricoAux({ tipo: 'pagamento_detectado', carteira, referencia: refChave, refCurta, hora: horaEmola, valor, remetente: fonte, estado: 'recebido' });
   verificarPendentesConfirmacao().catch(e => console.error('[TERMUX] Erro ao verificar pedidos pendentes:', e.message));
   return { duplicada: false, carteira };
 }

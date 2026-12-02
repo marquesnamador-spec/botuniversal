@@ -300,32 +300,46 @@ const CARTEIRAS_AUTORIZADAS = {
   }
 };
 
+function normalizarCarteiraToken(token) {
+  const limpo = String(token || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!limpo) return null;
+  if (limpo.includes('MPESA')) return 'MPESA';
+  if (limpo.includes('EMOLA')) return 'EMOLA';
+  return limpo;
+}
+
 function obterRemetentesPermitidos() {
-  const bruto = String(process.env.ALLOWED_SENDERS || 'MPESA,EMOLA').trim();
+  const bruto = String(
+    process.env.ALLOWED_SENDERS ||
+    process.env.PAYMENT_SMS_SENDERS ||
+    process.env.PAGAMENTO_SMS_SENDERS ||
+    'MPESA,EMOLA'
+  ).trim();
   const itens = bruto
     .split(',')
-    .map(s => s.trim().toUpperCase())
+    .map(normalizarCarteiraToken)
     .filter(Boolean);
-  return itens.length ? itens : ['MPESA', 'EMOLA'];
+  return itens.length ? [...new Set(itens)] : ['MPESA', 'EMOLA'];
 }
 
 function identificarCarteira(remetente, texto = '') {
   const s = String(remetente || '').trim().toUpperCase();
+  const sCompacto = s.replace(/[^A-Z0-9]/g, '');
   const corpo = String(texto || '').toUpperCase();
   const permitidos = obterRemetentesPermitidos();
 
   for (const chave of ['MPESA', 'EMOLA']) {
     if (!permitidos.includes(chave)) continue;
     const cfg = CARTEIRAS_AUTORIZADAS[chave];
-    const bateRemetente = cfg.aliases.some(alias => s.includes(alias));
+    const bateRemetente = cfg.aliases.some(alias => s.includes(alias) || sCompacto.includes(alias.replace(/[^A-Z0-9]/g, '')));
     const bateTexto = cfg.aliases.some(alias => corpo.includes(alias));
     if (bateRemetente || bateTexto) {
       return chave;
     }
   }
 
-  if (permitidos.includes('MPESA') && /\bPP\d{6}\b/.test(corpo)) return 'MPESA';
-  if (permitidos.includes('EMOLA') && /\bID\s*TRANS\b|\bC\d{6,}\b/.test(corpo)) return 'EMOLA';
+  if (permitidos.includes('EMOLA') && /\bID\s*TRANS\b|\bPP\d{6}\.\d+\.[A-Z0-9]+\b|\bC\d{6,}\b/.test(corpo)) return 'EMOLA';
+  if (permitidos.includes('MPESA') && /\b[A-Z]{2,3}\d[A-Z0-9]{6,11}\b/.test(corpo)) return 'MPESA';
 
   return null;
 }
@@ -1180,7 +1194,7 @@ function encontrarReferencia(texto) {
   const t = texto.toUpperCase();
   const pp = t.match(/\bPP\d{6}\.\d+\.[A-Z0-9]+\b/);
   if (pp) return pp[0];
-  const idTrans = t.match(/ID\s*TRANS\s*:\s*([A-Z]\d+\.\d+\.[A-Z0-9]+)/);
+  const idTrans = t.match(/ID\s*TRANS\s*[:#-]?\s*([A-Z0-9]+(?:\.[A-Z0-9]+)+)/);
   if (idTrans) return idTrans[1];
   const cRef = t.match(/\b(C\d{6,}\.\d+\.[A-Z0-9]+)\b/);
   if (cRef) return cRef[1];
@@ -3802,7 +3816,10 @@ app.post('/api/aux/payment', exigirTokenAux, (req, res) => {
     const b = req.body || {};
     const r = guardarNotificacaoTermux(b);
     return res.json({ ok: true, ...r });
-  } catch (e) { return res.status(400).json({ ok: false, erro: e.message }); }
+  } catch (e) {
+    console.error('[AUX PAYMENT REJEITADO]', e.message, JSON.stringify(req.body || {}));
+    return res.status(400).json({ ok: false, erro: e.message });
+  }
 });
 app.get('/api/aux/commands', exigirTokenAux, (req, res) => {
   const job = auxQueue.shift();

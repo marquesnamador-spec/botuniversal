@@ -286,7 +286,7 @@ const JANELA_MIN = 15;
 const ESPERA_CONFIRMACAO_MS = 300000; // 5 minutos para confirmação do Termux
 const LIMITE_SALDO_MAX = 230;
 
-// ===== REMETENTES AUTORIZADOS: M-PESA E EMOLA =====
+// ===== CARTEIRAS E ACEITAÇÃO DIRETA DO APP BRIDGE (SEM BLOQUEIO POR REMETENTE) =====
 const CARTEIRAS_AUTORIZADAS = {
   MPESA: {
     id: 'MPESA',
@@ -297,6 +297,11 @@ const CARTEIRAS_AUTORIZADAS = {
     id: 'EMOLA',
     nome: 'eMola',
     aliases: ['EMOLA', 'E-MOLA', 'E MOLA', 'MOVITEL EMOLA']
+  },
+  SMS: {
+    id: 'SMS',
+    nome: 'SMS App Bridge',
+    aliases: []
   }
 };
 
@@ -326,10 +331,8 @@ function identificarCarteira(remetente, texto = '') {
   const s = String(remetente || '').trim().toUpperCase();
   const sCompacto = s.replace(/[^A-Z0-9]/g, '');
   const corpo = String(texto || '').toUpperCase();
-  const permitidos = obterRemetentesPermitidos();
 
   for (const chave of ['MPESA', 'EMOLA']) {
-    if (!permitidos.includes(chave)) continue;
     const cfg = CARTEIRAS_AUTORIZADAS[chave];
     const bateRemetente = cfg.aliases.some(alias => s.includes(alias) || sCompacto.includes(alias.replace(/[^A-Z0-9]/g, '')));
     const bateTexto = cfg.aliases.some(alias => corpo.includes(alias));
@@ -338,10 +341,11 @@ function identificarCarteira(remetente, texto = '') {
     }
   }
 
-  if (permitidos.includes('EMOLA') && /\bID\s*TRANS\b|\bPP\d{6}\.\d+\.[A-Z0-9]+\b|\bC\d{6,}\b/.test(corpo)) return 'EMOLA';
-  if (permitidos.includes('MPESA') && /\b[A-Z]{2,3}\d[A-Z0-9]{6,11}\b/.test(corpo)) return 'MPESA';
+  if (/\bID\s*TRANS\b|\bPP\d{6}\.\d+\.[A-Z0-9]+\b|\bC\d{6,}\b|\bNOVO\s+SALDO\s+E\s+DE\b/.test(corpo)) return 'EMOLA';
+  if (/\bCONFIRMADO\s+[A-Z]{2,4}\d{5,12}[A-Z0-9]*\b|\bM-PESA\b/.test(corpo)) return 'MPESA';
 
-  return null;
+  // Como o app Android já filtra localmente no celular e autentica com token, qualquer SMS encaminhado por ele entra sem bloqueio
+  return 'SMS';
 }
 
 // ===== SISTEMA SUB-ADMIN POR LID - COMPLETO =====
@@ -1191,26 +1195,28 @@ function extrairQualquerValorMT(texto) {
   return null;
 }
 function encontrarReferencia(texto) {
-  const t = texto.toUpperCase();
+  const t = String(texto || '').toUpperCase();
+  const idTrans = t.match(/ID\s*TRANS\s*[:#\-]?\s*([A-Z0-9]+(?:\.[A-Z0-9]+){1,4})(?=\s|\.|,|;|$)/);
+  if (idTrans) return idTrans[1].replace(/\.+$/g, '');
   const pp = t.match(/\bPP\d{6}\.\d+\.[A-Z0-9]+\b/);
-  if (pp) return pp[0];
-  const idTrans = t.match(/ID\s*TRANS\s*[:#-]?\s*([A-Z0-9]+(?:\.[A-Z0-9]+)+)/);
-  if (idTrans) return idTrans[1];
+  if (pp) return pp[0].replace(/\.+$/g, '');
   const cRef = t.match(/\b(C\d{6,}\.\d+\.[A-Z0-9]+)\b/);
-  if (cRef) return cRef[1];
-  const novos = [...t.matchAll(/\b([A-Z0-9]{10,16})\b/g)];
+  if (cRef) return cRef[1].replace(/\.+$/g, '');
+  const confirmado = t.match(/CONFIRMADO\s+([A-Z]{2,4}\d{5,12}[A-Z0-9]*)\b/);
+  if (confirmado) return confirmado[1];
+  const novos = [...t.matchAll(/\b([A-Z0-9]{9,16})\b/g)];
   for (const m of novos) {
     const cod = m[1];
-    if (['TRANSFERISTE', 'CONFIRMADO', 'CONTINUA', 'TRANSFERIR', 'M-PESA', 'E-MOLA', 'EMOLA', 'VODACOM', 'MOVITEL', 'MACRODROID', 'PAGO', 'RECEBIDO'].includes(cod)) continue;
+    if (['TRANSFERISTE', 'CONFIRMADO', 'CONTINUA', 'TRANSFERIR', 'M-PESA', 'E-MOLA', 'EMOLA', 'VODACOM', 'MOVITEL', 'MACRODROID', 'PAGO', 'RECEBIDO', 'CONTEUDO', 'MARQUES'].includes(cod)) continue;
     const temLetra = (cod.match(/[A-Z]/g) || []).length;
     const temNumero = (cod.match(/\d/g) || []).length;
-    if (temLetra >= 2 && temNumero >= 1) return cod;
+    if (temLetra >= 2 && temNumero >= 2) return cod;
   }
   const todos = [...t.matchAll(/\b([A-Z]{2,3}[0-9][A-Z0-9]{6,11})\b/g)];
   for (const m of todos) {
     const cod = m[1];
     if (cod === 'M-PESA' || cod === 'E-MOLA' || cod === 'EMOLA' || cod === 'VODACOM' || cod === 'MOVITEL') continue;
-    if ((cod.match(/\d/g) || []).length >= 1) return cod;
+    if ((cod.match(/\d/g) || []).length >= 2) return cod;
   }
   const semPontos = t.match(/\bPP\d{6}\d+[A-Z0-9]+\b/);
   if (semPontos) return semPontos[0];
@@ -1275,7 +1281,7 @@ function dividirValor(totalMT, distribuicaoMB) {
 }
 function normalizarReferencia(ref) {
   if (!ref) return null;
-  return ref.toUpperCase().trim().replace(/\s+/g, '');
+  return String(ref).toUpperCase().trim().replace(/\s+/g, '').replace(/\.+$/g, '');
 }
 function pareceComprovativo(texto) {
   if (encontrarReferencia(texto)) return true;
@@ -3164,13 +3170,12 @@ function exigirTokenAux(req, res, next) {
 }
 function guardarNotificacaoTermux(dados) {
   const textoMsg = String(dados.mensagem || dados.texto || dados.body || dados.message || '');
-  const remetenteBruto = String(dados.remetente || dados.sender || dados.origem || 'SMS_GERAL').trim();
-  const carteira = identificarCarteira(remetenteBruto, textoMsg);
-  if (!carteira) {
-    throw new Error(`Remetente não autorizado (${remetenteBruto || 'desconhecido'}). Permitidos: ${obterRemetentesPermitidos().join(', ')}.`);
-  }
+  const remetenteBruto = String(dados.remetente || dados.sender || dados.origem || 'SMS_APP').trim();
+  const carteira = identificarCarteira(remetenteBruto, textoMsg) || 'SMS';
 
-  const refBruta = dados.referencia || (textoMsg ? encontrarReferencia(textoMsg) : null);
+  // Prioriza extrair a referência completa do texto da SMS (para não ficar cortada se o app mandar com ponto no fim)
+  const refDoTexto = textoMsg ? encontrarReferencia(textoMsg) : null;
+  const refBruta = refDoTexto || dados.referencia || null;
   const referencia = normalizarReferencia(refBruta);
   const valorBruto =
     dados.valor !== undefined && dados.valor !== null && dados.valor !== ''

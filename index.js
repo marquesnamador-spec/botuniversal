@@ -1198,7 +1198,7 @@ function encontrarReferencia(texto) {
   const t = String(texto || '').toUpperCase();
   const idTrans = t.match(/ID\s*TRANS\s*[:#\-]?\s*([A-Z0-9]+(?:\.[A-Z0-9]+){1,4})(?=\s|\.|,|;|$)/);
   if (idTrans) return idTrans[1].replace(/\.+$/g, '');
-  const pp = t.match(/\bPP\d{6}\.\d+\.[A-Z0-9]+\b/);
+  const pp = t.match(/\bPP\d{6}\.\d{4}\.[A-Z0-9]{3,12}\b/) || t.match(/\bPP\d{6}\.\d+\.[A-Z0-9]+\b/);
   if (pp) return pp[0].replace(/\.+$/g, '');
   const cRef = t.match(/\b(C\d{6,}\.\d+\.[A-Z0-9]+)\b/);
   if (cRef) return cRef[1].replace(/\.+$/g, '');
@@ -1306,13 +1306,21 @@ function extrairHoraCompletaEmola(texto, dataMsg = null) {
 }
 
 function extrairRefCurtaEmola(refCompleta, texto = '') {
+  const mTexto = String(texto || '').toUpperCase().match(/\bPP\d{6}\.\d{4}\.([A-Z0-9]{3,12})\b/) ||
+                 String(texto || '').toUpperCase().match(/\bPP\d{4,8}\.\d+\.([A-Z0-9]+)\b/);
+  if (mTexto && mTexto[1]) return normalizarReferencia(mTexto[1]);
+
   const refNorm = normalizarReferencia(refCompleta);
-  if (refNorm && refNorm.includes('.')) {
-    const partes = refNorm.split('.').filter(Boolean);
-    if (partes.length >= 2) return partes[partes.length - 1];
+  if (refNorm) {
+    const mRef = refNorm.match(/^PP\d{6}\.\d{4}\.([A-Z0-9]{3,12})$/);
+    if (mRef && mRef[1]) return mRef[1];
+    if (refNorm.includes('.')) {
+      const partes = refNorm.split('.').filter(Boolean);
+      const ultimo = partes[partes.length - 1];
+      // Evita tratar HHMM (4 dígitos) como código curto quando há sufixo alfanumérico
+      if (partes.length >= 3 && ultimo && !/^\d{4}$/.test(ultimo)) return ultimo;
+    }
   }
-  const mTexto = String(texto || '').toUpperCase().match(/\bPP\d{4,8}\.\d+\.([A-Z0-9]+)\b/);
-  if (mTexto && mTexto[1]) return mTexto[1];
   return refNorm || null;
 }
 function pareceComprovativo(texto) {
@@ -1348,23 +1356,32 @@ function verificarEConsumirNotificacao(referenciaCliente, valorEsperado, extraOp
       const refCurtaReg = normalizarReferencia(r.refCurta || extrairRefCurtaEmola(refReg, r.texto));
       const refCurtaCli = normalizarReferencia(extraOpts.refCurta || extrairRefCurtaEmola(refNorm, ''));
 
-      const bateRef = !refNorm ||
-        (refReg && refReg === refNorm) ||
+      const bateRefExata = Boolean(refNorm && refReg && refReg === refNorm);
+      const bateCurta = Boolean(
         (refCurtaReg && refCurtaCli && refCurtaReg === refCurtaCli) ||
-        (refCurtaReg && refNorm.endsWith('.' + refCurtaReg)) ||
-        (refCurtaCli && refReg && refReg.endsWith('.' + refCurtaCli));
+        (refCurtaReg && refNorm && refNorm.endsWith('.' + refCurtaReg)) ||
+        (refCurtaCli && refReg && refReg.endsWith('.' + refCurtaCli)) ||
+        (refNorm && refReg && (refReg.startsWith(refNorm + '.') || refNorm.startsWith(refReg + '.')))
+      );
 
-      // Hora (HH:mm:ss) tem de bater exatamente (ou até 2s de atraso de registo) quando presente
       const bateHora = (segEsperados !== null && segReg !== null)
-        ? Math.abs(segEsperados - segReg) <= 2
+        ? Math.abs(segEsperados - segReg) <= 5
         : true;
 
-      if (!bateRef || !bateHora) continue;
+      if (!refNorm) {
+        if (!bateHora) continue;
+      } else if (bateRefExata) {
+        // referência completa bateu
+      } else if (bateCurta) {
+        if (!bateHora) continue;
+      } else {
+        continue;
+      }
 
       r.usado = true;
       r.consumidoEm = new Date().toISOString();
       guardarJSON('recebidos.json', recebidos);
-      console.log(`[PAGAMENTO CONFIRMADO] [EMOLA] Valor + Hora (${horaReg || '-'}) + Ref (${refReg || refCurtaReg || refNorm}) = ${valorNorm}MT`);
+      console.log(`[PAGAMENTO CONFIRMADO] [EMOLA] Valor (${valorNorm}MT) + Hora (${horaReg || '-'}) + Ref (${refReg || refCurtaReg || refNorm})`);
       return r;
     }
 
@@ -2118,14 +2135,26 @@ async function reiniciarWhatsApp(limparSessao = true) {
   return { ok: true, mensagem: 'A reativar o WhatsApp e gerar novo QR Code...' };
 }
 
+let timerReconectarWA = null;
 client.on('disconnected', async motivo => {
   const motivoStr = String(motivo || '');
   const foiLogout = /logout|logged.?out|401|conflict/i.test(motivoStr);
+  const foiQrTimeout = /408|QR refs attempts ended/i.test(motivoStr);
   estadoBot = foiLogout ? 'Sessão encerrada (Logout)' : 'Desligado (' + motivoStr + ')';
   ultimoQR = null;
   console.log('WhatsApp desligado:', motivoStr, '| foiLogout:', foiLogout);
   if (foiLogout) {
     await limparSessaoLocalSeLogout();
+    return;
+  }
+  if (foiQrTimeout && !timerReconectarWA) {
+    timerReconectarWA = setTimeout(() => {
+      timerReconectarWA = null;
+      if (estadoBot !== 'Online' && !reiniciandoWhatsApp) {
+        console.log('[WHATSAPP] A tentar nova sessão de QR após timeout 408...');
+        try { client.initialize(); } catch (_) {}
+      }
+    }, 15000);
   }
 });
 
@@ -3247,15 +3276,20 @@ function guardarNotificacaoTermux(dados) {
     : (identificarCarteira(remetenteBruto, textoMsg) || 'SMS');
 
   const refDoTexto = textoMsg ? encontrarReferencia(textoMsg) : null;
+  const refCandidata = normalizarReferencia(dados.referencia || refDoTexto || '');
   const refCurta = carteira === 'EMOLA'
-    ? normalizarReferencia(dados.ref_curta || extrairRefCurtaEmola(refDoTexto || dados.referencia, textoMsg))
+    ? normalizarReferencia(dados.ref_curta || extrairRefCurtaEmola(refCandidata || refDoTexto, textoMsg))
     : null;
+  const refCompletaValida = (refCandidata && /^PP\d{6}\.\d{4}\.[A-Z0-9]{3,12}$/.test(refCandidata))
+    ? refCandidata
+    : ((refCurta && /^PP\d{6}\.\d{4}$/.test(refCandidata))
+        ? `${refCandidata}.${refCurta}`
+        : (refDoTexto || refCandidata || null));
   const horaEmola = carteira === 'EMOLA'
     ? extrairHoraCompletaEmola(dados.hora || textoMsg, dados.data)
     : null;
 
-  const refBruta = refDoTexto || dados.referencia || refCurta || null;
-  const referencia = normalizarReferencia(refBruta);
+  const referencia = normalizarReferencia(refCompletaValida || refCurta || null);
   const valorBruto =
     dados.valor !== undefined && dados.valor !== null && dados.valor !== ''
       ? Number(dados.valor)
@@ -3264,14 +3298,17 @@ function guardarNotificacaoTermux(dados) {
   const fonte = remetenteBruto.replace(/[^+0-9A-Za-z._-]/g, '').slice(0, 80) || carteira;
 
   if (carteira === 'EMOLA') {
-    if (!Number.isFinite(valor) || valor <= 0 || (!referencia && !refCurta && !horaEmola)) {
-      throw new Error('Dados incompletos para eMola (valor, hora ou referência).');
+    if (!Number.isFinite(valor) || valor <= 0) {
+      throw new Error('Valor inválido para eMola.');
     }
   } else if (!referencia || !Number.isFinite(valor) || valor <= 0) {
     throw new Error('Referência ou valor inválido para ' + CARTEIRAS_AUTORIZADAS[carteira].nome + '.');
   }
 
-  const refChave = referencia || refCurta || (`EMOLA_${horaEmola || Date.now()}`);
+  const refLimpaFinal = normalizarReferencia(
+    refCompletaValida || refDoTexto || dados.referencia || refCurta || (`EMOLA_${horaEmola || Date.now()}`)
+  );
+  const refChave = refLimpaFinal;
   if (referencia && usados[referencia] && usados[referencia].estado === 'concluido') {
     throw new Error('Esta referência já foi utilizada.');
   }
